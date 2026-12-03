@@ -10,15 +10,17 @@ import type { FamilyMember, Medicine } from "@/types/medical";
 
 interface MedicineBottleCardProps {
   medicine: Medicine;
-  activeMember: FamilyMember;
+  activeMember: FamilyMember | null;
+  todayIso: string;
   onEdit: (medicine: Medicine) => void;
   onDelete: (id: string) => void;
 }
 
 function matchesMemberAllergy(
   medicine: Medicine,
-  member: FamilyMember,
+  member: FamilyMember | null,
 ): string | null {
+  if (!member) return null;
   const haystack = `${medicine.name} ${medicine.genericName}`.toLowerCase();
   for (const allergen of member.allergies) {
     const token = allergen.toLowerCase();
@@ -30,18 +32,21 @@ function matchesMemberAllergy(
   return null;
 }
 
-/** Thẻ thuốc trên kệ Apothecary: minh họa dạng thuốc, thanh tồn kho và cách dùng tiếng Việt. */
+/** Thẻ thuốc trên kệ Apothecary: dạng bào chế, tồn kho thật và nhãn sắp hết hạn ≤ 30 ngày. */
 export function MedicineBottleCard({
   medicine,
   activeMember,
+  todayIso,
   onEdit,
   onDelete,
 }: MedicineBottleCardProps) {
-  const daysLeft = getDaysUntilExpiry(medicine.expiryDate);
-  const isExpired = daysLeft <= 0;
-  const isExpiringSoon = daysLeft > 0 && daysLeft <= 30;
+  const daysLeft = getDaysUntilExpiry(medicine.expiryDate, todayIso);
+  const hasExpiry = Boolean(medicine.expiryDate);
+  const isExpired = hasExpiry && daysLeft <= 0;
+  const isExpiringSoon = hasExpiry && daysLeft > 0 && daysLeft <= 30;
   const isLowStock = medicine.quantity <= medicine.minStockAlert;
-  const dosageForm = inferDosageForm(medicine.name, medicine.unit);
+  const dosageForm =
+    medicine.dosageForm ?? inferDosageForm(medicine.name, medicine.unit);
   const matchedAllergy = matchesMemberAllergy(medicine, activeMember);
 
   const stockMax = Math.max(medicine.quantity, medicine.minStockAlert * 4, 1);
@@ -80,7 +85,7 @@ export function MedicineBottleCard({
             </span>
           ) : isExpiringSoon ? (
             <span className="rounded-full bg-[#C85A32] px-2.5 py-0.5 text-[12px] font-bold text-[#FFFDF9]">
-              Còn {daysLeft} ngày
+              Sắp hết hạn · {daysLeft} ngày
             </span>
           ) : isLowStock ? (
             <span className="rounded-full bg-[#FBF0EA] px-2.5 py-0.5 text-[12px] font-bold text-[#9A3D1C]">
@@ -90,7 +95,7 @@ export function MedicineBottleCard({
         </div>
 
         <div className="space-y-3 p-4">
-          {matchedAllergy ? (
+          {matchedAllergy && activeMember ? (
             <div className="flex items-center gap-2 rounded-xl bg-[#FDF2F2] px-3 py-1.5 text-[13px] font-bold text-[#8A1515]">
               <AlertTriangle className="h-4 w-4 shrink-0 text-[#B91C1C]" />
               <span>
@@ -151,7 +156,7 @@ export function MedicineBottleCard({
                       : "text-[#14281D]",
                 )}
               >
-                {formatDateVN(medicine.expiryDate)}
+                {hasExpiry ? formatDateVN(medicine.expiryDate) : "Chưa ghi hạn"}
               </span>
             </div>
           </div>

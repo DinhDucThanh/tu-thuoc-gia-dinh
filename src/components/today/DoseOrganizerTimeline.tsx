@@ -1,4 +1,4 @@
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Trash2 } from "lucide-react";
 import {
   DosageFormSvg,
   inferDosageForm,
@@ -9,14 +9,18 @@ import type { MedicationSchedule } from "@/types/medical";
 interface DoseOrganizerTimelineProps {
   doses: MedicationSchedule[];
   nextDoseId?: string;
+  busyDoseId?: string | null;
   onMarkTaken: (scheduleId: string) => void;
+  onDeleteSchedule?: (scheduleDbId: string) => void;
 }
 
 /** Khay chia các cữ thuốc khác trong ngày giống hộp chia thuốc vật lý. */
 export function DoseOrganizerTimeline({
   doses,
   nextDoseId,
+  busyDoseId,
   onMarkTaken,
+  onDeleteSchedule,
 }: DoseOrganizerTimelineProps) {
   const otherDoses = doses.filter((dose) => dose.id !== nextDoseId);
 
@@ -39,6 +43,7 @@ export function DoseOrganizerTimeline({
         <div className="space-y-2.5">
           {otherDoses.map((dose) => {
             const isTaken = dose.status === "taken";
+            const isBusy = busyDoseId === dose.id;
             const form = inferDosageForm(dose.medicineName, dose.unit);
             return (
               <div
@@ -65,7 +70,7 @@ export function DoseOrganizerTimeline({
                   </div>
                 </div>
 
-                <div className="shrink-0">
+                <div className="flex shrink-0 items-center gap-1.5">
                   {isTaken ? (
                     <span className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#E6EFE9] px-3 py-1 text-[13px] font-semibold text-[#1B4332]">
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -75,13 +80,25 @@ export function DoseOrganizerTimeline({
                     <Button
                       type="button"
                       variant="outline"
+                      disabled={isBusy}
                       onClick={() => onMarkTaken(dose.id)}
-                      className="min-h-[38px] w-full rounded-xl border-[#1B4332]/30 bg-[#FFFDF9] px-3.5 text-[13px] font-bold text-[#1B4332] hover:bg-[#E6EFE9] sm:w-auto"
+                      className="min-h-[38px] flex-1 rounded-xl border-[#1B4332]/30 bg-[#FFFDF9] px-3.5 text-[13px] font-bold text-[#1B4332] hover:bg-[#E6EFE9] sm:flex-none"
                     >
                       <CheckCircle2 className="h-4 w-4" />
-                      Đã uống
+                      {isBusy ? "Đang lưu..." : "Đã uống"}
                     </Button>
                   )}
+
+                  {onDeleteSchedule && dose.scheduleDbId ? (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteSchedule(dose.scheduleDbId!)}
+                      aria-label={`Xóa lịch uống ${dose.medicineName}`}
+                      className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-xl text-[#B91C1C]/70 transition-colors hover:bg-[#FDF2F2] hover:text-[#B91C1C]"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  ) : null}
                 </div>
               </div>
             );

@@ -1,5 +1,6 @@
 import {
   BellRing,
+  CalendarPlus,
   CheckCircle2,
   Moon,
   PackageCheck,
@@ -12,12 +13,15 @@ import {
   inferDosageForm,
 } from "@/components/illustrations/DosageFormSvg";
 import { Button } from "@/components/ui/button";
-import type { FamilyMember, MedicationSchedule } from "@/types/medical";
+import type { DosageForm, FamilyMember, MedicationSchedule } from "@/types/medical";
 
 interface NextDoseTicketProps {
   member: FamilyMember;
   nextDose?: MedicationSchedule;
+  medicineForm?: DosageForm;
+  busy?: boolean;
   onMarkTaken: (scheduleId: string) => void;
+  onOpenCreateSchedule?: () => void;
 }
 
 function getTimeSlotInfo(timeLabel: string) {
@@ -27,27 +31,44 @@ function getTimeSlotInfo(timeLabel: string) {
   return { label: "Buổi tối", Icon: Moon };
 }
 
-/** Tấm vé cữ thuốc tiếp theo mang cảm giác thẻ thuốc vật lý, chữ lớn, dễ bấm. */
+/** Tấm vé cữ thuốc tiếp theo kết nối ghi nhận thật lên intake_logs và trừ kho medicines. */
 export function NextDoseTicket({
   member,
   nextDose,
+  medicineForm,
+  busy = false,
   onMarkTaken,
+  onOpenCreateSchedule,
 }: NextDoseTicketProps) {
   if (!nextDose) {
     return (
       <section className="surface-ticket rounded-[24px] p-5 sm:p-6">
-        <div className="flex flex-col items-start gap-3.5 sm:flex-row sm:items-center">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E6EFE9] text-[#1B4332]">
-            <CheckCircle2 className="h-6 w-6" />
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E6EFE9] text-[#1B4332]">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="font-serif text-[22px] font-semibold leading-snug text-[#14281D]">
+                {member.shortName} chưa còn cữ thuốc chờ uống hôm nay
+              </h2>
+              <p className="mt-1 text-[15px] leading-relaxed text-[#425449]">
+                Mọi cữ đã lên lịch hôm nay của {member.shortName} đều đã hoàn tất hoặc chưa có lịch nhắc mới.
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="font-serif text-[22px] font-semibold leading-snug text-[#14281D]">
-              {member.shortName} đã uống đủ thuốc hôm nay
-            </h2>
-            <p className="mt-1 text-[15px] leading-relaxed text-[#425449]">
-              Mọi cữ thuốc trong ngày của {member.shortName} đều đã được ghi nhận và tự động cập nhật số lượng trong tủ thuốc.
-            </p>
-          </div>
+
+          {onOpenCreateSchedule ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onOpenCreateSchedule}
+              className="min-h-[42px] shrink-0 rounded-xl border-[#1B4332]/30 px-4 text-[14px] font-bold text-[#1B4332] hover:bg-[#E6EFE9]"
+            >
+              <CalendarPlus className="h-4 w-4" />
+              Thêm lịch uống
+            </Button>
+          ) : null}
         </div>
       </section>
     );
@@ -56,7 +77,8 @@ export function NextDoseTicket({
   const { label: periodLabel, Icon: PeriodIcon } = getTimeSlotInfo(
     nextDose.timeLabel,
   );
-  const dosageForm = inferDosageForm(nextDose.medicineName, nextDose.unit);
+  const dosageForm =
+    medicineForm ?? inferDosageForm(nextDose.medicineName, nextDose.unit);
   const needsReminder = nextDose.missedDoseRiskPercent >= 50;
 
   return (
@@ -136,11 +158,12 @@ export function NextDoseTicket({
       <div className="bg-[#FFFDF9] px-5 py-4 sm:px-6">
         <Button
           type="button"
+          disabled={busy}
           onClick={() => onMarkTaken(nextDose.id)}
           className="h-12 min-h-[48px] w-full rounded-2xl bg-[#1B4332] text-[15px] font-bold tracking-wide text-[#FFFDF9] shadow-[0_10px_22px_-10px_rgba(20,40,29,0.5)] transition-all hover:bg-[#14281D] sm:text-[16px]"
         >
           <CheckCircle2 className="h-5 w-5" />
-          TÔI ĐÃ UỐNG THUỐC
+          {busy ? "ĐANG GHI NHẬN..." : "TÔI ĐÃ UỐNG THUỐC"}
         </Button>
       </div>
     </section>

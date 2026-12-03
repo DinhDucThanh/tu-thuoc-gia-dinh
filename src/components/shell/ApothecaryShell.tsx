@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { ContextualHeader } from "./ContextualHeader";
 import { FamilyCareProvider } from "./FamilyCareContext";
 import { TactileDock } from "./TactileDock";
@@ -8,8 +9,14 @@ interface ApothecaryShellProps {
   children: React.ReactNode;
 }
 
-/** Khung kiến trúc không gian Apothecary ấm áp, thay thế hoàn toàn navbar SaaS cũ. */
+/** Khung kiến trúc không gian Apothecary ấm áp; ẩn khung điều hướng trên /login. */
 export function ApothecaryShell({ children }: ApothecaryShellProps) {
+  const pathname = usePathname();
+
+  if (pathname.startsWith("/login")) {
+    return <>{children}</>;
+  }
+
   return (
     <FamilyCareProvider>
       <div className="min-h-screen">

@@ -4,6 +4,8 @@ export type BehaviorClusterCode =
   | "weekend_drift"
   | "assisted";
 
+export type DosageForm = "tablet" | "capsule" | "sachet" | "syrup";
+
 export interface BehaviorCluster {
   code: BehaviorClusterCode;
   label: string;
@@ -17,11 +19,24 @@ export interface FamilyMember {
   shortName: string;
   relationship: string;
   age: number;
+  dateOfBirth?: string | null;
+  gender?: "male" | "female" | "other" | null;
   weightKg?: number;
   allergies: string[];
   chronicConditions: string[];
   habitLabel: string;
   cluster: BehaviorCluster;
+  notes: string;
+}
+
+export interface FamilyMemberDraft {
+  name: string;
+  relationship: string;
+  dateOfBirth: string;
+  gender: "male" | "female" | "other" | "";
+  weightKg?: number;
+  allergies: string[];
+  chronicConditions: string[];
   notes: string;
 }
 
@@ -31,6 +46,7 @@ export interface Medicine {
   genericName: string;
   mainPurpose: string;
   category: string;
+  dosageForm?: DosageForm;
   strength: string;
   quantity: number;
   unit: string;
@@ -38,6 +54,16 @@ export interface Medicine {
   expiryDate: string;
   storageLocation: string;
   usageInstructions: string;
+}
+
+export interface ScheduleDraft {
+  familyMemberId: string;
+  medicineId: string;
+  dosageAmount: number;
+  dosageUnit: string;
+  timesOfDay: string[];
+  mealRelation: "Trước ăn" | "Sau ăn" | "Trong bữa ăn" | "Bất kỳ";
+  notes: string;
 }
 
 export type DdiSeverity = "Không" | "Nhẹ" | "Trung bình" | "Nghiêm trọng";
@@ -56,6 +82,8 @@ export interface DdiAlert {
 
 export interface MedicationSchedule {
   id: string;
+  scheduleDbId?: string;
+  intakeLogId?: string;
   memberId: string;
   memberName: string;
   medicineId: string;

@@ -1,7 +1,10 @@
 import { cn } from "@/lib/utils";
 
 interface FamilyPortraitProps {
-  memberId: string;
+  memberId?: string;
+  relationship?: string | null;
+  age?: number;
+  gender?: string | null;
   size?: "sm" | "md" | "lg";
   className?: string;
 }
@@ -12,15 +15,42 @@ const SIZE_CLASS: Record<NonNullable<FamilyPortraitProps["size"]>, string> = {
   lg: "h-12 w-12",
 };
 
-/** Chân dung minh họa riêng cho từng thành viên (Ông, Bà, Bố, Bé). */
+function resolveArchetype(
+  memberId?: string,
+  relationship?: string | null,
+  age?: number,
+  gender?: string | null,
+): "grandpa" | "grandma" | "child" | "adult" {
+  if (memberId === "member-minh") return "grandpa";
+  if (memberId === "member-lan") return "grandma";
+  if (memberId === "member-an") return "child";
+
+  const rel = (relationship ?? "").toLowerCase();
+  if (rel.includes("ông")) return "grandpa";
+  if (rel.includes("bà")) return "grandma";
+  if (rel.includes("bé") || rel.includes("con") || rel.includes("cháu")) {
+    return "child";
+  }
+  if (typeof age === "number" && age > 0 && age <= 14) return "child";
+  if (typeof age === "number" && age >= 55) {
+    return gender === "female" ? "grandma" : "grandpa";
+  }
+  return "adult";
+}
+
+/** Chân dung minh họa cho thành viên theo vai trò/độ tuổi (Ông, Bà, Bố/Mẹ, Bé). */
 export function FamilyPortrait({
   memberId,
+  relationship,
+  age,
+  gender,
   size = "md",
   className,
 }: FamilyPortraitProps) {
   const cls = cn("shrink-0 rounded-full overflow-hidden", SIZE_CLASS[size], className);
+  const archetype = resolveArchetype(memberId, relationship, age, gender);
 
-  if (memberId === "member-minh") {
+  if (archetype === "grandpa") {
     return (
       <svg viewBox="0 0 64 64" className={cls} aria-hidden="true">
         <circle cx="32" cy="32" r="32" fill="#E3ECE6" />
@@ -39,7 +69,7 @@ export function FamilyPortrait({
     );
   }
 
-  if (memberId === "member-lan") {
+  if (archetype === "grandma") {
     return (
       <svg viewBox="0 0 64 64" className={cls} aria-hidden="true">
         <circle cx="32" cy="32" r="32" fill="#F5E7DC" />
@@ -57,7 +87,7 @@ export function FamilyPortrait({
     );
   }
 
-  if (memberId === "member-thanh") {
+  if (archetype === "adult") {
     return (
       <svg viewBox="0 0 64 64" className={cls} aria-hidden="true">
         <circle cx="32" cy="32" r="32" fill="#ECE5D8" />

@@ -4,10 +4,14 @@ import type { DdiAlert, Medicine } from "@/types/medical";
 export const REFERENCE_DATE_ISO = "2026-12-03";
 
 /** Tính số ngày còn lại đến hạn sử dụng theo ngày chuẩn YYYY-MM-DD. */
-export function getDaysUntilExpiry(expiryDate: string): number {
-  const [refY, refM, refD] = REFERENCE_DATE_ISO.split("-").map(Number);
+export function getDaysUntilExpiry(
+  expiryDate: string,
+  referenceIso: string = REFERENCE_DATE_ISO,
+): number {
+  if (!expiryDate) return 999;
+  const [refY, refM, refD] = referenceIso.split("-").map(Number);
   const [expY, expM, expD] = expiryDate.split("-").map(Number);
-  if (!expY || !expM || !expD) return 999;
+  if (!refY || !refM || !refD || !expY || !expM || !expD) return 999;
   const refUtc = Date.UTC(refY, refM - 1, refD);
   const expUtc = Date.UTC(expY, expM - 1, expD);
   return Math.round((expUtc - refUtc) / (1000 * 60 * 60 * 24));

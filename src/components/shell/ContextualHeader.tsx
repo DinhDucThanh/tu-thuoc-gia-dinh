@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CheckCircle2, GraduationCap, ShieldAlert } from "lucide-react";
+import { CheckCircle2, GraduationCap, ShieldAlert, UserPlus } from "lucide-react";
 import { FamilyPortrait } from "@/components/illustrations/FamilyPortrait";
-import { REFERENCE_DATE_ISO } from "@/lib/mock-data/medicines-data";
 import { cn } from "@/lib/utils";
 import { useFamilyCare } from "./FamilyCareContext";
 
@@ -25,12 +24,19 @@ function formatEditorialDate(isoDate: string): string {
   return `${weekday}, ${String(d).padStart(2, "0")} tháng ${String(m).padStart(2, "0")}, ${y}`;
 }
 
-/** Phần đầu trang theo ngữ cảnh: ngày tháng, bộ chọn chân dung thành viên và dải dị ứng. */
+/** Phần đầu trang theo ngữ cảnh: ngày thực tế, bộ chọn thành viên Supabase và dải dị ứng. */
 export function ContextualHeader() {
   const pathname = usePathname();
   const isAcademicRoute = pathname.startsWith("/knowledge");
-  const { members, selectedMember, setSelectedMemberId } = useFamilyCare();
-  const todayLabel = formatEditorialDate(REFERENCE_DATE_ISO);
+  const {
+    members,
+    selectedMember,
+    setSelectedMemberId,
+    todayIso,
+    userEmail,
+    loading,
+  } = useFamilyCare();
+  const todayLabel = formatEditorialDate(todayIso);
 
   return (
     <header className="space-y-3">
@@ -38,10 +44,7 @@ export function ContextualHeader() {
         <Link href="/" className="group flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1B4332] text-[#FFFDF9] shadow-[0_8px_18px_-8px_rgba(20,40,29,0.5)] transition-transform group-hover:scale-[1.03]">
             <svg viewBox="0 0 32 32" className="h-5 w-5" aria-hidden="true">
-              <path
-                d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7V6Z"
-                fill="#FFFDF9"
-              />
+              <path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7V6Z" fill="#FFFDF9" />
               <circle cx="24" cy="8" r="3" fill="#C85A32" />
             </svg>
           </div>
@@ -51,6 +54,7 @@ export function ContextualHeader() {
             </span>
             <span className="block text-[13px] font-medium text-[#425449]">
               {todayLabel}
+              {userEmail ? ` · ${userEmail}` : ""}
             </span>
           </div>
         </Link>
@@ -60,6 +64,18 @@ export function ContextualHeader() {
             <GraduationCap className="h-4 w-4 text-[#1B4332]" />
             <span>Báo cáo kỹ thuật · Dành cho Hội đồng đánh giá</span>
           </div>
+        ) : loading ? (
+          <div className="inline-flex min-h-[40px] items-center rounded-full bg-[#EFECE4] px-3.5 py-1.5 text-[13px] font-medium text-[#425449]">
+            Đang tải thành viên...
+          </div>
+        ) : members.length === 0 ? (
+          <Link
+            href="/family"
+            className="inline-flex min-h-[40px] items-center gap-2 self-start rounded-full bg-[#FBF0EA] px-4 py-1.5 text-[13px] font-bold text-[#9A3D1C] transition-colors hover:bg-[#F5E0D4] md:self-auto"
+          >
+            <UserPlus className="h-4 w-4" />
+            <span>Thêm thành viên đầu tiên</span>
+          </Link>
         ) : (
           <div
             role="group"
@@ -67,7 +83,7 @@ export function ContextualHeader() {
             className="flex flex-wrap gap-2"
           >
             {members.map((member) => {
-              const active = member.id === selectedMember.id;
+              const active = member.id === selectedMember?.id;
               const hasAllergy = member.allergies.length > 0;
               return (
                 <button
@@ -82,7 +98,13 @@ export function ContextualHeader() {
                       : "surface-apothecary text-[#14281D] hover:bg-[#EFECE4]",
                   )}
                 >
-                  <FamilyPortrait memberId={member.id} size="sm" />
+                  <FamilyPortrait
+                    memberId={member.id}
+                    relationship={member.relationship}
+                    age={member.age}
+                    gender={member.gender}
+                    size="sm"
+                  />
                   <span>{member.shortName}</span>
                   {hasAllergy ? (
                     <span
@@ -100,7 +122,7 @@ export function ContextualHeader() {
         )}
       </div>
 
-      {!isAcademicRoute ? (
+      {!isAcademicRoute && selectedMember ? (
         selectedMember.allergies.length > 0 ? (
           <div
             role="alert"
@@ -128,8 +150,10 @@ export function ContextualHeader() {
               <strong className="font-semibold text-[#14281D]">
                 {selectedMember.shortName}
               </strong>{" "}
-              chưa ghi nhận dị ứng thuốc — Đang theo dõi:{" "}
-              {selectedMember.chronicConditions.join(", ")}
+              chưa ghi nhận dị ứng thuốc
+              {selectedMember.chronicConditions.length > 0
+                ? ` — Đang theo dõi: ${selectedMember.chronicConditions.join(", ")}`
+                : ""}
             </span>
           </div>
         )

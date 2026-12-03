@@ -2,15 +2,9 @@
 
 import * as React from "react";
 import { Camera, Plus } from "lucide-react";
-import {
-  useFamilyCare,
-  type MedicineDraft,
-} from "@/components/shell/FamilyCareContext";
+import { useFamilyCare, type MedicineDraft } from "@/components/shell/FamilyCareContext";
 import { Button } from "@/components/ui/button";
-import {
-  getDaysUntilExpiry,
-  INITIAL_DDI_ALERTS,
-} from "@/lib/mock-data/medicines-data";
+import { getDaysUntilExpiry, INITIAL_DDI_ALERTS } from "@/lib/mock-data/medicines-data";
 import type { Medicine } from "@/types/medical";
 import { MedicineBottleCard } from "./MedicineBottleCard";
 import { MedicineFormModal } from "./MedicineFormModal";
@@ -18,37 +12,30 @@ import { PhotoScanModal } from "./PhotoScanModal";
 import { SafetyShelfBanner } from "./SafetyShelfBanner";
 import { ShelfFilterBar, type ShelfFilter } from "./ShelfFilterBar";
 
-/** Kệ thuốc gia đình trực quan, tách biệt hoàn toàn thuật ngữ kỹ thuật. */
+/** Kệ thuốc gia đình kết nối bảng medicines thật trên Supabase. */
 export function ApothecaryCabinetView() {
-  const { medicines, saveMedicine, deleteMedicine, selectedMember } =
-    useFamilyCare();
+  const {
+    medicines, loading, error, actionError, todayIso,
+    saveMedicine, deleteMedicine, selectedMember,
+  } = useFamilyCare();
 
   const [search, setSearch] = React.useState("");
   const [filter, setFilter] = React.useState<ShelfFilter>("all");
   const [formOpen, setFormOpen] = React.useState(false);
   const [scanOpen, setScanOpen] = React.useState(false);
-  const [editingMedicine, setEditingMedicine] =
-    React.useState<Medicine | null>(null);
-  const [prefillData, setPrefillData] =
-    React.useState<Partial<MedicineDraft> | null>(null);
+  const [editingMedicine, setEditingMedicine] = React.useState<Medicine | null>(null);
+  const [prefillData, setPrefillData] = React.useState<Partial<MedicineDraft> | null>(null);
 
-  const expiringMedicines = medicines.filter(
-    (m) => getDaysUntilExpiry(m.expiryDate) <= 30,
+  const isExpiring = (m: Medicine) =>
+    Boolean(m.expiryDate) && getDaysUntilExpiry(m.expiryDate, todayIso) <= 30;
+  const expiringMedicines = medicines.filter(isExpiring);
+  const lowStockMedicines = medicines.filter((m) => m.quantity <= m.minStockAlert);
+  const namesLower = medicines.map((m) => m.name.toLowerCase());
+  const activeConflicts = INITIAL_DDI_ALERTS.filter(
+    (a) =>
+      namesLower.some((n) => n.includes(a.drugA.split(" ")[0].toLowerCase())) &&
+      namesLower.some((n) => n.includes(a.drugB.split(" ")[0].toLowerCase())),
   );
-  const lowStockMedicines = medicines.filter(
-    (m) => m.quantity <= m.minStockAlert,
-  );
-
-  const activeConflicts = INITIAL_DDI_ALERTS.filter((alert) => {
-    const names = medicines.map((m) => m.name.toLowerCase());
-    const hasA = names.some((n) =>
-      n.includes(alert.drugA.split(" ")[0].toLowerCase()),
-    );
-    const hasB = names.some((n) =>
-      n.includes(alert.drugB.split(" ")[0].toLowerCase()),
-    );
-    return hasA && hasB;
-  });
 
   const filteredMedicines = medicines.filter((med) => {
     const q = search.trim().toLowerCase();
@@ -58,7 +45,7 @@ export function ApothecaryCabinetView() {
       med.mainPurpose.toLowerCase().includes(q) ||
       med.genericName.toLowerCase().includes(q);
     if (!matchesQuery) return false;
-    if (filter === "expiring") return getDaysUntilExpiry(med.expiryDate) <= 30;
+    if (filter === "expiring") return isExpiring(med);
     if (filter === "low_stock") return med.quantity <= med.minStockAlert;
     return true;
   });
@@ -71,7 +58,7 @@ export function ApothecaryCabinetView() {
             Tủ thuốc gia đình
           </h1>
           <p className="mt-0.5 text-[14px] text-[#425449] sm:text-[15px]">
-            Hiện có <strong className="text-[#14281D]">{medicines.length} loại thuốc</strong> đang sắp xếp trong tủ nhà mình.
+            Hiện có <strong className="text-[#14281D]">{medicines.length} loại thuốc</strong> đang lưu trên tủ thuốc gia đình.
           </p>
         </div>
 
@@ -99,13 +86,17 @@ export function ApothecaryCabinetView() {
         </div>
       </div>
 
+      {error || actionError ? (
+        <div role="alert" className="rounded-xl border-l-4 border-l-[#B91C1C] bg-[#FDF2F2] px-4 py-3 text-[14px] font-medium text-[#8A1515]">
+          {error ?? actionError}
+        </div>
+      ) : null}
+
       <SafetyShelfBanner
         alerts={activeConflicts}
         expiringMedicines={expiringMedicines}
         isFilteringExpiring={filter === "expiring"}
-        onToggleExpiringFilter={() =>
-          setFilter((curr) => (curr === "expiring" ? "all" : "expiring"))
-        }
+        onToggleExpiringFilter={() => setFilter((c) => (c === "expiring" ? "all" : "expiring"))}
       />
 
       <ShelfFilterBar
@@ -120,11 +111,22 @@ export function ApothecaryCabinetView() {
         }}
       />
 
-      {filteredMedicines.length === 0 ? (
-        <div className="surface-apothecary rounded-[20px] p-6 text-center">
-          <p className="font-serif text-[18px] font-semibold text-[#14281D]">
-            Chưa tìm thấy thuốc phù hợp
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((k) => (
+            <div key={k} className="surface-apothecary h-48 animate-pulse rounded-[20px] bg-[#EFECE4]/60" />
+          ))}
+        </div>
+      ) : medicines.length === 0 ? (
+        <div className="surface-apothecary space-y-2 rounded-[22px] p-8 text-center">
+          <p className="font-serif text-[20px] font-semibold text-[#14281D]">Tủ thuốc gia đình đang trống</p>
+          <p className="text-[14px] text-[#425449]">
+            Hãy bấm &ldquo;Thêm thuốc&rdquo; hoặc &ldquo;Chụp ảnh hộp thuốc&rdquo; để bắt đầu lưu thuốc vào tủ.
           </p>
+        </div>
+      ) : filteredMedicines.length === 0 ? (
+        <div className="surface-apothecary rounded-[20px] p-6 text-center">
+          <p className="font-serif text-[18px] font-semibold text-[#14281D]">Chưa tìm thấy thuốc phù hợp</p>
           <p className="mt-1 text-[14px] text-[#425449]">
             Thử xóa từ khóa tìm kiếm hoặc chọn nút Tất cả để xem toàn bộ tủ thuốc.
           </p>
@@ -136,12 +138,13 @@ export function ApothecaryCabinetView() {
               key={med.id}
               medicine={med}
               activeMember={selectedMember}
+              todayIso={todayIso}
               onEdit={(item) => {
                 setEditingMedicine(item);
                 setPrefillData(null);
                 setFormOpen(true);
               }}
-              onDelete={deleteMedicine}
+              onDelete={(id) => void deleteMedicine(id)}
             />
           ))}
         </div>
@@ -156,8 +159,8 @@ export function ApothecaryCabinetView() {
         }}
         mode={editingMedicine ? "edit" : "add"}
         initialData={editingMedicine ?? prefillData}
-        onSave={(values) => {
-          saveMedicine(values, editingMedicine?.id);
+        onSave={async (values) => {
+          await saveMedicine(values, editingMedicine?.id);
           setEditingMedicine(null);
           setPrefillData(null);
         }}
