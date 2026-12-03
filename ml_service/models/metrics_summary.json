@@ -1,0 +1,640 @@
+{
+  "models": {
+    "ml1_adherence": {
+      "best_algorithm": "XGBoost",
+      "dataset": "datasets/adherence_real.csv",
+      "samples_total": 69987,
+      "samples_train": 55989,
+      "samples_test": 13998,
+      "validation_strategy": "5-Fold Stratified Cross-Validation + 20% Holdout Test",
+      "leakage_check_passed": true,
+      "comparison": [
+        {
+          "algorithm": "Logistic Regression",
+          "hyperparameters": {
+            "class_weight": "balanced",
+            "C": 1.0,
+            "max_iter": 1000
+          },
+          "cv_roc_auc_mean": 0.6266,
+          "cv_roc_auc_std": 0.0069,
+          "cv_pr_auc_mean": 0.534,
+          "cv_pr_auc_std": 0.0079,
+          "cv_f1_mean": 0.5218,
+          "cv_f1_std": 0.006,
+          "cv_recall_mean": 0.5376,
+          "cv_recall_std": 0.0106,
+          "test_roc_auc": 0.6226,
+          "test_pr_auc": 0.5234,
+          "test_f1": 0.5159,
+          "test_recall": 0.5303,
+          "test_precision": 0.5022,
+          "test_accuracy": 0.5946
+        },
+        {
+          "algorithm": "Random Forest",
+          "hyperparameters": {
+            "n_estimators": 250,
+            "max_depth": 12,
+            "min_samples_leaf": 10,
+            "class_weight": "balanced"
+          },
+          "cv_roc_auc_mean": 0.6381,
+          "cv_roc_auc_std": 0.0073,
+          "cv_pr_auc_mean": 0.5454,
+          "cv_pr_auc_std": 0.0069,
+          "cv_f1_mean": 0.5444,
+          "cv_f1_std": 0.0054,
+          "cv_recall_mean": 0.5856,
+          "cv_recall_std": 0.0054,
+          "test_roc_auc": 0.6371,
+          "test_pr_auc": 0.5392,
+          "test_f1": 0.5424,
+          "test_recall": 0.583,
+          "test_precision": 0.5071,
+          "test_accuracy": 0.5993
+        },
+        {
+          "algorithm": "XGBoost",
+          "hyperparameters": {
+            "n_estimators": 300,
+            "max_depth": 5,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "scale_pos_weight": 1.4547
+          },
+          "cv_roc_auc_mean": 0.6399,
+          "cv_roc_auc_std": 0.0072,
+          "cv_pr_auc_mean": 0.5468,
+          "cv_pr_auc_std": 0.0062,
+          "cv_f1_mean": 0.5468,
+          "cv_f1_std": 0.0053,
+          "cv_recall_mean": 0.5928,
+          "cv_recall_std": 0.0049,
+          "test_roc_auc": 0.6415,
+          "test_pr_auc": 0.5442,
+          "test_f1": 0.5502,
+          "test_recall": 0.5935,
+          "test_precision": 0.5127,
+          "test_accuracy": 0.6047
+        }
+      ],
+      "top_features": [
+        {
+          "feature": "prior_visits_total",
+          "label_vi": "Tổng lượt khám/nhập viện trước",
+          "importance": 0.16281
+        },
+        {
+          "feature": "acute_visit_ratio",
+          "label_vi": "Tỷ lệ nhập viện/cấp cứu cấp tính",
+          "importance": 0.12242
+        },
+        {
+          "feature": "number_inpatient",
+          "label_vi": "Lượt nội trú trước đó",
+          "importance": 0.08369
+        },
+        {
+          "feature": "number_diagnoses",
+          "label_vi": "Số chẩn đoán bệnh kèm",
+          "importance": 0.06575
+        },
+        {
+          "feature": "on_diabetes_med",
+          "label_vi": "Đang dùng thuốc đái tháo đường",
+          "importance": 0.05821
+        },
+        {
+          "feature": "is_polypharmacy",
+          "label_vi": "Đa thuốc (>= 10 thuốc)",
+          "importance": 0.04624
+        },
+        {
+          "feature": "age_midpoint",
+          "label_vi": "Độ tuổi trung bình",
+          "importance": 0.04384
+        },
+        {
+          "feature": "num_active_diabetes_meds",
+          "label_vi": "Số thuốc tiểu đường đang kê",
+          "importance": 0.03869
+        },
+        {
+          "feature": "max_glu_serum_code",
+          "label_vi": "Mức đường huyết huyết thanh",
+          "importance": 0.03574
+        },
+        {
+          "feature": "is_elderly",
+          "label_vi": "Người cao tuổi (>= 65)",
+          "importance": 0.03534
+        }
+      ],
+      "chart_file": "ml_service/charts/ml1_adherence.png",
+      "model_file": "ml_service/models/adherence_model.joblib"
+    },
+    "ml2_missed_dose": {
+      "best_algorithm": "XGBoost (Calibrated Isotonic)",
+      "dataset": "datasets/longitudinal_90d.csv",
+      "split_strategy": "Temporal Split (Ngày 1-56 Fit, Ngày 57-70 Isotonic Calibration, Ngày 71-90 Test)",
+      "samples_fit": 224000,
+      "samples_calibration": 56000,
+      "samples_test": 80000,
+      "leakage_check_passed": true,
+      "comparison": [
+        {
+          "algorithm": "LightGBM",
+          "hyperparameters": {
+            "n_estimators": 300,
+            "learning_rate": 0.05,
+            "num_leaves": 31,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "calibration": "isotonic"
+          },
+          "roc_auc": 0.8894,
+          "pr_auc": 0.8103,
+          "brier_score": 0.1192,
+          "brier_score_uncalibrated": 0.1192,
+          "log_loss": 0.3846,
+          "log_loss_uncalibrated": 0.3832,
+          "f1": 0.7334,
+          "recall": 0.6807
+        },
+        {
+          "algorithm": "XGBoost",
+          "hyperparameters": {
+            "n_estimators": 300,
+            "learning_rate": 0.05,
+            "max_depth": 5,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "calibration": "isotonic"
+          },
+          "roc_auc": 0.8895,
+          "pr_auc": 0.8121,
+          "brier_score": 0.1192,
+          "brier_score_uncalibrated": 0.1191,
+          "log_loss": 0.3845,
+          "log_loss_uncalibrated": 0.3831,
+          "f1": 0.7325,
+          "recall": 0.6775
+        },
+        {
+          "algorithm": "MLPClassifier",
+          "hyperparameters": {
+            "hidden_layer_sizes": [
+              64,
+              32
+            ],
+            "max_iter": 40,
+            "early_stopping": true,
+            "calibration": "isotonic"
+          },
+          "roc_auc": 0.8878,
+          "pr_auc": 0.8094,
+          "brier_score": 0.12,
+          "brier_score_uncalibrated": 0.1199,
+          "log_loss": 0.3856,
+          "log_loss_uncalibrated": 0.3853,
+          "f1": 0.7268,
+          "recall": 0.6646
+        }
+      ],
+      "top_features": [
+        {
+          "feature": "prev_dose_missed",
+          "label_vi": "Cữ liền trước bị quên",
+          "importance": 0.83492
+        },
+        {
+          "feature": "consecutive_missed_streak",
+          "label_vi": "Chuỗi cữ quên liên tiếp",
+          "importance": 0.03181
+        },
+        {
+          "feature": "streak_capped",
+          "label_vi": "Chuỗi quên liên tiếp (giới hạn 5)",
+          "importance": 0.02905
+        },
+        {
+          "feature": "rolling_miss_rate_14d",
+          "label_vi": "Tỷ lệ quên 14 ngày gần nhất",
+          "importance": 0.02802
+        },
+        {
+          "feature": "num_daily_meds",
+          "label_vi": "Tổng số thuốc uống mỗi ngày",
+          "importance": 0.01215
+        },
+        {
+          "feature": "slot_noon",
+          "label_vi": "Khung giờ buổi trưa",
+          "importance": 0.00954
+        },
+        {
+          "feature": "has_caregiver_reminder",
+          "label_vi": "Có người thân / ứng dụng nhắc",
+          "importance": 0.00828
+        },
+        {
+          "feature": "rolling_miss_rate_7d",
+          "label_vi": "Tỷ lệ quên 7 ngày gần nhất",
+          "importance": 0.00756
+        },
+        {
+          "feature": "is_weekend",
+          "label_vi": "Ngày cuối tuần (T7/CN)",
+          "importance": 0.00626
+        },
+        {
+          "feature": "slot_morning",
+          "label_vi": "Khung giờ buổi sáng",
+          "importance": 0.0053
+        }
+      ],
+      "chart_file": "ml_service/charts/ml2_missed_dose.png",
+      "model_file": "ml_service/models/missed_dose_model.joblib"
+    },
+    "ml3_clustering": {
+      "best_algorithm": "K-Means (k = 4, StandardScaler + PCA 2D)",
+      "dataset": "datasets/longitudinal_90d.csv (30 ngày đầu · 2.000 bệnh nhân)",
+      "k_selected": 4,
+      "pca_explained_variance_pct": 80.49,
+      "k_analysis": [
+        {
+          "k": 2,
+          "kmeans_inertia": 9186.78,
+          "kmeans_silhouette": 0.4807,
+          "kmeans_calinski_harabasz": 2351.74,
+          "kmeans_davies_bouldin": 0.8554,
+          "agg_silhouette": 0.4364,
+          "agg_calinski_harabasz": 1679.45,
+          "agg_davies_bouldin": 0.884
+        },
+        {
+          "k": 3,
+          "kmeans_inertia": 7078.24,
+          "kmeans_silhouette": 0.3755,
+          "kmeans_calinski_harabasz": 1822.82,
+          "kmeans_davies_bouldin": 1.1405,
+          "agg_silhouette": 0.2782,
+          "agg_calinski_harabasz": 1409.39,
+          "agg_davies_bouldin": 1.2492
+        },
+        {
+          "k": 4,
+          "kmeans_inertia": 6138.06,
+          "kmeans_silhouette": 0.3803,
+          "kmeans_calinski_harabasz": 1502.56,
+          "kmeans_davies_bouldin": 1.2038,
+          "agg_silhouette": 0.2789,
+          "agg_calinski_harabasz": 1222.82,
+          "agg_davies_bouldin": 1.3367
+        },
+        {
+          "k": 5,
+          "kmeans_inertia": 5383.64,
+          "kmeans_silhouette": 0.3155,
+          "kmeans_calinski_harabasz": 1354.1,
+          "kmeans_davies_bouldin": 1.2231,
+          "agg_silhouette": 0.264,
+          "agg_calinski_harabasz": 1145.52,
+          "agg_davies_bouldin": 1.3228
+        },
+        {
+          "k": 6,
+          "kmeans_inertia": 4804.63,
+          "kmeans_silhouette": 0.2562,
+          "kmeans_calinski_harabasz": 1261.26,
+          "kmeans_davies_bouldin": 1.2595,
+          "agg_silhouette": 0.2437,
+          "agg_calinski_harabasz": 1074.33,
+          "agg_davies_bouldin": 1.3089
+        },
+        {
+          "k": 7,
+          "kmeans_inertia": 4377.6,
+          "kmeans_silhouette": 0.2564,
+          "kmeans_calinski_harabasz": 1185.44,
+          "kmeans_davies_bouldin": 1.2526,
+          "agg_silhouette": 0.2049,
+          "agg_calinski_harabasz": 998.03,
+          "agg_davies_bouldin": 1.2468
+        },
+        {
+          "k": 8,
+          "kmeans_inertia": 4015.47,
+          "kmeans_silhouette": 0.2672,
+          "kmeans_calinski_harabasz": 1132.8,
+          "kmeans_davies_bouldin": 1.1814,
+          "agg_silhouette": 0.2108,
+          "agg_calinski_harabasz": 948.29,
+          "agg_davies_bouldin": 1.2749
+        }
+      ],
+      "comparison_k4": [
+        {
+          "algorithm": "K-Means (k=4)",
+          "hyperparameters": {
+            "n_clusters": 4,
+            "n_init": 25,
+            "random_state": 42
+          },
+          "silhouette_score": 0.3803,
+          "calinski_harabasz": 1502.56,
+          "davies_bouldin": 1.2038,
+          "inertia": 6138.06
+        },
+        {
+          "algorithm": "Agglomerative Clustering (k=4, Ward)",
+          "hyperparameters": {
+            "n_clusters": 4,
+            "linkage": "ward"
+          },
+          "silhouette_score": 0.2789,
+          "calinski_harabasz": 1222.82,
+          "davies_bouldin": 1.3367,
+          "inertia": null
+        }
+      ],
+      "cluster_profiles": [
+        {
+          "cluster_id": 2,
+          "code": "stable",
+          "label_vi": "Tuân thủ đều",
+          "summary_vi": "Uống thuốc đều đặn đúng giờ, hiếm khi bỏ cữ hoặc để xảy ra chuỗi quên.",
+          "color": "#1B4332",
+          "patient_count": 979,
+          "adherence_rate_pct": 93.62,
+          "noon_excess_pct": 1.65,
+          "weekend_miss_pct": 7.85,
+          "max_streak_mean": 1.39
+        },
+        {
+          "cluster_id": 1,
+          "code": "noon_forgetter",
+          "label_vi": "Hay quên buổi trưa",
+          "summary_vi": "Dễ bỏ sót cữ uống trưa do bận sinh hoạt/làm việc; cần nhắc lịch khung 11h30–13h00.",
+          "color": "#D97706",
+          "patient_count": 192,
+          "adherence_rate_pct": 63.59,
+          "noon_excess_pct": 20.42,
+          "weekend_miss_pct": 48.06,
+          "max_streak_mean": 7.42
+        },
+        {
+          "cluster_id": 0,
+          "code": "weekend_skipper",
+          "label_vi": "Hay bỏ cữ cuối tuần",
+          "summary_vi": "Thường lệch giờ hoặc quên cữ vào Thứ 7/Chủ nhật khi thay đổi nhịp sinh hoạt.",
+          "color": "#457B9D",
+          "patient_count": 446,
+          "adherence_rate_pct": 65.91,
+          "noon_excess_pct": 1.29,
+          "weekend_miss_pct": 48.84,
+          "max_streak_mean": 6.49
+        },
+        {
+          "cluster_id": 3,
+          "code": "dropout_risk",
+          "label_vi": "Nguy cơ bỏ liệu trình",
+          "summary_vi": "Tỷ lệ bỏ liều cao, hay quên dây chuyền nhiều cữ liên tiếp; cần người thân theo sát.",
+          "color": "#C85A32",
+          "patient_count": 383,
+          "adherence_rate_pct": 27.02,
+          "noon_excess_pct": 4.79,
+          "weekend_miss_pct": 81.41,
+          "max_streak_mean": 20.16
+        }
+      ],
+      "chart_file": "ml_service/charts/ml3_clustering.png",
+      "model_file": "ml_service/models/behavior_cluster.joblib"
+    },
+    "ml4_ddi": {
+      "best_algorithm": "XGBoost",
+      "dataset": "datasets/ddi_clean.csv + datasets/vn_herbal_ddi.csv + Negative sampling",
+      "samples_total": 39894,
+      "samples_train": 31915,
+      "samples_test": 7979,
+      "class_distribution": {
+        "Moderate": 12000,
+        "Major": 10500,
+        "None": 10500,
+        "Minor": 6894
+      },
+      "symmetry_check_max_diff": 0.0,
+      "leakage_check_passed": true,
+      "comparison": [
+        {
+          "algorithm": "Random Forest",
+          "hyperparameters": {
+            "n_estimators": 220,
+            "max_depth": 16,
+            "min_samples_leaf": 3,
+            "class_weight": "balanced"
+          },
+          "macro_f1": 0.7386,
+          "weighted_f1": 0.7386,
+          "accuracy": 0.7379,
+          "macro_roc_auc": 0.9122,
+          "major_precision": 0.6675,
+          "major_recall": 0.7876,
+          "major_f1": 0.7226
+        },
+        {
+          "algorithm": "XGBoost",
+          "hyperparameters": {
+            "n_estimators": 350,
+            "max_depth": 7,
+            "learning_rate": 0.08,
+            "subsample": 0.85,
+            "colsample_bytree": 0.85
+          },
+          "macro_f1": 0.8112,
+          "weighted_f1": 0.8125,
+          "accuracy": 0.8129,
+          "macro_roc_auc": 0.9494,
+          "major_precision": 0.7703,
+          "major_recall": 0.8305,
+          "major_f1": 0.7993
+        },
+        {
+          "algorithm": "MLP",
+          "hyperparameters": {
+            "hidden_layer_sizes": [
+              128,
+              64
+            ],
+            "alpha": 0.001,
+            "max_iter": 60,
+            "early_stopping": true
+          },
+          "macro_f1": 0.7774,
+          "weighted_f1": 0.7792,
+          "accuracy": 0.7799,
+          "macro_roc_auc": 0.9304,
+          "major_precision": 0.7434,
+          "major_recall": 0.8057,
+          "major_f1": 0.7733
+        }
+      ],
+      "confusion_matrix_4x4": [
+        [
+          1579,
+          110,
+          147,
+          264
+        ],
+        [
+          110,
+          1087,
+          92,
+          90
+        ],
+        [
+          93,
+          65,
+          2076,
+          166
+        ],
+        [
+          166,
+          31,
+          159,
+          1744
+        ]
+      ],
+      "per_class_report_best": {
+        "None": {
+          "precision": 0.8105749486652978,
+          "recall": 0.7519047619047619,
+          "f1-score": 0.7801383399209486,
+          "support": 2100.0
+        },
+        "Minor": {
+          "precision": 0.8406805877803558,
+          "recall": 0.7882523567802756,
+          "f1-score": 0.813622754491018,
+          "support": 1379.0
+        },
+        "Moderate": {
+          "precision": 0.8391269199676638,
+          "recall": 0.865,
+          "f1-score": 0.8518670496512105,
+          "support": 2400.0
+        },
+        "Major": {
+          "precision": 0.7703180212014135,
+          "recall": 0.8304761904761905,
+          "f1-score": 0.7992667277726856,
+          "support": 2100.0
+        },
+        "accuracy": 0.8128838200275724,
+        "macro avg": {
+          "precision": 0.8151751194036827,
+          "recall": 0.808908327290307,
+          "f1-score": 0.8112237179589656,
+          "support": 7979.0
+        },
+        "weighted avg": {
+          "precision": 0.8137709456312316,
+          "recall": 0.8128838200275724,
+          "f1-score": 0.8125350720344217,
+          "support": 7979.0
+        }
+      },
+      "chart_file": "ml_service/charts/ml4_ddi.png",
+      "model_file": "ml_service/models/ddi_model.joblib"
+    }
+  },
+  "benchmarks": [
+    {
+      "id": "ml-1",
+      "modelFile": "adherence_model.joblib",
+      "displayName": "ML #1 · Dự đoán không tuân thủ",
+      "algorithm": "XGBoost (5-Fold CV vs LR / RF / XGB)",
+      "primaryMetricLabel": "ROC-AUC",
+      "primaryMetricValue": 64.1,
+      "primaryMetricDisplay": "0.641",
+      "secondaryMetrics": [
+        {
+          "label": "F1-Score",
+          "value": "0.550"
+        },
+        {
+          "label": "Độ nhạy Recall",
+          "value": "59.4%"
+        }
+      ],
+      "chartPath": "ml_service/charts/ml1_adherence.png",
+      "summary": "Đánh giá nguy cơ không tuân thủ dài hạn từ hồ sơ lâm sàng và số thuốc đang dùng."
+    },
+    {
+      "id": "ml-2",
+      "modelFile": "missed_dose_model.joblib",
+      "displayName": "ML #2 · Dự báo % quên cữ kế tiếp",
+      "algorithm": "XGBoost + Isotonic Calibration (Temporal Split)",
+      "primaryMetricLabel": "PR-AUC",
+      "primaryMetricValue": 81.2,
+      "primaryMetricDisplay": "0.812",
+      "secondaryMetrics": [
+        {
+          "label": "ROC-AUC",
+          "value": "0.889"
+        },
+        {
+          "label": "Brier Score",
+          "value": "0.1192"
+        }
+      ],
+      "chartPath": "ml_service/charts/ml2_missed_dose.png",
+      "summary": "Dự báo xác suất (%) quên liều theo chuỗi ngày gần nhất, khung giờ và cuối tuần."
+    },
+    {
+      "id": "ml-3",
+      "modelFile": "behavior_cluster.joblib",
+      "displayName": "ML #3 · Phân cụm 4 nhóm hành vi",
+      "algorithm": "K-Means (k=4, Elbow + Silhouette vs Agglomerative)",
+      "primaryMetricLabel": "Silhouette",
+      "primaryMetricValue": 38.0,
+      "primaryMetricDisplay": "0.380",
+      "secondaryMetrics": [
+        {
+          "label": "Số cụm",
+          "value": "4 nhóm"
+        },
+        {
+          "label": "Phương sai PCA",
+          "value": "80.5%"
+        }
+      ],
+      "chartPath": "ml_service/charts/ml3_clustering.png",
+      "summary": "Phân nhóm bệnh nhân: Tuân thủ đều, Hay quên buổi trưa, Hay bỏ cữ cuối tuần, Nguy cơ bỏ liệu trình."
+    },
+    {
+      "id": "ml-4",
+      "modelFile": "ddi_model.joblib",
+      "displayName": "ML #4 · Phân loại tương tác cặp thuốc DDI",
+      "algorithm": "XGBoost Multi-Class (Đặc trưng đối xứng 4 mức)",
+      "primaryMetricLabel": "Macro-F1",
+      "primaryMetricValue": 81.1,
+      "primaryMetricDisplay": "0.811",
+      "secondaryMetrics": [
+        {
+          "label": "Macro ROC-AUC",
+          "value": "0.949"
+        },
+        {
+          "label": "Major Recall",
+          "value": "83.0%"
+        }
+      ],
+      "chartPath": "ml_service/charts/ml4_ddi.png",
+      "summary": "Sàng lọc tương tác cặp thuốc tây & dược liệu VN theo 4 mức độ lâm sàng."
+    }
+  ],
+  "updated_at_utc": "2026-12-03T18:02:04.301626+00:00"
+}

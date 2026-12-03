@@ -1,0 +1,81 @@
+{
+  "source_page": "https://ddinter.scbdd.com/download/",
+  "atc_files": [
+    {
+      "atc_code": "A",
+      "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_A.csv",
+      "file": "ddinter_downloads_code_A.csv",
+      "bytes": 3343434,
+      "cached": false,
+      "raw_rows": 56367
+    },
+    {
+      "atc_code": "B",
+      "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_B.csv",
+      "file": "ddinter_downloads_code_B.csv",
+      "bytes": 867726,
+      "cached": false,
+      "raw_rows": 15140
+    },
+    {
+      "atc_code": "D",
+      "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_D.csv",
+      "file": "ddinter_downloads_code_D.csv",
+      "bytes": 1520704,
+      "cached": false,
+      "raw_rows": 25681
+    },
+    {
+      "atc_code": "H",
+      "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_H.csv",
+      "file": "ddinter_downloads_code_H.csv",
+      "bytes": 705088,
+      "cached": false,
+      "raw_rows": 11727
+    },
+    {
+      "atc_code": "L",
+      "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_L.csv",
+      "file": "ddinter_downloads_code_L.csv",
+      "bytes": 3885702,
+      "cached": false,
+      "raw_rows": 65389
+    },
+    {
+      "atc_code": "P",
+      "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_P.csv",
+      "file": "ddinter_downloads_code_P.csv",
+      "bytes": 317460,
+      "cached": false,
+      "raw_rows": 5492
+    },
+    {
+      "atc_code": "R",
+      "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_R.csv",
+      "file": "ddinter_downloads_code_R.csv",
+      "bytes": 1793766,
+      "cached": false,
+      "raw_rows": 30563
+    },
+    {
+      "atc_code": "V",
+      "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_V.csv",
+      "file": "ddinter_downloads_code_V.csv",
+      "bytes": 700777,
+      "cached": false,
+      "raw_rows": 12024
+    }
+  ],
+  "raw_total_rows": 222383,
+  "dropped_invalid_or_self_rows": 0,
+  "dropped_unknown_level_rows": 47182,
+  "rows_after_level_filter": 175201,
+  "symmetric_duplicates_removed": 44779,
+  "clean_unique_pairs": 130422,
+  "level_distribution": {
+    "Moderate": 96675,
+    "Major": 26914,
+    "Minor": 6833
+  },
+  "generated_at_utc": "2026-12-03T16:17:34.908855+00:00"
+}

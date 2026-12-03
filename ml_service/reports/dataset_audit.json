@@ -1,0 +1,755 @@
+{
+  "generated_at_utc": "2026-12-03T16:19:05.705863+00:00",
+  "datasets": {
+    "vn_drugs_catalog": {
+      "file": "ml_service/datasets/vn_drugs_catalog.csv",
+      "size_mb": 2.49,
+      "rows": 7875,
+      "columns": 12,
+      "column_names": [
+        "ten_thuoc",
+        "so_dang_ky",
+        "hoat_chat_goc",
+        "active_ingredients",
+        "ham_luong",
+        "dang_bao_che",
+        "nhom_thuoc",
+        "phan_loai_nguon",
+        "hang_san_xuat",
+        "nuoc_san_xuat",
+        "dong_goi",
+        "source_api"
+      ],
+      "missing_rate_pct": 0.0032,
+      "columns_with_missing_pct": {
+        "ham_luong": 0.038
+      },
+      "label_column": "nhom_thuoc",
+      "label_distribution": {
+        "Thuốc kê đơn khác": 3256,
+        "Tim mạch - Huyết áp": 895,
+        "Giảm đau - Hạ sốt - Kháng viêm": 625,
+        "Kháng sinh": 582,
+        "Hô hấp - Dị ứng": 529,
+        "Vitamin - Khoáng chất": 409,
+        "Thần kinh - Tuần hoàn não": 402,
+        "Tiêu hóa - Dạ dày": 361,
+        "Đái tháo đường": 287,
+        "Nội tiết - Corticoid": 254,
+        "Dược liệu - Đông y": 160,
+        "Sinh phẩm - Miễn dịch": 115
+      }
+    },
+    "vn_otc_herbal_seed": {
+      "file": "ml_service/datasets/vn_otc_herbal_seed.csv",
+      "size_mb": 0.022,
+      "rows": 150,
+      "columns": 8,
+      "column_names": [
+        "ten_thuoc",
+        "aliases",
+        "active_ingredients",
+        "ham_luong",
+        "dang_bao_che",
+        "nhom_thuoc",
+        "is_herbal",
+        "is_otc"
+      ],
+      "missing_rate_pct": 0.0,
+      "columns_with_missing_pct": {},
+      "label_column": "nhom_thuoc",
+      "label_distribution": {
+        "Hô hấp - Dị ứng": 27,
+        "Dược liệu - Đông y": 23,
+        "Tim mạch - Huyết áp": 22,
+        "Tiêu hóa - Dạ dày": 22,
+        "Giảm đau - Hạ sốt - Kháng viêm": 20,
+        "Kháng sinh": 14,
+        "Đái tháo đường": 9,
+        "Vitamin - Khoáng chất": 7,
+        "Nội tiết - Corticoid": 4,
+        "Thần kinh - Tuần hoàn não": 1,
+        "Thuốc sát khuẩn ngoài da": 1
+      }
+    },
+    "ddi_clean": {
+      "file": "ml_service/datasets/ddi_clean.csv",
+      "size_mb": 4.58,
+      "rows": 130422,
+      "columns": 3,
+      "column_names": [
+        "drug_a",
+        "drug_b",
+        "level"
+      ],
+      "missing_rate_pct": 0.0,
+      "columns_with_missing_pct": {},
+      "label_column": "level",
+      "label_distribution": {
+        "Moderate": 96675,
+        "Major": 26914,
+        "Minor": 6833
+      }
+    },
+    "vn_herbal_ddi": {
+      "file": "ml_service/datasets/vn_herbal_ddi.csv",
+      "size_mb": 0.064,
+      "rows": 226,
+      "columns": 8,
+      "column_names": [
+        "drug_a",
+        "drug_b",
+        "level",
+        "herbal_vi",
+        "drug_class_vi",
+        "mechanism_vi",
+        "recommendation_vi",
+        "evidence_source"
+      ],
+      "missing_rate_pct": 0.0,
+      "columns_with_missing_pct": {},
+      "label_column": "level",
+      "label_distribution": {
+        "Moderate": 110,
+        "Minor": 63,
+        "Major": 53
+      }
+    },
+    "adherence_real": {
+      "file": "ml_service/datasets/adherence_real.csv",
+      "size_mb": 5.464,
+      "rows": 69987,
+      "columns": 26,
+      "column_names": [
+        "patient_nbr",
+        "encounter_id",
+        "age_bracket",
+        "age_midpoint",
+        "is_elderly",
+        "gender",
+        "time_in_hospital",
+        "num_lab_procedures",
+        "num_procedures",
+        "num_medications",
+        "is_polypharmacy",
+        "number_outpatient",
+        "number_emergency",
+        "number_inpatient",
+        "prior_visits_total",
+        "number_diagnoses",
+        "num_active_diabetes_meds",
+        "num_med_dose_changes",
+        "med_changed",
+        "on_diabetes_med",
+        "on_insulin",
+        "a1c_result_code",
+        "max_glu_serum_code",
+        "readmitted_raw",
+        "readmitted_30d",
+        "non_adherent_risk"
+      ],
+      "missing_rate_pct": 0.0,
+      "columns_with_missing_pct": {},
+      "label_column": "non_adherent_risk",
+      "label_distribution": {
+        "0": 41476,
+        "1": 28511
+      }
+    },
+    "longitudinal_90d": {
+      "file": "ml_service/datasets/longitudinal_90d.csv",
+      "size_mb": 32.755,
+      "rows": 360000,
+      "columns": 18,
+      "column_names": [
+        "patient_id",
+        "day_idx",
+        "date",
+        "day_of_week",
+        "is_weekend",
+        "time_slot",
+        "age",
+        "is_elderly",
+        "num_daily_meds",
+        "uses_herbal_tpcn",
+        "has_caregiver_reminder",
+        "chronic_condition",
+        "prev_dose_missed",
+        "consecutive_missed_streak",
+        "rolling_miss_rate_7d",
+        "rolling_miss_rate_14d",
+        "adherence_status",
+        "missed"
+      ],
+      "missing_rate_pct": 0.0,
+      "columns_with_missing_pct": {},
+      "label_column": "adherence_status",
+      "label_distribution": {
+        "on_time": 214243,
+        "missed": 112099,
+        "delayed": 33658
+      },
+      "missed_binary_distribution": {
+        "0": 247901,
+        "1": 112099
+      },
+      "behavioral_verification": {
+        "miss_rate_by_time_slot": {
+          "evening": 0.3057,
+          "morning": 0.2829,
+          "noon": 0.3833
+        },
+        "miss_rate_weekday_vs_weekend": {
+          "weekday": 0.2872,
+          "weekend": 0.3743
+        },
+        "miss_rate_prev_taken_vs_prev_missed": {
+          "prev_taken": 0.136,
+          "prev_missed": 0.7033
+        },
+        "miss_rate_no_herbal_vs_uses_herbal": {
+          "no_herbal": 0.228,
+          "uses_herbal": 0.4177
+        }
+      }
+    },
+    "ddinter_raw_folder": {
+      "files_count": 8,
+      "files": [
+        "ddinter_downloads_code_A.csv",
+        "ddinter_downloads_code_B.csv",
+        "ddinter_downloads_code_D.csv",
+        "ddinter_downloads_code_H.csv",
+        "ddinter_downloads_code_L.csv",
+        "ddinter_downloads_code_P.csv",
+        "ddinter_downloads_code_R.csv",
+        "ddinter_downloads_code_V.csv"
+      ],
+      "total_size_mb": 12.526
+    }
+  },
+  "source_metadata": {
+    "vn_drugs_meta": {
+      "primary_url_probed": "https://drugbank.vn/services/drugbank/api/public/thuoc",
+      "primary_status": "UNAVAILABLE (ConnectionError: HTTPSConnectionPool(host='drugbank.vn', port=443): Max retries exceeded with url: /services/drugbank/api/public/thuoc?page=0&size=50&isHide=ne%28Yes%29&sort=tenThuoc%2Casc (Caused by NameResolutionError(\"HTTPSConnection(host='drugbank.vn', port=443): Failed to resolve 'drugbank.vn' ([Errno 11001] getaddrinfo failed)\")))",
+      "fallback_source_used": "https://dichvucong.dav.gov.vn/api/services/app/soDangKy/GetAllPublicServerPaging",
+      "dav_total_registered_drugs": 55030,
+      "raw_records_fetched": 8000,
+      "valid_before_dedup": 7988,
+      "clean_records_saved": 7875,
+      "seed_records_saved": 150,
+      "generated_at_utc": "2026-12-03T16:10:29.112337+00:00"
+    },
+    "ddinter_meta": {
+      "source_page": "https://ddinter.scbdd.com/download/",
+      "atc_files": [
+        {
+          "atc_code": "A",
+          "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_A.csv",
+          "file": "ddinter_downloads_code_A.csv",
+          "bytes": 3343434,
+          "cached": false,
+          "raw_rows": 56367
+        },
+        {
+          "atc_code": "B",
+          "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_B.csv",
+          "file": "ddinter_downloads_code_B.csv",
+          "bytes": 867726,
+          "cached": false,
+          "raw_rows": 15140
+        },
+        {
+          "atc_code": "D",
+          "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_D.csv",
+          "file": "ddinter_downloads_code_D.csv",
+          "bytes": 1520704,
+          "cached": false,
+          "raw_rows": 25681
+        },
+        {
+          "atc_code": "H",
+          "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_H.csv",
+          "file": "ddinter_downloads_code_H.csv",
+          "bytes": 705088,
+          "cached": false,
+          "raw_rows": 11727
+        },
+        {
+          "atc_code": "L",
+          "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_L.csv",
+          "file": "ddinter_downloads_code_L.csv",
+          "bytes": 3885702,
+          "cached": false,
+          "raw_rows": 65389
+        },
+        {
+          "atc_code": "P",
+          "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_P.csv",
+          "file": "ddinter_downloads_code_P.csv",
+          "bytes": 317460,
+          "cached": false,
+          "raw_rows": 5492
+        },
+        {
+          "atc_code": "R",
+          "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_R.csv",
+          "file": "ddinter_downloads_code_R.csv",
+          "bytes": 1793766,
+          "cached": false,
+          "raw_rows": 30563
+        },
+        {
+          "atc_code": "V",
+          "url": "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_V.csv",
+          "file": "ddinter_downloads_code_V.csv",
+          "bytes": 700777,
+          "cached": false,
+          "raw_rows": 12024
+        }
+      ],
+      "raw_total_rows": 222383,
+      "dropped_invalid_or_self_rows": 0,
+      "dropped_unknown_level_rows": 47182,
+      "rows_after_level_filter": 175201,
+      "symmetric_duplicates_removed": 44779,
+      "clean_unique_pairs": 130422,
+      "level_distribution": {
+        "Moderate": 96675,
+        "Major": 26914,
+        "Minor": 6833
+      },
+      "generated_at_utc": "2026-12-03T16:17:34.908855+00:00"
+    },
+    "vn_herbal_ddi_meta": {
+      "total_pairs": 226,
+      "unique_herbs": 20,
+      "unique_western_drugs": 50,
+      "level_distribution": {
+        "Moderate": 110,
+        "Minor": 63,
+        "Major": 53
+      },
+      "drug_class_distribution": {
+        "Chống đông máu": 38,
+        "Đái tháo đường": 31,
+        "Kháng tiểu cầu / Tim mạch": 25,
+        "Giảm đau NSAID": 25,
+        "Huyết áp / Chẹn kênh canxi": 17,
+        "Mỡ máu Statin": 17,
+        "Dạ dày PPI": 10,
+        "Huyết áp / Ức chế men chuyển": 8,
+        "Huyết áp / Lợi tiểu": 7,
+        "Ức chế miễn dịch": 6,
+        "Huyết áp / Chẹn thụ thể ARB": 6,
+        "Tim mạch / Suy tim": 5,
+        "Corticoid / Nội tiết": 5,
+        "Giảm đau - Hạ sốt": 5,
+        "Dạ dày / Kháng acid": 4,
+        "Thần kinh / Trầm cảm": 3,
+        "Thần kinh / An thần": 2,
+        "Kháng sinh Macrolide": 2,
+        "Kháng sinh Quinolone": 2,
+        "Huyết áp / Chẹn beta": 2,
+        "Hô hấp / Giãn phế quản": 2,
+        "Tiêu hóa / Cầm tiêu chảy": 1,
+        "Nội tiết tuyến giáp": 1,
+        "Kháng sinh / Diệt khuẩn": 1,
+        "Tiêu hóa / Chống nôn": 1
+      },
+      "generated_at_utc": "2026-12-03T16:17:48.720878+00:00"
+    },
+    "adherence_meta": {
+      "adherence_real": {
+        "source_name": "UCI Machine Learning Repository - Diabetes 130-US Hospitals (1999-2008)",
+        "source_url": "https://archive.ics.uci.edu/static/public/296/diabetes+130-us+hospitals+for+years+1999-2008.zip",
+        "raw_encounters": 101766,
+        "clean_unique_patients": 69987,
+        "non_adherent_risk_distribution": {
+          "0": 41476,
+          "1": 28511
+        },
+        "readmitted_30d_distribution": {
+          "0": 63702,
+          "1": 6285
+        },
+        "readmitted_raw_distribution": {
+          "NO": 41476,
+          ">30": 22226,
+          "<30": 6285
+        },
+        "elderly_pct": 66.17,
+        "polypharmacy_pct": 77.65
+      },
+      "longitudinal_90d": {
+        "total_records": 360000,
+        "unique_patients": 2000,
+        "days_per_patient": 90,
+        "overall_miss_rate": 0.3114,
+        "status_distribution": {
+          "on_time": 214243,
+          "missed": 112099,
+          "delayed": 33658
+        },
+        "miss_rate_by_time_slot": {
+          "evening": 0.3057,
+          "morning": 0.2829,
+          "noon": 0.3833
+        },
+        "miss_rate_by_weekend": {
+          "weekday": 0.2872,
+          "weekend": 0.3743
+        },
+        "miss_rate_by_herbal_use": {
+          "no_herbal": 0.228,
+          "uses_herbal": 0.4177
+        },
+        "miss_rate_cascade_prev_missed": {
+          "prev_taken": 0.136,
+          "prev_missed": 0.7033
+        },
+        "latent_archetype_distribution": {
+          "Consistent": 655,
+          "Midday_Weekend_Forgetter": 556,
+          "Polypharmacy_Herbal_Risk": 425,
+          "High_Risk_Erratic": 364
+        }
+      },
+      "generated_at_utc": "2026-12-03T16:18:35.739479+00:00"
+    }
+  },
+  "normalizer_verification": {
+    "vn_drug_15_tests_passed": "15/15",
+    "vn_drug_15_details": [
+      {
+        "query": "decolgen forte",
+        "matched_name": "Decolgen Forte",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Paracetamol",
+          "Phenylephrine",
+          "Chlorpheniramine"
+        ],
+        "expected_required": [
+          "Paracetamol",
+          "Phenylephrine",
+          "Chlorpheniramine"
+        ],
+        "passed": true
+      },
+      {
+        "query": "hapa col 500",
+        "matched_name": "Hapacol 500",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Paracetamol"
+        ],
+        "expected_required": [
+          "Paracetamol"
+        ],
+        "passed": true
+      },
+      {
+        "query": "hoat huyet duong nao",
+        "matched_name": "Hoạt huyết dưỡng não Traphaco",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Ginkgo biloba",
+          "Polyscias fruticosa"
+        ],
+        "expected_required": [
+          "Ginkgo biloba"
+        ],
+        "passed": true
+      },
+      {
+        "query": "panadol extra",
+        "matched_name": "Panadol Extra",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Paracetamol",
+          "Caffeine"
+        ],
+        "expected_required": [
+          "Paracetamol",
+          "Caffeine"
+        ],
+        "passed": true
+      },
+      {
+        "query": "tiffy",
+        "matched_name": "Tiffy Dey",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Paracetamol",
+          "Chlorpheniramine",
+          "Phenylephrine"
+        ],
+        "expected_required": [
+          "Paracetamol",
+          "Chlorpheniramine",
+          "Phenylephrine"
+        ],
+        "passed": true
+      },
+      {
+        "query": "alaxan",
+        "matched_name": "Alaxan",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Paracetamol",
+          "Ibuprofen"
+        ],
+        "expected_required": [
+          "Paracetamol",
+          "Ibuprofen"
+        ],
+        "passed": true
+      },
+      {
+        "query": "augmentin 1g",
+        "matched_name": "Augmentin 1g",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Amoxicillin",
+          "Clavulanic acid"
+        ],
+        "expected_required": [
+          "Amoxicillin",
+          "Clavulanic acid"
+        ],
+        "passed": true
+      },
+      {
+        "query": "klamentin 625",
+        "matched_name": "Klamentin 625mg",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Amoxicillin",
+          "Clavulanic acid"
+        ],
+        "expected_required": [
+          "Amoxicillin",
+          "Clavulanic acid"
+        ],
+        "passed": true
+      },
+      {
+        "query": "gaviscon",
+        "matched_name": "Gaviscon",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Sodium alginate",
+          "Sodium bicarbonate",
+          "Calcium carbonate"
+        ],
+        "expected_required": [
+          "Sodium alginate",
+          "Sodium bicarbonate",
+          "Calcium carbonate"
+        ],
+        "passed": true
+      },
+      {
+        "query": "phosphalugel",
+        "matched_name": "Phosphalugel",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Aluminum phosphate"
+        ],
+        "expected_required": [
+          "Aluminum phosphate"
+        ],
+        "passed": true
+      },
+      {
+        "query": "berberin",
+        "matched_name": "Berberin",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Berberine"
+        ],
+        "expected_required": [
+          "Berberine"
+        ],
+        "passed": true
+      },
+      {
+        "query": "boganic",
+        "matched_name": "Boganic",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Artichoke extract",
+          "Pharbitis nil",
+          "Bitter groundwort"
+        ],
+        "expected_required": [
+          "Artichoke extract"
+        ],
+        "passed": true
+      },
+      {
+        "query": "bao thanh",
+        "matched_name": "Bảo Thanh (Siro ho)",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Glycyrrhiza",
+          "Fritillaria cirrhosa",
+          "Platycodon grandiflorus",
+          "Menthol"
+        ],
+        "expected_required": [
+          "Glycyrrhiza"
+        ],
+        "passed": true
+      },
+      {
+        "query": "glucophage 500",
+        "matched_name": "Glucophage 500mg",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Metformin"
+        ],
+        "expected_required": [
+          "Metformin"
+        ],
+        "passed": true
+      },
+      {
+        "query": "aspirin 81mg",
+        "matched_name": "Aspirin 81mg",
+        "source": "vn_otc_herbal_seed",
+        "match_score": 100.0,
+        "canonical_ingredients": [
+          "Aspirin"
+        ],
+        "expected_required": [
+          "Aspirin"
+        ],
+        "passed": true
+      }
+    ],
+    "duplicate_ingredient_4_tests_passed": "4/4",
+    "duplicate_ingredient_details": [
+      {
+        "drugs": [
+          "hapa col 500",
+          "tiffy",
+          "decolgen forte"
+        ],
+        "expected_duplicate_ingredient": "Paracetamol",
+        "detected_duplicates": [
+          {
+            "ingredient": "Paracetamol",
+            "count": 3,
+            "drugs": [
+              "Hapacol 500",
+              "Tiffy Dey",
+              "Decolgen Forte"
+            ],
+            "warning_vi": "Phát hiện trùng hoạt chất ẩn 'Paracetamol' trong 3 thuốc (Hapacol 500, Tiffy Dey, Decolgen Forte). Nguy cơ quá liều Paracetamol (> 4g/ngày) gây ngộ độc gan cấp!"
+          },
+          {
+            "ingredient": "Chlorpheniramine",
+            "count": 2,
+            "drugs": [
+              "Tiffy Dey",
+              "Decolgen Forte"
+            ],
+            "warning_vi": "Phát hiện trùng hoạt chất ẩn 'Chlorpheniramine' trong 2 thuốc (Tiffy Dey, Decolgen Forte). Trùng kháng histamin thế hệ 1 gây buồn ngủ quá mức, khô miệng, bí tiểu."
+          },
+          {
+            "ingredient": "Phenylephrine",
+            "count": 2,
+            "drugs": [
+              "Tiffy Dey",
+              "Decolgen Forte"
+            ],
+            "warning_vi": "Phát hiện trùng hoạt chất ẩn 'Phenylephrine' trong 2 thuốc (Tiffy Dey, Decolgen Forte). Trùng chất co mạch Phenylephrine gây tăng huyết áp, tim đập nhanh, mất ngủ."
+          }
+        ],
+        "passed": true
+      },
+      {
+        "drugs": [
+          "panadol extra",
+          "alaxan"
+        ],
+        "expected_duplicate_ingredient": "Paracetamol",
+        "detected_duplicates": [
+          {
+            "ingredient": "Paracetamol",
+            "count": 2,
+            "drugs": [
+              "Panadol Extra",
+              "Alaxan"
+            ],
+            "warning_vi": "Phát hiện trùng hoạt chất ẩn 'Paracetamol' trong 2 thuốc (Panadol Extra, Alaxan). Nguy cơ quá liều Paracetamol (> 4g/ngày) gây ngộ độc gan cấp!"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "drugs": [
+          "augmentin 1g",
+          "klamentin 625"
+        ],
+        "expected_duplicate_ingredient": "Amoxicillin",
+        "detected_duplicates": [
+          {
+            "ingredient": "Amoxicillin",
+            "count": 2,
+            "drugs": [
+              "Augmentin 1g",
+              "Klamentin 625mg"
+            ],
+            "warning_vi": "Phát hiện trùng hoạt chất ẩn 'Amoxicillin' trong 2 thuốc (Augmentin 1g, Klamentin 625mg). Trùng kháng sinh nhóm Beta-lactam làm tăng nguy cơ quá liều và rối loạn tiêu hóa."
+          },
+          {
+            "ingredient": "Clavulanic acid",
+            "count": 2,
+            "drugs": [
+              "Augmentin 1g",
+              "Klamentin 625mg"
+            ],
+            "warning_vi": "Phát hiện trùng hoạt chất ẩn 'Clavulanic acid' trong 2 thuốc (Augmentin 1g, Klamentin 625mg). Trùng Acid clavulanic làm tăng nguy cơ tiêu chảy và tăng men gan."
+          }
+        ],
+        "passed": true
+      },
+      {
+        "drugs": [
+          "hoat huyet duong nao",
+          "Tanakan 40mg"
+        ],
+        "expected_duplicate_ingredient": "Ginkgo biloba",
+        "detected_duplicates": [
+          {
+            "ingredient": "Ginkgo biloba",
+            "count": 2,
+            "drugs": [
+              "Hoạt huyết dưỡng não Traphaco",
+              "Tanakan 40mg"
+            ],
+            "warning_vi": "Phát hiện trùng hoạt chất ẩn 'Ginkgo biloba' trong 2 thuốc (Hoạt huyết dưỡng não Traphaco, Tanakan 40mg). Trùng chiết xuất Bạch quả liều cao làm tăng nguy cơ bầm tím và xuất huyết."
+          }
+        ],
+        "passed": true
+      }
+    ]
+  }
+}

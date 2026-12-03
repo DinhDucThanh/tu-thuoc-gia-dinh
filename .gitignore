@@ -22,6 +22,11 @@ node_modules/
 # python ml service
 ml_service/.venv/
 ml_service/__pycache__/
+ml_service/**/__pycache__/
+*.pyc
+ml_service/datasets/ddinter/
+ml_service/datasets/*.zip
+ml_service/datasets/longitudinal_90d.csv
 
 # production
 /build

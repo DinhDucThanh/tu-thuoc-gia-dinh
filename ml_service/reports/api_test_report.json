@@ -1,0 +1,423 @@
+{
+  "tested_at_utc": "2026-12-03T18:02:29.789174+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "cases": {
+    "health_and_metrics": {
+      "health": {
+        "status": "ok",
+        "models_loaded": [
+          "adherence",
+          "missed_dose",
+          "behavior_cluster",
+          "ddi"
+        ],
+        "ddi_lookup_pairs": 130635
+      },
+      "benchmarks_count": 4
+    },
+    "case_a_duplicate_paracetamol": {
+      "member_name": "Bố Thành",
+      "resolved_drugs": [
+        {
+          "query": "Hapacol 500",
+          "matched_name": "Hapacol 500",
+          "source": "vn_otc_herbal_seed",
+          "match_score": 100.0,
+          "active_ingredients": [
+            "Paracetamol"
+          ],
+          "canonical_ingredients": [
+            "Paracetamol"
+          ],
+          "nhom_thuoc": "Giảm đau - Hạ sốt - Kháng viêm",
+          "is_herbal": false,
+          "so_dang_ky": "",
+          "ddi_ingredients": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "query": "Tiffy Dey",
+          "matched_name": "Tiffy Dey",
+          "source": "vn_otc_herbal_seed",
+          "match_score": 100.0,
+          "active_ingredients": [
+            "Paracetamol",
+            "Chlorpheniramine",
+            "Phenylephrine"
+          ],
+          "canonical_ingredients": [
+            "Paracetamol",
+            "Chlorpheniramine",
+            "Phenylephrine"
+          ],
+          "nhom_thuoc": "Hô hấp - Dị ứng",
+          "is_herbal": false,
+          "so_dang_ky": "",
+          "ddi_ingredients": [
+            "Paracetamol",
+            "Chlorpheniramine",
+            "Phenylephrine"
+          ]
+        }
+      ],
+      "has_duplicate": true,
+      "duplicate_alerts": [
+        {
+          "ingredient": "Paracetamol",
+          "count": 2,
+          "drugs": [
+            "Hapacol 500",
+            "Tiffy Dey"
+          ],
+          "warning_vi": "Cảnh báo trùng hoạt chất ẩn 'Paracetamol' trong Hapacol 500, Tiffy Dey. Nguy cơ quá liều Paracetamol (> 4g/ngày) gây tổn thương gan cấp!"
+        }
+      ],
+      "ddi_alerts_count": 0,
+      "ddi_alerts": [],
+      "pair_evaluations": [
+        {
+          "drug_a": "Hapacol 500",
+          "drug_b": "Tiffy Dey",
+          "ingredient_a": "Paracetamol",
+          "ingredient_b": "Chlorpheniramine",
+          "level": "None",
+          "severity_vi": "Không",
+          "confidence_percent": 85.0,
+          "ml_predicted_level": "Moderate",
+          "ml_confidence_percent": 97.7,
+          "source": "DDInter Verified Safe",
+          "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Paracetamol và Chlorpheniramine.",
+          "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
+        },
+        {
+          "drug_a": "Hapacol 500",
+          "drug_b": "Tiffy Dey",
+          "ingredient_a": "Paracetamol",
+          "ingredient_b": "Phenylephrine",
+          "level": "None",
+          "severity_vi": "Không",
+          "confidence_percent": 85.0,
+          "ml_predicted_level": "Moderate",
+          "ml_confidence_percent": 92.7,
+          "source": "DDInter Verified Safe",
+          "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Paracetamol và Phenylephrine.",
+          "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
+        }
+      ],
+      "highest_severity_vi": "Không",
+      "overall_safety_vi": "CẢNH BÁO ĐỎ: Phát hiện trùng hoạt chất quá liều hoặc tương tác nghiêm trọng; không tự ý uống chung!",
+      "top_factors_vi": [
+        "Đã chuẩn hóa 2 thuốc VN sang 4 hoạt chất gốc và quét 2 cặp chéo.",
+        "Cảnh báo trùng hoạt chất ẩn 'Paracetamol' trong Hapacol 500, Tiffy Dey. Nguy cơ quá liều Paracetamol (> 4g/ngày) gây tổn thương gan cấp!",
+        "Tất cả cặp hoạt chất đều ở mức an toàn (Không tương tác) theo DDInter & dữ liệu dược liệu VN."
+      ]
+    },
+    "case_b_aspirin_ginkgo": {
+      "member_name": "Ông Minh",
+      "resolved_drugs": [
+        {
+          "query": "Aspirin 81mg",
+          "matched_name": "Aspirin 81mg",
+          "source": "vn_otc_herbal_seed",
+          "match_score": 100.0,
+          "active_ingredients": [
+            "Aspirin"
+          ],
+          "canonical_ingredients": [
+            "Aspirin"
+          ],
+          "nhom_thuoc": "Tim mạch - Huyết áp",
+          "is_herbal": false,
+          "so_dang_ky": "",
+          "ddi_ingredients": [
+            "Aspirin"
+          ]
+        },
+        {
+          "query": "Hoạt huyết dưỡng não Traphaco",
+          "matched_name": "Hoạt huyết dưỡng não Traphaco",
+          "source": "vn_otc_herbal_seed",
+          "match_score": 100.0,
+          "active_ingredients": [
+            "Ginkgo biloba",
+            "Polyscias fruticosa"
+          ],
+          "canonical_ingredients": [
+            "Ginkgo biloba",
+            "Polyscias fruticosa"
+          ],
+          "nhom_thuoc": "Dược liệu - Đông y",
+          "is_herbal": true,
+          "so_dang_ky": "",
+          "ddi_ingredients": [
+            "Ginkgo biloba",
+            "Polyscias fruticosa"
+          ]
+        }
+      ],
+      "has_duplicate": false,
+      "duplicate_alerts": [],
+      "ddi_alerts_count": 2,
+      "ddi_alerts": [
+        {
+          "drug_a": "Aspirin 81mg",
+          "drug_b": "Hoạt huyết dưỡng não Traphaco",
+          "ingredient_a": "Aspirin",
+          "ingredient_b": "Ginkgo biloba",
+          "level": "Major",
+          "severity_vi": "Nghiêm trọng",
+          "confidence_percent": 95.0,
+          "ml_predicted_level": "Moderate",
+          "ml_confidence_percent": 60.0,
+          "source": "Dược liệu VN (Stockley's / NIH NCCIH)",
+          "mechanism_vi": "Hiệp đồng ức chế kết tập tiểu cầu giữa Aspirin và Ginkgolide B làm tăng rõ rệt nguy cơ xuất huyết tiền phòng mắt và dạ dày.",
+          "recommendation_vi": "Thận trọng cao; tránh dùng kéo dài cùng Aspirin 81mg nếu không có đánh giá nguy cơ chảy máu."
+        },
+        {
+          "drug_a": "Aspirin 81mg",
+          "drug_b": "Hoạt huyết dưỡng não Traphaco",
+          "ingredient_a": "Aspirin",
+          "ingredient_b": "Polyscias fruticosa",
+          "level": "Minor",
+          "severity_vi": "Nhẹ",
+          "confidence_percent": 95.0,
+          "ml_predicted_level": "Minor",
+          "ml_confidence_percent": 78.4,
+          "source": "Dược liệu VN (Clinical Herbalism)",
+          "mechanism_vi": "Hoạt tính hoạt huyết nhẹ có thể cộng hưởng nhẹ nguy cơ chảy máu với Aspirin.",
+          "recommendation_vi": "Theo dõi dấu hiệu bầm da bất thường."
+        }
+      ],
+      "pair_evaluations": [
+        {
+          "drug_a": "Aspirin 81mg",
+          "drug_b": "Hoạt huyết dưỡng não Traphaco",
+          "ingredient_a": "Aspirin",
+          "ingredient_b": "Ginkgo biloba",
+          "level": "Major",
+          "severity_vi": "Nghiêm trọng",
+          "confidence_percent": 95.0,
+          "ml_predicted_level": "Moderate",
+          "ml_confidence_percent": 60.0,
+          "source": "Dược liệu VN (Stockley's / NIH NCCIH)",
+          "mechanism_vi": "Hiệp đồng ức chế kết tập tiểu cầu giữa Aspirin và Ginkgolide B làm tăng rõ rệt nguy cơ xuất huyết tiền phòng mắt và dạ dày.",
+          "recommendation_vi": "Thận trọng cao; tránh dùng kéo dài cùng Aspirin 81mg nếu không có đánh giá nguy cơ chảy máu."
+        },
+        {
+          "drug_a": "Aspirin 81mg",
+          "drug_b": "Hoạt huyết dưỡng não Traphaco",
+          "ingredient_a": "Aspirin",
+          "ingredient_b": "Polyscias fruticosa",
+          "level": "Minor",
+          "severity_vi": "Nhẹ",
+          "confidence_percent": 95.0,
+          "ml_predicted_level": "Minor",
+          "ml_confidence_percent": 78.4,
+          "source": "Dược liệu VN (Clinical Herbalism)",
+          "mechanism_vi": "Hoạt tính hoạt huyết nhẹ có thể cộng hưởng nhẹ nguy cơ chảy máu với Aspirin.",
+          "recommendation_vi": "Theo dõi dấu hiệu bầm da bất thường."
+        }
+      ],
+      "highest_severity_vi": "Nghiêm trọng",
+      "overall_safety_vi": "CẢNH BÁO ĐỎ: Phát hiện trùng hoạt chất quá liều hoặc tương tác nghiêm trọng; không tự ý uống chung!",
+      "top_factors_vi": [
+        "Đã chuẩn hóa 2 thuốc VN sang 3 hoạt chất gốc và quét 2 cặp chéo.",
+        "Tương tác cao nhất [Nghiêm trọng]: Aspirin + Ginkgo biloba — Hiệp đồng ức chế kết tập tiểu cầu giữa Aspirin và Ginkgolide B làm tăng rõ rệt nguy cơ xuất huyết tiền phòng mắt và dạ dày.",
+        "Không có hiện tượng trùng hoạt chất ẩn giữa các thuốc trong đơn/tủ thuốc."
+      ]
+    },
+    "case_c_me_hoa": {
+      "ddi": {
+        "member_name": "Mẹ Hoa",
+        "resolved_drugs": [
+          {
+            "query": "Amlodipine 5mg",
+            "matched_name": "Amlor 5mg",
+            "source": "vn_otc_herbal_seed",
+            "match_score": 88.0,
+            "active_ingredients": [
+              "Amlodipine"
+            ],
+            "canonical_ingredients": [
+              "Amlodipine"
+            ],
+            "nhom_thuoc": "Tim mạch - Huyết áp",
+            "is_herbal": false,
+            "so_dang_ky": "",
+            "ddi_ingredients": [
+              "Amlodipine"
+            ]
+          },
+          {
+            "query": "Omeprazole 20mg",
+            "matched_name": "Omeprazol 20mg",
+            "source": "vn_otc_herbal_seed",
+            "match_score": 96.55,
+            "active_ingredients": [
+              "Omeprazole"
+            ],
+            "canonical_ingredients": [
+              "Omeprazole"
+            ],
+            "nhom_thuoc": "Tiêu hóa - Dạ dày",
+            "is_herbal": false,
+            "so_dang_ky": "",
+            "ddi_ingredients": [
+              "Omeprazole"
+            ]
+          },
+          {
+            "query": "Paracetamol 500mg",
+            "matched_name": "PARACETAMOL 500mg",
+            "source": "vn_drugs_catalog",
+            "match_score": 100.0,
+            "active_ingredients": [
+              "Paracetamol"
+            ],
+            "canonical_ingredients": [
+              "Paracetamol"
+            ],
+            "nhom_thuoc": "Giảm đau - Hạ sốt - Kháng viêm",
+            "is_herbal": false,
+            "so_dang_ky": "893100110026",
+            "ddi_ingredients": [
+              "Paracetamol"
+            ]
+          }
+        ],
+        "has_duplicate": false,
+        "duplicate_alerts": [],
+        "ddi_alerts_count": 0,
+        "ddi_alerts": [],
+        "pair_evaluations": [
+          {
+            "drug_a": "Amlor 5mg",
+            "drug_b": "Omeprazol 20mg",
+            "ingredient_a": "Amlodipine",
+            "ingredient_b": "Omeprazole",
+            "level": "None",
+            "severity_vi": "Không",
+            "confidence_percent": 85.0,
+            "ml_predicted_level": "Moderate",
+            "ml_confidence_percent": 80.2,
+            "source": "DDInter Verified Safe",
+            "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Amlodipine và Omeprazole.",
+            "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
+          },
+          {
+            "drug_a": "Amlor 5mg",
+            "drug_b": "PARACETAMOL 500mg",
+            "ingredient_a": "Amlodipine",
+            "ingredient_b": "Paracetamol",
+            "level": "None",
+            "severity_vi": "Không",
+            "confidence_percent": 85.0,
+            "ml_predicted_level": "Moderate",
+            "ml_confidence_percent": 89.6,
+            "source": "DDInter Verified Safe",
+            "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Amlodipine và Paracetamol.",
+            "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
+          },
+          {
+            "drug_a": "Omeprazol 20mg",
+            "drug_b": "PARACETAMOL 500mg",
+            "ingredient_a": "Omeprazole",
+            "ingredient_b": "Paracetamol",
+            "level": "None",
+            "severity_vi": "Không",
+            "confidence_percent": 85.0,
+            "ml_predicted_level": "Moderate",
+            "ml_confidence_percent": 58.2,
+            "source": "DDInter Verified Safe",
+            "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Omeprazole và Paracetamol.",
+            "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
+          }
+        ],
+        "highest_severity_vi": "Không",
+        "overall_safety_vi": "AN TOÀN: Không phát hiện trùng hoạt chất hay tương tác thuốc đáng lo ngại giữa các thuốc đã kiểm tra.",
+        "top_factors_vi": [
+          "Đã chuẩn hóa 3 thuốc VN sang 3 hoạt chất gốc và quét 3 cặp chéo.",
+          "Không có hiện tượng trùng hoạt chất ẩn giữa các thuốc trong đơn/tủ thuốc.",
+          "Tất cả cặp hoạt chất đều ở mức an toàn (Không tương tác) theo DDInter & dữ liệu dược liệu VN."
+        ]
+      },
+      "next_dose_evening": {
+        "member_name": "Mẹ Hoa",
+        "time_slot": "evening",
+        "missed_risk_percent": 7.4,
+        "risk_level_vi": "Thấp",
+        "plain_reminder_vi": "Nguy cơ quên cữ buổi tối của Mẹ Hoa là 7.4% (Thấp). Duy trì thói quen uống đúng giờ như hiện tại.",
+        "model_used": "XGBoost (Isotonic Calibrated)",
+        "top_factors_vi": [
+          "Lịch sử 7 ngày gần đây tương đối ổn định (tỷ lệ quên 14%).",
+          "Khung giờ buổi tối trong ngày thường với 2 thuốc uống cùng cữ.",
+          "Có người thân/ứng dụng nhắc uống thuốc giúp giảm đáng kể xác suất quên cữ."
+        ]
+      }
+    },
+    "additional_endpoints": {
+      "normalize_drug": {
+        "resolved": [
+          {
+            "query": "hoat huyet duong nao",
+            "matched_name": "Hoạt huyết dưỡng não Traphaco",
+            "source": "vn_otc_herbal_seed",
+            "match_score": 100.0,
+            "active_ingredients": [
+              "Ginkgo biloba",
+              "Polyscias fruticosa"
+            ],
+            "canonical_ingredients": [
+              "Ginkgo biloba",
+              "Polyscias fruticosa"
+            ],
+            "nhom_thuoc": "Dược liệu - Đông y",
+            "is_herbal": true,
+            "so_dang_ky": "",
+            "ddi_ingredients": [
+              "Ginkgo biloba",
+              "Polyscias fruticosa"
+            ]
+          }
+        ],
+        "has_duplicate": false,
+        "duplicates": [],
+        "top_factors_vi": [
+          "Đã đối chiếu 1 tên thuốc qua danh mục Cục QLD & seed tủ thuốc VN.",
+          "Tổng hoạt chất chuẩn hóa trích xuất được: 2 hoạt chất.",
+          "Không phát hiện trùng lặp hoạt chất giữa các thuốc đầu vào."
+        ]
+      },
+      "predict_adherence": {
+        "member_name": "Mẹ Hoa",
+        "non_adherent_risk_percent": 30.0,
+        "predicted_non_adherent": false,
+        "risk_level_vi": "Thấp",
+        "model_used": "XGBoost",
+        "top_factors_vi": [
+          "Tổng lượt khám/nhập viện trước: giá trị hiện tại = 0 (trọng số 16.3%).",
+          "Tỷ lệ nhập viện/cấp cứu cấp tính: giá trị hiện tại = 0 (trọng số 12.2%).",
+          "Lượt nội trú trước đó: giá trị hiện tại = 0 (trọng số 8.4%)."
+        ]
+      },
+      "cluster_behavior": {
+        "member_name": "Mẹ Hoa",
+        "cluster_id": 2,
+        "cluster_code": "stable",
+        "cluster_label_vi": "Tuân thủ đều",
+        "summary_vi": "Uống thuốc đều đặn đúng giờ, hiếm khi bỏ cữ hoặc để xảy ra chuỗi quên.",
+        "adherence_rate_pct": 90.0,
+        "pca_coords": [
+          1.8108,
+          -0.4028
+        ],
+        "top_factors_vi": [
+          "Tỷ lệ tuân thủ 30 ngày đạt 90.0% (uống đúng giờ 84.0%).",
+          "Mức độ quên cuối tuần 14.0% và mức tăng quên buổi trưa 3.0%.",
+          "Chuỗi bỏ liều liên tiếp tối đa 1 cữ (quên dây chuyền 10.0%)."
+        ]
+      }
+    }
+  }
+}

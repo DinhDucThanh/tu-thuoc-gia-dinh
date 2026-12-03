@@ -1,0 +1,58 @@
+{
+  "adherence_real": {
+    "source_name": "UCI Machine Learning Repository - Diabetes 130-US Hospitals (1999-2008)",
+    "source_url": "https://archive.ics.uci.edu/static/public/296/diabetes+130-us+hospitals+for+years+1999-2008.zip",
+    "raw_encounters": 101766,
+    "clean_unique_patients": 69987,
+    "non_adherent_risk_distribution": {
+      "0": 41476,
+      "1": 28511
+    },
+    "readmitted_30d_distribution": {
+      "0": 63702,
+      "1": 6285
+    },
+    "readmitted_raw_distribution": {
+      "NO": 41476,
+      ">30": 22226,
+      "<30": 6285
+    },
+    "elderly_pct": 66.17,
+    "polypharmacy_pct": 77.65
+  },
+  "longitudinal_90d": {
+    "total_records": 360000,
+    "unique_patients": 2000,
+    "days_per_patient": 90,
+    "overall_miss_rate": 0.3114,
+    "status_distribution": {
+      "on_time": 214243,
+      "missed": 112099,
+      "delayed": 33658
+    },
+    "miss_rate_by_time_slot": {
+      "evening": 0.3057,
+      "morning": 0.2829,
+      "noon": 0.3833
+    },
+    "miss_rate_by_weekend": {
+      "weekday": 0.2872,
+      "weekend": 0.3743
+    },
+    "miss_rate_by_herbal_use": {
+      "no_herbal": 0.228,
+      "uses_herbal": 0.4177
+    },
+    "miss_rate_cascade_prev_missed": {
+      "prev_taken": 0.136,
+      "prev_missed": 0.7033
+    },
+    "latent_archetype_distribution": {
+      "Consistent": 655,
+      "Midday_Weekend_Forgetter": 556,
+      "Polypharmacy_Herbal_Risk": 425,
+      "High_Risk_Erratic": 364
+    }
+  },
+  "generated_at_utc": "2026-12-03T16:18:35.739479+00:00"
+}

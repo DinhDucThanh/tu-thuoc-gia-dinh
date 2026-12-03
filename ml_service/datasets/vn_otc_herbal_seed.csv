@@ -1,0 +1,151 @@
+ten_thuoc,aliases,active_ingredients,ham_luong,dang_bao_che,nhom_thuoc,is_herbal,is_otc
+Hapacol 500,"[""hapacol500"", ""hapa col 500"", ""hapacol xanh""]","[""Paracetamol""]",500mg,Viên nén,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Hapacol 650,"[""hapacol650"", ""hapa col 650""]","[""Paracetamol""]",650mg,Viên nén,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Hapacol Extra,"[""hapacol do"", ""hapacol extra""]","[""Paracetamol"", ""Caffeine""]",500mg/65mg,Viên nén bao phim,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Hapacol Flu,"[""hapacol cam cum"", ""hapacol flu""]","[""Paracetamol"", ""Chlorpheniramine"", ""Phenylephrine""]",500mg/2mg/10mg,Viên nén bao phim,Hô hấp - Dị ứng,False,True
+Hapacol 250,"[""hapacol goi tre em"", ""hapacol 250mg""]","[""Paracetamol""]",250mg,Thuốc bột pha hỗn dịch,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Panadol 500,"[""panadol xanh"", ""panadol thuong"", ""panadol 500mg""]","[""Paracetamol""]",500mg,Viên nén bao phim,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Panadol Extra,"[""panadol do"", ""panadol extra""]","[""Paracetamol"", ""Caffeine""]",500mg/65mg,Viên nén bao phim,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Panadol Cảm Cúm,"[""panadol cam cum"", ""panadol cold and flu"", ""panadol cam""]","[""Paracetamol"", ""Caffeine"", ""Phenylephrine""]",500mg/25mg/5mg,Viên nén bao phim,Hô hấp - Dị ứng,False,True
+Efferalgan 500,"[""efferalgan sui"", ""efferagan 500"", ""efferalgan 500mg""]","[""Paracetamol""]",500mg,Viên nén sủi bọt,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Efferalgan Codeine,"[""efferalgan codein"", ""effer codeine""]","[""Paracetamol"", ""Codeine""]",500mg/30mg,Viên nén sủi bọt,Giảm đau - Hạ sốt - Kháng viêm,False,False
+Decolgen Forte,"[""decolgen forte"", ""decolgen cam"", ""decolgen""]","[""Paracetamol"", ""Phenylephrine"", ""Chlorpheniramine""]",500mg/10mg/2mg,Viên nén,Hô hấp - Dị ứng,False,True
+Decolgen ND,"[""decolgen khong buon ngu"", ""decolgen nd""]","[""Paracetamol"", ""Phenylephrine""]",500mg/10mg,Viên nén,Hô hấp - Dị ứng,False,True
+Tiffy Dey,"[""tiffy"", ""tiffy dey"", ""thuoc cam tiffy""]","[""Paracetamol"", ""Chlorpheniramine"", ""Phenylephrine""]",500mg/2mg/10mg,Viên nén,Hô hấp - Dị ứng,False,True
+Alaxan,"[""alaxan"", ""alaxan dau nhuc""]","[""Paracetamol"", ""Ibuprofen""]",325mg/200mg,Viên nén,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Tylenol 500,"[""tylenol 500mg"", ""tylenol""]","[""Paracetamol""]",500mg,Viên nén,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Coldacmin Flu,"[""coldacmin"", ""coldacmin flu""]","[""Paracetamol"", ""Chlorpheniramine""]",500mg/2mg,Viên nang cứng,Hô hấp - Dị ứng,False,True
+Rhumenol Flu 500,"[""rhumenol"", ""rhumenol flu""]","[""Paracetamol"", ""Loratadine"", ""Dextromethorphan""]",500mg/5mg/15mg,Viên nén dài,Hô hấp - Dị ứng,False,True
+Ameflu Daytime,"[""ameflu ban ngay"", ""ameflu daytime""]","[""Paracetamol"", ""Dextromethorphan"", ""Pseudoephedrine""]",500mg/15mg/30mg,Viên nén bao phim,Hô hấp - Dị ứng,False,True
+Ameflu Nighttime,"[""ameflu ban dem"", ""ameflu nighttime""]","[""Paracetamol"", ""Chlorpheniramine"", ""Dextromethorphan"", ""Pseudoephedrine""]",500mg/2mg/15mg/30mg,Viên nén bao phim,Hô hấp - Dị ứng,False,True
+Paracetamol Stada 500,"[""paracetamol 500 stada"", ""para stada""]","[""Paracetamol""]",500mg,Viên nén,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Partamol Tab,"[""partamol"", ""partamol 500""]","[""Paracetamol""]",500mg,Viên nén,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Brufen 400,"[""brufen 400mg"", ""ibuprofen 400""]","[""Ibuprofen""]",400mg,Viên nén bao phim,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Mobic 7.5mg,"[""mobic 7.5"", ""meloxicam 7.5""]","[""Meloxicam""]",7.5mg,Viên nén,Giảm đau - Hạ sốt - Kháng viêm,False,False
+Celebrex 200mg,"[""celebrex 200"", ""celecoxib 200""]","[""Celecoxib""]",200mg,Viên nang cứng,Giảm đau - Hạ sốt - Kháng viêm,False,False
+Voltaren 50mg,"[""voltaren 50"", ""diclofenac 50""]","[""Diclofenac""]",50mg,Viên nén bao tan trong ruột,Giảm đau - Hạ sốt - Kháng viêm,False,False
+Arcoxia 60mg,"[""arcoxia 60"", ""etoricoxib 60""]","[""Etoricoxib""]",60mg,Viên nén bao phim,Giảm đau - Hạ sốt - Kháng viêm,False,False
+Aspirin 81mg,"[""aspirin 81"", ""aspirin tim mach""]","[""Aspirin""]",81mg,Viên nén bao tan trong ruột,Tim mạch - Huyết áp,False,True
+Aspirin pH8 500mg,"[""aspirin ph8"", ""aspirin 500""]","[""Aspirin""]",500mg,Viên nén bao tan trong ruột,Giảm đau - Hạ sốt - Kháng viêm,False,True
+Augmentin 1g,"[""augmentin 1000"", ""augmentin 1g""]","[""Amoxicillin"", ""Clavulanic acid""]",875mg/125mg,Viên nén bao phim,Kháng sinh,False,False
+Augmentin 625mg,"[""augmentin 625""]","[""Amoxicillin"", ""Clavulanic acid""]",500mg/125mg,Viên nén bao phim,Kháng sinh,False,False
+Klamentin 1g,"[""klamentin 1g"", ""klamentin 1000""]","[""Amoxicillin"", ""Clavulanic acid""]",875mg/125mg,Viên nén bao phim,Kháng sinh,False,False
+Klamentin 625mg,"[""klamentin 625""]","[""Amoxicillin"", ""Clavulanic acid""]",500mg/125mg,Viên nén bao phim,Kháng sinh,False,False
+Amoxicillin 500mg,"[""amoxicillin 500"", ""amox 500""]","[""Amoxicillin""]",500mg,Viên nang cứng,Kháng sinh,False,False
+Cephalexin 500mg,"[""cephalexin 500"", ""cefalexin 500""]","[""Cephalexin""]",500mg,Viên nang cứng,Kháng sinh,False,False
+Zinnat 500mg,"[""zinnat 500"", ""cefuroxim 500""]","[""Cefuroxime""]",500mg,Viên nén bao phim,Kháng sinh,False,False
+Cefixim 200mg,"[""cefixim 200"", ""cefixime 200""]","[""Cefixime""]",200mg,Viên nén bao phim,Kháng sinh,False,False
+Zithromax 500mg,"[""zithromax 500"", ""azithromycin 500""]","[""Azithromycin""]",500mg,Viên nén bao phim,Kháng sinh,False,False
+Klacid 500mg,"[""klacid 500"", ""clarithromycin 500""]","[""Clarithromycin""]",500mg,Viên nén bao phim,Kháng sinh,False,False
+Ciprofloxacin 500mg,"[""cipro 500"", ""ciprofloxacin 500""]","[""Ciprofloxacin""]",500mg,Viên nén bao phim,Kháng sinh,False,False
+Levofloxacin 500mg,"[""levofloxacin 500"", ""tavanic 500""]","[""Levofloxacin""]",500mg,Viên nén bao phim,Kháng sinh,False,False
+Flagyl 250mg,"[""flagyl 250"", ""metronidazol 250""]","[""Metronidazole""]",250mg,Viên nén bao phim,Kháng sinh,False,False
+Biseptol 480mg,"[""biseptol 480"", ""cotrimoxazol 480""]","[""Sulfamethoxazole"", ""Trimethoprim""]",400mg/80mg,Viên nén,Kháng sinh,False,False
+Gaviscon,"[""gaviscon goi"", ""gaviscon bac ha""]","[""Sodium alginate"", ""Sodium bicarbonate"", ""Calcium carbonate""]",500mg/267mg/160mg,Hỗn dịch uống,Tiêu hóa - Dạ dày,False,True
+Gaviscon Dual Action,"[""gaviscon dual"", ""gaviscon hong""]","[""Sodium alginate"", ""Sodium bicarbonate"", ""Calcium carbonate""]",500mg/213mg/325mg,Hỗn dịch uống,Tiêu hóa - Dạ dày,False,True
+Phosphalugel,"[""thuoc chu p"", ""phosphalugel"", ""photphalugel""]","[""Aluminum phosphate""]",20%,Hỗn dịch uống,Tiêu hóa - Dạ dày,False,True
+Yumangel,"[""thuoc chu y"", ""yumangel"", ""thuoc da day y""]","[""Almagate""]",1g/15ml,Hỗn dịch uống,Tiêu hóa - Dạ dày,False,True
+Smecta,"[""smecta goi"", ""smecta cam""]","[""Diosmectite""]",3g,Thuốc bột pha hỗn dịch,Tiêu hóa - Dạ dày,False,True
+Berberin,"[""berberin moc hoa trang"", ""berberin 10mg"", ""berberin vien""]","[""Berberine""]",10mg,Viên nén bao phim,Tiêu hóa - Dạ dày,True,True
+Berberin Mộc Hoa Trắng,"[""berberin mht"", ""moc hoa trang""]","[""Berberine"", ""Holarrhena antidysenterica""]",50mg,Viên nén bao đường,Tiêu hóa - Dạ dày,True,True
+Nexium Mups 40mg,"[""nexium 40"", ""nexium mups""]","[""Esomeprazole""]",40mg,Viên nén kháng dịch vị,Tiêu hóa - Dạ dày,False,False
+Omeprazol 20mg,"[""omeprazol 20"", ""omeprazole 20""]","[""Omeprazole""]",20mg,Viên nang cứng,Tiêu hóa - Dạ dày,False,True
+Pantoloc 40mg,"[""pantoloc 40"", ""pantoprazol 40""]","[""Pantoprazole""]",40mg,Viên nén bao tan trong ruột,Tiêu hóa - Dạ dày,False,False
+Esomeprazol 40mg,"[""esomeprazol 40"", ""esomeprazole 40""]","[""Esomeprazole""]",40mg,Viên nang cứng,Tiêu hóa - Dạ dày,False,False
+Famotidin 40mg,"[""famotidin 40"", ""famotidine 40""]","[""Famotidine""]",40mg,Viên nén bao phim,Tiêu hóa - Dạ dày,False,True
+Motilium-M,"[""motilium m"", ""domperidon 10mg""]","[""Domperidone""]",10mg,Viên nén bao phim,Tiêu hóa - Dạ dày,False,False
+Enterogermina,"[""enterogermina ong"", ""men vi sinh enterogermina""]","[""Bacillus clausii""]",2 tỷ bào tử/5ml,Hỗn dịch uống,Tiêu hóa - Dạ dày,False,True
+Bio-acimin Gold,"[""bio acimin"", ""men tieu hoa bio acimin""]","[""Lactobacillus acidophilus"", ""Bacillus subtilis"", ""Zinc""]",10^8 CFU,Cốm pha uống,Tiêu hóa - Dạ dày,False,True
+Oresol,"[""oresol bu nuoc"", ""oresol cam""]","[""Sodium chloride"", ""Potassium chloride"", ""Sodium citrate"", ""Glucose""]",27.9g,Bột pha dung dịch uống,Tiêu hóa - Dạ dày,False,True
+Imodium 2mg,"[""imodium"", ""loperamid 2mg""]","[""Loperamide""]",2mg,Viên nang cứng,Tiêu hóa - Dạ dày,False,True
+No-Spa 40mg,"[""no spa 40"", ""nospa"", ""drotaverin 40""]","[""Drotaverine""]",40mg,Viên nén,Tiêu hóa - Dạ dày,False,True
+Spasmaverine 40mg,"[""spasmaverine"", ""alverin 40""]","[""Alverine""]",40mg,Viên nang,Tiêu hóa - Dạ dày,False,True
+Duphalac,"[""duphalac goi"", ""lactulose""]","[""Lactulose""]",10g/15ml,Dung dịch uống,Tiêu hóa - Dạ dày,False,True
+Duspatalin 135mg,"[""duspatalin"", ""mebeverin 135""]","[""Mebeverine""]",135mg,Viên nén bao đường,Tiêu hóa - Dạ dày,False,False
+Eugica,"[""vien nang eugica"", ""eugica xanh"", ""eugica do""]","[""Eucalyptol"", ""Menthol"", ""Ginger extract"", ""Coleus aromaticus""]",100mg/0.5mg/0.75mg,Viên nang mềm,Hô hấp - Dị ứng,True,True
+Bảo Thanh (Siro ho),"[""bao thanh"", ""siro ho bao thanh"", ""siro bao thanh""]","[""Glycyrrhiza"", ""Fritillaria cirrhosa"", ""Platycodon grandiflorus"", ""Menthol""]",125ml,Siro thuốc,Hô hấp - Dị ứng,True,True
+Bảo Thanh (Viên ngậm),"[""vien ngam bao thanh"", ""keo ngam bao thanh""]","[""Glycyrrhiza"", ""Fritillaria cirrhosa"", ""Platycodon grandiflorus"", ""Menthol""]",2.5g,Viên ngậm,Hô hấp - Dị ứng,True,True
+Siro Prospan,"[""prospan"", ""siro ho prospan""]","[""Hedera helix extract""]",70mg/10ml,Siro thuốc,Hô hấp - Dị ứng,True,True
+Bổ Phế Nam Hà,"[""bo phe nam ha"", ""siro bo phe""]","[""Glycyrrhiza"", ""Platycodon grandiflorus"", ""Ephedra sinica""]",125ml,Siro thuốc,Hô hấp - Dị ứng,True,True
+Acemuc 200mg,"[""acemuc 200"", ""acetylcystein 200""]","[""Acetylcysteine""]",200mg,Thuốc cốm pha uống,Hô hấp - Dị ứng,False,True
+Bisolvon 8mg,"[""bisolvon 8"", ""bromhexin 8""]","[""Bromhexine""]",8mg,Viên nén,Hô hấp - Dị ứng,False,True
+Mucosolvan 30mg,"[""mucosolvan 30"", ""ambroxol 30""]","[""Ambroxol""]",30mg,Viên nén,Hô hấp - Dị ứng,False,True
+Telfast HD 180mg,"[""telfast 180"", ""telfast hd"", ""fexofenadin 180""]","[""Fexofenadine""]",180mg,Viên nén bao phim,Hô hấp - Dị ứng,False,True
+Clarityne 10mg,"[""clarityne 10"", ""loratadin 10""]","[""Loratadine""]",10mg,Viên nén,Hô hấp - Dị ứng,False,True
+Cetirizin 10mg,"[""cetirizin 10"", ""zyrtec 10""]","[""Cetirizine""]",10mg,Viên nén bao phim,Hô hấp - Dị ứng,False,True
+Aerius 5mg,"[""aerius 5"", ""desloratadin 5""]","[""Desloratadine""]",5mg,Viên nén bao phim,Hô hấp - Dị ứng,False,True
+Chlorpheniramin 4mg,"[""clorpheniramin 4mg"", ""chlorpheniramin 4""]","[""Chlorpheniramine""]",4mg,Viên nén,Hô hấp - Dị ứng,False,True
+Otrivin 0.1%,"[""otrivin"", ""nho mui otrivin""]","[""Xylometazoline""]",0.1%,Dung dịch nhỏ mũi,Hô hấp - Dị ứng,False,True
+Ventolin Inhaler,"[""ventolin xit"", ""salbutamol xit""]","[""Salbutamol""]",100mcg/liều,Hỗn dịch xịt định liều,Hô hấp - Dị ứng,False,False
+Singulair 10mg,"[""singulair 10"", ""montelukast 10""]","[""Montelukast""]",10mg,Viên nén bao phim,Hô hấp - Dị ứng,False,False
+Alpha Choay,"[""alpha choay"", ""alphachymotrypsin""]","[""Chymotrypsin""]",21 microkatal,Viên nén,Hô hấp - Dị ứng,False,True
+Strepsils,"[""keo ngam strepsils"", ""strepsils""]","[""Dichlorobenzyl alcohol"", ""Amylmetacresol""]",1.2mg/0.6mg,Viên ngậm,Hô hấp - Dị ứng,False,True
+Amlor 5mg,"[""amlor 5"", ""amlodipin 5""]","[""Amlodipine""]",5mg,Viên nang cứng,Tim mạch - Huyết áp,False,False
+Coversyl 5mg,"[""coversyl 5"", ""perindopril 5""]","[""Perindopril""]",5mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Coversyl Plus,"[""coversyl plus 5/1.25"", ""coversyl plus""]","[""Perindopril"", ""Indapamide""]",5mg/1.25mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Concor 5mg,"[""concor 5"", ""bisoprolol 5""]","[""Bisoprolol""]",5mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Concor Cor 2.5mg,"[""concor 2.5"", ""bisoprolol 2.5""]","[""Bisoprolol""]",2.5mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Losartan 50mg,"[""losartan 50"", ""cozaar 50""]","[""Losartan""]",50mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Micardis 40mg,"[""micardis 40"", ""telmisartan 40""]","[""Telmisartan""]",40mg,Viên nén,Tim mạch - Huyết áp,False,False
+Diovan 80mg,"[""diovan 80"", ""valsartan 80""]","[""Valsartan""]",80mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Exforge 5/80mg,"[""exforge 5/80"", ""exforge""]","[""Amlodipine"", ""Valsartan""]",5mg/80mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Nifedipin T20,"[""nifedipin t20"", ""adalat 20""]","[""Nifedipine""]",20mg,Viên nén phóng thích kéo dài,Tim mạch - Huyết áp,False,False
+Captopril 25mg,"[""captopril 25"", ""captopril ha huyet ap""]","[""Captopril""]",25mg,Viên nén,Tim mạch - Huyết áp,False,False
+Lasix 40mg,"[""lasix 40"", ""furosemid 40""]","[""Furosemide""]",40mg,Viên nén,Tim mạch - Huyết áp,False,False
+Plavix 75mg,"[""plavix 75"", ""clopidogrel 75""]","[""Clopidogrel""]",75mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Sintrom 4mg,"[""sintrom 4"", ""acenocoumarol 4""]","[""Acenocoumarol""]",4mg,Viên nén,Tim mạch - Huyết áp,False,False
+Warfarin 5mg,"[""warfarin 5"", ""coumadin 5""]","[""Warfarin""]",5mg,Viên nén,Tim mạch - Huyết áp,False,False
+Xarelto 15mg,"[""xarelto 15"", ""rivaroxaban 15""]","[""Rivaroxaban""]",15mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Lipitor 20mg,"[""lipitor 20"", ""atorvastatin 20""]","[""Atorvastatin""]",20mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Crestor 10mg,"[""crestor 10"", ""rosuvastatin 10""]","[""Rosuvastatin""]",10mg,Viên nén bao phim,Tim mạch - Huyết áp,False,False
+Vastarel MR 35mg,"[""vastarel mr"", ""trimetazidin 35""]","[""Trimetazidine""]",35mg,Viên nén phóng thích kéo dài,Tim mạch - Huyết áp,False,False
+Cordarone 200mg,"[""cordarone 200"", ""amiodaron 200""]","[""Amiodarone""]",200mg,Viên nén,Tim mạch - Huyết áp,False,False
+Digoxin 0.25mg,"[""digoxin 0.25""]","[""Digoxin""]",0.25mg,Viên nén,Tim mạch - Huyết áp,False,False
+Glucophage 500mg,"[""glucophage 500"", ""metformin 500""]","[""Metformin""]",500mg,Viên nén bao phim,Đái tháo đường,False,False
+Glucophage XR 1000mg,"[""glucophage xr 1000"", ""glucophage 1000""]","[""Metformin""]",1000mg,Viên nén phóng thích kéo dài,Đái tháo đường,False,False
+Diamicron MR 30mg,"[""diamicron 30"", ""diamicron mr 30"", ""gliclazid 30""]","[""Gliclazide""]",30mg,Viên nén phóng thích kéo dài,Đái tháo đường,False,False
+Diamicron MR 60mg,"[""diamicron 60"", ""diamicron mr 60"", ""gliclazid 60""]","[""Gliclazide""]",60mg,Viên nén phóng thích kéo dài,Đái tháo đường,False,False
+Amaryl 2mg,"[""amaryl 2"", ""glimepirid 2""]","[""Glimepiride""]",2mg,Viên nén,Đái tháo đường,False,False
+Januvia 100mg,"[""januvia 100"", ""sitagliptin 100""]","[""Sitagliptin""]",100mg,Viên nén bao phim,Đái tháo đường,False,False
+Jardiance 10mg,"[""jardiance 10"", ""empagliflozin 10""]","[""Empagliflozin""]",10mg,Viên nén bao phim,Đái tháo đường,False,False
+Forxiga 10mg,"[""forxiga 10"", ""dapagliflozin 10""]","[""Dapagliflozin""]",10mg,Viên nén bao phim,Đái tháo đường,False,False
+Mixtard 30,"[""insulin mixtard"", ""but tiem mixtard""]","[""Insulin human""]",100 IU/ml,Hỗn dịch tiêm,Đái tháo đường,False,False
+Levothyrox 50mcg,"[""levothyrox 50"", ""levothyroxin 50""]","[""Levothyroxine""]",50mcg,Viên nén,Nội tiết - Corticoid,False,False
+Medrol 16mg,"[""medrol 16"", ""methylprednisolon 16""]","[""Methylprednisolone""]",16mg,Viên nén,Nội tiết - Corticoid,False,False
+Medrol 4mg,"[""medrol 4"", ""methylprednisolon 4""]","[""Methylprednisolone""]",4mg,Viên nén,Nội tiết - Corticoid,False,False
+Prednisolon 5mg,"[""prednisolon 5"", ""prednisolone 5""]","[""Prednisolone""]",5mg,Viên nén,Nội tiết - Corticoid,False,False
+Allopurinol 300mg,"[""allopurinol 300"", ""thuoc gout allopurinol""]","[""Allopurinol""]",300mg,Viên nén,Giảm đau - Hạ sốt - Kháng viêm,False,False
+Colchicin 1mg,"[""colchicin 1"", ""colchicine 1""]","[""Colchicine""]",1mg,Viên nén,Giảm đau - Hạ sốt - Kháng viêm,False,False
+Hoạt huyết dưỡng não Traphaco,"[""hoat huyet duong nao"", ""hoat huyet traphaco"", ""hoat huyet duong nao traphaco""]","[""Ginkgo biloba"", ""Polyscias fruticosa""]",5mg/150mg,Viên bao phim,Dược liệu - Đông y,True,True
+Cebraton,"[""cebraton traphaco"", ""cebraton""]","[""Ginkgo biloba"", ""Polyscias fruticosa""]",100mg/300mg,Viên nang mềm,Dược liệu - Đông y,True,True
+Tanakan 40mg,"[""tanakan 40"", ""tanakan""]","[""Ginkgo biloba""]",40mg,Viên nén bao phim,Thần kinh - Tuần hoàn não,True,True
+Ginkgo Biloba 120mg,"[""ginkgo biloba 120"", ""vien uong bach qua""]","[""Ginkgo biloba""]",120mg,Viên nang mềm,Dược liệu - Đông y,True,True
+Hoạt huyết nhất nhất,"[""hoat huyet nhat nhat"", ""nhat nhat""]","[""Ginkgo biloba"", ""Angelica sinensis"", ""Salvia miltiorrhiza""]",Viên nén,Viên nén bao phim,Dược liệu - Đông y,True,True
+Boganic,"[""boganic traphaco"", ""bo gan boganic"", ""boganic""]","[""Artichoke extract"", ""Pharbitis nil"", ""Bitter groundwort""]",100mg/7.5mg/75mg,Viên nang mềm,Dược liệu - Đông y,True,True
+Giải độc gan Tuệ Linh,"[""giai doc gan tue linh"", ""tue linh""]","[""Solanum procumbens"", ""Artichoke extract"", ""Silymarin""]",250mg/150mg,Viên nén,Dược liệu - Đông y,True,True
+Legalon 140mg,"[""legalon 140"", ""silymarin 140""]","[""Silymarin""]",140mg,Viên nang cứng,Tiêu hóa - Dạ dày,True,True
+Cao Atiso,"[""tra atiso"", ""cao atiso da lat"", ""atiso""]","[""Artichoke extract""]",100g,Cao mềm / Trà túi lọc,Dược liệu - Đông y,True,True
+CumarGold,"[""cumargold"", ""nano curcumin"", ""tinh nghe nano""]","[""Curcumin""]",150mg,Viên nang mềm,Dược liệu - Đông y,True,True
+Viên tinh bột nghệ mật ong,"[""tinh bot nghe"", ""nghe mat ong""]","[""Curcumin""]",500mg,Viên hoàn,Dược liệu - Đông y,True,True
+Hồng sâm Hàn Quốc,"[""nhan sam"", ""hong sam"", ""cao sam han quoc""]","[""Panax ginseng""]",500mg,Viên nang / Cao lỏng,Dược liệu - Đông y,True,True
+Sâm Ngọc Linh,"[""sam ngoc linh"", ""sam viet nam""]","[""Panax ginseng"", ""Panax vietnamensis""]",250mg,Viên nang / Dịch chiết,Dược liệu - Đông y,True,True
+Viên ngậm Cam thảo,"[""cam thao"", ""tra cam thao"", ""vien cam thao""]","[""Glycyrrhiza""]",250mg,Viên ngậm / Trà,Dược liệu - Đông y,True,True
+Chiết xuất trà xanh (EGCG),"[""tra xanh egcg"", ""green tea extract""]","[""Green tea extract""]",400mg,Viên nang,Dược liệu - Đông y,True,True
+Dầu cá Omega-3,"[""omega 3"", ""dau ca omega 3"", ""fish oil""]","[""Omega-3 fatty acids""]",1000mg,Viên nang mềm,Vitamin - Khoáng chất,False,True
+Viên dầu tỏi Tuệ Linh,"[""dau toi tue linh"", ""toi den"", ""vien toi""]","[""Garlic extract""]",500mg,Viên nang mềm,Dược liệu - Đông y,True,True
+Trà gừng,"[""tra gung"", ""vien gung"", ""gung am bung""]","[""Ginger extract""]",2g,Trà hòa tan,Dược liệu - Đông y,True,True
+Đông trùng hạ thảo,"[""dong trung ha thao"", ""cordyceps""]","[""Cordyceps sinensis""]",500mg,Viên nang,Dược liệu - Đông y,True,True
+Nấm linh chi,"[""nam linh chi"", ""cao linh chi""]","[""Ganoderma lucidum""]",500mg,Viên nang / Trà,Dược liệu - Đông y,True,True
+Glucosamine 1500mg,"[""glucosamine 1500"", ""vien khop glucosamine""]","[""Glucosamine""]",1500mg,Viên nén bao phim,Vitamin - Khoáng chất,False,True
+Cảm xuyên hương,"[""cam xuyen huong"", ""cam xuyen huong yen bai""]","[""Ligusticum striatum"", ""Angelica dahurica"", ""Ginger extract""]",500mg,Viên nang cứng,Dược liệu - Đông y,True,True
+Đại Tràng Tâm Bình,"[""dai trang tam binh"", ""tam binh""]","[""Berberine"", ""Glycyrrhiza"", ""Atractylodes macrocephala""]",500mg,Viên nang cứng,Dược liệu - Đông y,True,True
+Viên Khớp Tâm Bình,"[""khop tam binh"", ""vien khop tam binh""]","[""Angelica sinensis"", ""Achyranthes bidentata"", ""Glycyrrhiza""]",500mg,Viên nang cứng,Dược liệu - Đông y,True,True
+An Cung Ngưu Hoàng Hoàn,"[""an cung nguu hoang"", ""an cung""]","[""Scutellaria baicalensis"", ""Coptis chinensis"", ""Borneol""]",3g,Viên hoàn,Dược liệu - Đông y,True,False
+Xuyên tâm liên,"[""xuyen tam lien"", ""vien xuyen tam lien""]","[""Andrographis paniculata""]",500mg,Viên nang cứng,Dược liệu - Đông y,True,True
+Kim tiền thảo OPC,"[""kim tien thao"", ""soi than kim tien thao""]","[""Desmodium styracifolium""]",120mg,Viên bao phim,Dược liệu - Đông y,True,True
+Berocca,"[""berocca performance"", ""sui berocca""]","[""Ascorbic acid"", ""Thiamine"", ""Riboflavin"", ""Pyridoxine"", ""Cyanocobalamin"", ""Magnesium"", ""Zinc""]",500mg,Viên nén sủi bọt,Vitamin - Khoáng chất,False,True
+Vitamin C 500mg,"[""vitamin c 500"", ""ceelin"", ""acid ascorbic 500""]","[""Ascorbic acid""]",500mg,Viên nén,Vitamin - Khoáng chất,False,True
+Vitamin 3B,"[""3b"", ""vitamin 3b"", ""bo than kinh 3b""]","[""Thiamine"", ""Pyridoxine"", ""Cyanocobalamin""]",125mg/125mg/125mcg,Viên nén bao phim,Vitamin - Khoáng chất,False,True
+Magne B6 Corbiere,"[""magne b6"", ""magnesi b6""]","[""Magnesium"", ""Pyridoxine""]",470mg/5mg,Viên nén bao phim,Vitamin - Khoáng chất,False,True
+Canxi Corbiere,"[""canxi corbiere"", ""ong canxi corbiere"", ""calcium corbiere""]","[""Calcium"", ""Ascorbic acid"", ""Nicotinamide""]",1100mg/100mg,Dung dịch uống,Vitamin - Khoáng chất,False,True
+Betadine 10%,"[""betadine sat trung"", ""povidon iod 10%""]","[""Povidone-iodine""]",10%,Dung dịch dùng ngoài,Thuốc sát khuẩn ngoài da,False,True

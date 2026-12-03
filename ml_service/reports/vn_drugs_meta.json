@@ -1,0 +1,11 @@
+{
+  "primary_url_probed": "https://drugbank.vn/services/drugbank/api/public/thuoc",
+  "primary_status": "UNAVAILABLE (ConnectionError: HTTPSConnectionPool(host='drugbank.vn', port=443): Max retries exceeded with url: /services/drugbank/api/public/thuoc?page=0&size=50&isHide=ne%28Yes%29&sort=tenThuoc%2Casc (Caused by NameResolutionError(\"HTTPSConnection(host='drugbank.vn', port=443): Failed to resolve 'drugbank.vn' ([Errno 11001] getaddrinfo failed)\")))",
+  "fallback_source_used": "https://dichvucong.dav.gov.vn/api/services/app/soDangKy/GetAllPublicServerPaging",
+  "dav_total_registered_drugs": 55030,
+  "raw_records_fetched": 8000,
+  "valid_before_dedup": 7988,
+  "clean_records_saved": 7875,
+  "seed_records_saved": 150,
+  "generated_at_utc": "2026-12-03T16:10:29.112337+00:00"
+}

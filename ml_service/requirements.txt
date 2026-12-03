@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+scikit-learn
+xgboost
+lightgbm
+pandas
+numpy
+matplotlib
+seaborn
+joblib
+pydantic
+requests
+rapidfuzz
+beautifulsoup4

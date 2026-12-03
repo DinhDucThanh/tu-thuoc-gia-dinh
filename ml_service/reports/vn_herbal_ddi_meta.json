@@ -1,0 +1,38 @@
+{
+  "total_pairs": 226,
+  "unique_herbs": 20,
+  "unique_western_drugs": 50,
+  "level_distribution": {
+    "Moderate": 110,
+    "Minor": 63,
+    "Major": 53
+  },
+  "drug_class_distribution": {
+    "Chống đông máu": 38,
+    "Đái tháo đường": 31,
+    "Kháng tiểu cầu / Tim mạch": 25,
+    "Giảm đau NSAID": 25,
+    "Huyết áp / Chẹn kênh canxi": 17,
+    "Mỡ máu Statin": 17,
+    "Dạ dày PPI": 10,
+    "Huyết áp / Ức chế men chuyển": 8,
+    "Huyết áp / Lợi tiểu": 7,
+    "Ức chế miễn dịch": 6,
+    "Huyết áp / Chẹn thụ thể ARB": 6,
+    "Tim mạch / Suy tim": 5,
+    "Corticoid / Nội tiết": 5,
+    "Giảm đau - Hạ sốt": 5,
+    "Dạ dày / Kháng acid": 4,
+    "Thần kinh / Trầm cảm": 3,
+    "Thần kinh / An thần": 2,
+    "Kháng sinh Macrolide": 2,
+    "Kháng sinh Quinolone": 2,
+    "Huyết áp / Chẹn beta": 2,
+    "Hô hấp / Giãn phế quản": 2,
+    "Tiêu hóa / Cầm tiêu chảy": 1,
+    "Nội tiết tuyến giáp": 1,
+    "Kháng sinh / Diệt khuẩn": 1,
+    "Tiêu hóa / Chống nôn": 1
+  },
+  "generated_at_utc": "2026-12-03T16:17:48.720878+00:00"
+}
