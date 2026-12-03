@@ -1,5 +1,5 @@
-import { TodayWorkspace } from "@/components/today/TodayWorkspace";
+import { TodayCareStage } from "@/components/today/TodayCareStage";
 
 export default function HomePage() {
-  return <TodayWorkspace />;
+  return <TodayCareStage />;
 }

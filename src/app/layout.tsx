@@ -1,34 +1,41 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { AppShell } from "@/components/layout/AppShell";
+import { Be_Vietnam_Pro, JetBrains_Mono, Lora } from "next/font/google";
+import { ApothecaryShell } from "@/components/shell/ApothecaryShell";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+const lora = Lora({
+  variable: "--font-display",
   subsets: ["latin", "vietnamese"],
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const beVietnamPro = Be_Vietnam_Pro({
+  variable: "--font-body",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin", "vietnamese"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-code",
+  subsets: ["latin", "vietnamese"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Tủ Thuốc Gia Đình — Nhắc uống thuốc & Dược sĩ gia đình",
+  title: "Tủ Thuốc Gia Đình — Chăm sóc & Nhắc thuốc mỗi ngày",
   description:
-    "Ứng dụng nhắc uống thuốc hằng ngày, quản lý tủ thuốc gia đình và hỏi đáp Dược sĩ rõ ràng, dễ đọc cho người lớn tuổi.",
+    "Không gian nhắc uống thuốc, quản lý tủ thuốc gia đình và tư vấn Dược sĩ ấm áp, rõ ràng cho mọi thế hệ.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
-      className={`${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${lora.variable} ${beVietnamPro.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#FAF9F6] font-sans text-base text-[#0F172A]">
-        <AppShell>{children}</AppShell>
+      <body className="min-h-full font-sans text-[15px] leading-[1.55] text-[#14281D]">
+        <ApothecaryShell>{children}</ApothecaryShell>
       </body>
     </html>
   );

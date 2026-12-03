@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { SupabaseStatusBadge } from "@/components/SupabaseStatusBadge";
-import { KnowledgeWorkspace } from "@/components/knowledge/KnowledgeWorkspace";
+import { ThesisShowcaseView } from "@/components/academic/ThesisShowcaseView";
 
 export const metadata: Metadata = {
   title: "Góc Chuyên Gia & Báo Cáo AI — Tủ Thuốc Gia Đình",
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 function SupabaseStatusFallback() {
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-semibold text-slate-700">
-      <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+    <div className="inline-flex items-center gap-2 rounded-full bg-[#EFECE4] px-3.5 py-1.5 text-[13px] font-semibold text-[#425449]">
+      <Loader2 className="h-4 w-4 animate-spin text-[#1B4332]" />
       <span>Đang kiểm tra kết nối Supabase...</span>
     </div>
   );
@@ -21,7 +21,7 @@ function SupabaseStatusFallback() {
 
 export default function KnowledgePage() {
   return (
-    <KnowledgeWorkspace
+    <ThesisShowcaseView
       dbStatusSlot={
         <Suspense fallback={<SupabaseStatusFallback />}>
           <SupabaseStatusBadge />

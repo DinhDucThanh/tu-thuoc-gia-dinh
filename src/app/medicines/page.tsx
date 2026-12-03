@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { MedicinesWorkspace } from "@/components/medicines/MedicinesWorkspace";
+import { ApothecaryCabinetView } from "@/components/apothecary/ApothecaryCabinetView";
 
 export const metadata: Metadata = {
-  title: "Tủ thuốc gia đình — Tủ Thuốc Gia Đình",
+  title: "Tủ thuốc gia đình — Chăm sóc & Theo dõi tủ thuốc",
   description:
-    "Xem danh sách thuốc đang có trong tủ, kiểm tra số lượng, hạn sử dụng và cảnh báo uống chung thuốc.",
+    "Quản lý tủ thuốc gia đình trực quan, theo dõi tồn kho, hạn sử dụng và cảnh báo tương tác thuốc bằng tiếng Việt dễ hiểu.",
 };
 
 export default function MedicinesPage() {
-  return <MedicinesWorkspace />;
+  return <ApothecaryCabinetView />;
 }

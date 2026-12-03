@@ -147,6 +147,20 @@ export const INITIAL_MEDICINES: Medicine[] = [
     storageLocation: "Ngăn 3 - Thuốc kê đơn",
     usageInstructions: "Chỉ uống theo đơn bác sĩ tim mạch; tránh người dị ứng Aspirin.",
   },
+  {
+    id: "med-prospan",
+    name: "Siro ho thảo dược Prospan",
+    genericName: "Cao lá thường xuân",
+    mainPurpose: "Giảm ho, long đờm dịu nhẹ cho trẻ em và người lớn",
+    category: "Hô hấp - Giảm ho",
+    strength: "100ml",
+    quantity: 120,
+    unit: "ml",
+    minStockAlert: 30,
+    expiryDate: "2027-07-20",
+    storageLocation: "Ngăn 1 - Thuốc cho bé",
+    usageInstructions: "Lắc nhẹ trước khi dùng, đong đúng vạch cốc theo độ tuổi.",
+  },
 ];
 
 export const INITIAL_DDI_ALERTS: DdiAlert[] = [
