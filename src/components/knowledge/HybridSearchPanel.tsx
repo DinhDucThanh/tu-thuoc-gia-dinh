@@ -71,14 +71,14 @@ export function HybridSearchPanel() {
   ).sort((a, b) => b.combinedScore - a.combinedScore);
 
   return (
-    <section className="space-y-4 rounded-2xl border-2 border-[#CBD5E1] bg-white p-5 shadow-xs">
+    <section className="space-y-4 rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-lg font-extrabold text-[#0F172A]">
+          <div className="flex items-center gap-2 text-lg font-bold text-[#0F172A]">
             <Sparkles className="h-5 w-5 text-[#0F766E]" />
             <span>Kiểm thử Hybrid Search (pgvector + tsvector)</span>
           </div>
-          <p className="mt-1 text-base text-slate-600">
+          <p className="mt-1 text-base text-[#334155]">
             Kết hợp tìm kiếm ngữ nghĩa Vector 768 chiều (`text-embedding-004`) và từ khóa `tsvector` theo điểm RRF.
           </p>
         </div>
@@ -95,7 +95,7 @@ export function HybridSearchPanel() {
               type="button"
               onClick={() => setMode(item.id)}
               className={cn(
-                "rounded-xl border-2 px-3.5 py-2 text-sm font-bold transition-colors",
+                "min-h-[44px] rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors",
                 mode === item.id
                   ? "border-[#0F766E] bg-[#0F766E] text-white"
                   : "border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#0F766E]",
@@ -107,9 +107,9 @@ export function HybridSearchPanel() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         <div className="relative min-w-60 flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-[#334155]" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -121,32 +121,29 @@ export function HybridSearchPanel() {
           type="button"
           variant="outline"
           onClick={() => setQuery("")}
-          className="h-12 rounded-xl border-2 border-[#CBD5E1] px-4 text-base font-bold"
+          className="h-12 min-h-[48px] rounded-xl border border-[#CBD5E1] px-4 text-base font-semibold"
         >
           Xóa từ khóa
         </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-semibold text-slate-600">Truy vấn mẫu:</span>
+        <span className="font-semibold text-[#334155]">Truy vấn mẫu:</span>
         {TEST_QUERIES.map((q) => (
           <button
             key={q}
             type="button"
             onClick={() => setQuery(q)}
-            className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 font-semibold text-[#0F766E] hover:border-[#0F766E]"
+            className="min-h-[44px] rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-1.5 font-semibold text-[#0F766E] hover:border-[#0F766E]"
           >
             {q}
           </button>
         ))}
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-slate-200 border-t border-slate-200">
         {rankedDocs.slice(0, 5).map((doc, idx) => (
-          <div
-            key={doc.id}
-            className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4"
-          >
+          <div key={doc.id} className="py-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex items-start gap-2.5">
                 <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0F766E] text-sm font-bold text-white">
@@ -159,19 +156,19 @@ export function HybridSearchPanel() {
                     </span>
                     <Badge variant="teal">{doc.category}</Badge>
                   </div>
-                  <p className="mt-0.5 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-[#334155]">
                     <BookText className="mr-1 inline h-4 w-4 text-[#0F766E]" />
                     {doc.source} · {doc.chunksCount} đoạn vector · Cập nhật {doc.updatedAt}
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 <Badge variant="outline">Vector: {doc.vectorScore}</Badge>
                 <Badge variant="outline">Keyword: {doc.keywordScore}</Badge>
                 <Badge variant="success">RRF: {doc.combinedScore}</Badge>
               </div>
             </div>
-            <p className="mt-2 text-base leading-relaxed text-slate-700">
+            <p className="mt-2 text-base leading-relaxed text-[#334155]">
               {doc.summary}
             </p>
           </div>

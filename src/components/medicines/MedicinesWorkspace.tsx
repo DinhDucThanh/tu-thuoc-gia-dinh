@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Camera, Plus } from "lucide-react";
+import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   getDaysUntilExpiry,
@@ -22,7 +22,7 @@ import {
 } from "./MedicinesFilterBar";
 import { ScanMedicineModal } from "./ScanMedicineModal";
 
-/** Màn hình Tủ thuốc gia đình (/medicines) đơn giản, chữ to, dễ tra cứu. */
+/** Màn hình Tủ thuốc gia đình (/medicines) chuẩn clinical-elderly-ui. */
 export function MedicinesWorkspace() {
   const [medicines, setMedicines] = React.useState<Medicine[]>(INITIAL_MEDICINES);
   const [search, setSearch] = React.useState("");
@@ -87,11 +87,11 @@ export function MedicinesWorkspace() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight text-[#0F172A] sm:text-[30px]">
+          <h1 className="text-[26px] font-bold tracking-tight text-[#0F172A] sm:text-[30px]">
             Tủ thuốc gia đình
           </h1>
-          <p className="mt-1 text-base text-slate-700 sm:text-lg">
-            Hiện có <strong>{medicines.length} loại thuốc</strong> trong tủ nhà mình.
+          <p className="mt-1 text-base text-[#334155]">
+            Hiện có <strong className="text-[#0F172A]">{medicines.length} loại thuốc</strong> trong tủ nhà mình.
           </p>
         </div>
 
@@ -99,7 +99,7 @@ export function MedicinesWorkspace() {
           <Button
             type="button"
             variant="outline"
-            className="h-12 rounded-xl border-2 border-[#0F766E] bg-white px-5 text-base font-bold text-[#0F766E] hover:bg-teal-50"
+            className="h-12 min-h-[48px] rounded-xl border border-[#CBD5E1] bg-white px-5 text-base font-bold text-[#0F766E] shadow-sm hover:border-[#0F766E] hover:bg-slate-50"
             onClick={() => setScanOpen(true)}
           >
             <Camera className="h-5 w-5" />
@@ -107,15 +107,14 @@ export function MedicinesWorkspace() {
           </Button>
           <Button
             type="button"
-            className="h-12 rounded-xl bg-[#0F766E] px-5 text-base font-bold text-white hover:bg-[#115E59]"
+            className="h-12 min-h-[48px] rounded-xl bg-[#0F766E] px-5 text-base font-bold text-white shadow-sm hover:bg-[#115E59]"
             onClick={() => {
               setEditingMedicine(null);
               setPrefillData(null);
               setFormOpen(true);
             }}
           >
-            <Plus className="h-5 w-5" />
-            Thêm thuốc mới
+            + Thêm thuốc
           </Button>
         </div>
       </div>
@@ -137,7 +136,7 @@ export function MedicinesWorkspace() {
         onFilterChange={setFilter}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {filteredMedicines.map((med) => (
           <MedicineCard
             key={med.id}

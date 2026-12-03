@@ -10,7 +10,7 @@ interface TodayDoseListProps {
   onMarkTaken: (scheduleId: string) => void;
 }
 
-/** Danh sách các cữ thuốc trong ngày của thành viên đang chọn. */
+/** Danh sách các cữ thuốc khác trong ngày với khoảng cách thoáng ≥ 20px. */
 export function TodayDoseList({
   doses,
   nextDoseId,
@@ -19,38 +19,38 @@ export function TodayDoseList({
   const remainingDoses = doses.filter((dose) => dose.id !== nextDoseId);
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-[22px] font-bold text-[#0F172A]">
+    <section className="space-y-4">
+      <h2 className="text-xl font-bold text-[#0F172A]">
         Các cữ thuốc khác trong ngày ({remainingDoses.length})
       </h2>
 
       {remainingDoses.length === 0 ? (
-        <div className="rounded-2xl border border-[#CBD5E1] bg-white p-5 text-base text-slate-700">
+        <div className="rounded-2xl border border-[#CBD5E1] bg-white p-5 text-base text-[#334155] shadow-sm">
           Hôm nay không còn cữ thuốc nào khác ngoài cữ ở trên.
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-5">
           {remainingDoses.map((dose) => {
             const isTaken = dose.status === "taken";
             return (
               <div
                 key={dose.id}
                 className={cn(
-                  "flex flex-col justify-between gap-3 rounded-2xl border-2 bg-white p-5 sm:flex-row sm:items-center",
-                  isTaken ? "border-emerald-300 bg-emerald-50/40" : "border-[#CBD5E1]",
+                  "flex flex-col justify-between gap-4 rounded-2xl border bg-white p-5 shadow-sm sm:flex-row sm:items-center",
+                  isTaken ? "border-emerald-300" : "border-[#CBD5E1]",
                 )}
               >
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1 text-base font-bold text-[#0F172A]">
-                      <Clock className="h-4 w-4 text-[#0F766E]" />
+                    <span className="inline-flex items-center gap-1.5 text-base font-bold text-[#0F766E]">
+                      <Clock className="h-4 w-4" />
                       {dose.timeLabel}
                     </span>
-                    <span className="text-lg font-bold text-[#0F172A]">
+                    <span className="text-xl font-bold text-[#0F172A]">
                       {dose.medicineName}
                     </span>
                   </div>
-                  <p className="text-base font-medium text-slate-700">
+                  <p className="text-base text-[#334155]">
                     Uống {dose.dosageText} · {dose.mealRelation} · Còn{" "}
                     {dose.stockRemaining} {dose.unit}
                   </p>
@@ -58,15 +58,15 @@ export function TodayDoseList({
 
                 <div className="shrink-0">
                   {isTaken ? (
-                    <Badge variant="success" className="px-3.5 py-2 text-base">
-                      <CheckCircle2 className="h-5 w-5" />
+                    <Badge variant="success">
+                      <CheckCircle2 className="h-4 w-4" />
                       Đã uống lúc {dose.takenAtLabel ?? "hôm nay"}
                     </Badge>
                   ) : (
                     <Button
                       type="button"
                       onClick={() => onMarkTaken(dose.id)}
-                      className="h-12 rounded-xl bg-[#0F766E] px-5 text-base font-bold text-white hover:bg-[#115E59]"
+                      className="min-h-[44px] w-full rounded-xl bg-[#0F766E] px-5 text-base font-bold text-white hover:bg-[#115E59] sm:w-auto"
                     >
                       <CheckCircle2 className="h-5 w-5" />
                       Đã uống

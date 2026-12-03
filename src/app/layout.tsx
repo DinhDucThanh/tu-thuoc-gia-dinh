@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Tủ Thuốc Gia Đình — Nhắc uống thuốc & Dược sĩ gia đình",
   description:
-    "Ứng dụng nhắc uống thuốc hằng ngày, quản lý tủ thuốc gia đình và hỏi đáp Dược sĩ rõ ràng, dễ đọc cho cả người lớn tuổi.",
+    "Ứng dụng nhắc uống thuốc hằng ngày, quản lý tủ thuốc gia đình và hỏi đáp Dược sĩ rõ ràng, dễ đọc cho người lớn tuổi.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       className={`${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#F8FAFC] font-sans text-[#0F172A]">
+      <body className="min-h-full bg-[#FAF9F6] font-sans text-base text-[#0F172A]">
         <AppShell>{children}</AppShell>
       </body>
     </html>

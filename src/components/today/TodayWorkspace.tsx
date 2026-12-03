@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarCheck2, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { FAMILY_MEMBERS, INITIAL_SCHEDULES } from "@/lib/mock-data/family-data";
 import type { MedicationSchedule } from "@/types/medical";
 import { MemberSwitcherBar } from "./MemberSwitcherBar";
@@ -9,7 +9,7 @@ import { NextDoseHeroCard } from "./NextDoseHeroCard";
 import { QuickAskBar } from "./QuickAskBar";
 import { TodayDoseList } from "./TodayDoseList";
 
-/** Màn hình trang chủ "Hôm nay uống gì?" tối ưu thao tác một chạm. */
+/** Trang chủ "Hôm nay uống gì?" tập trung 70% vào cữ thuốc kế tiếp. */
 export function TodayWorkspace() {
   const [selectedMemberId, setSelectedMemberId] = React.useState(
     FAMILY_MEMBERS[0].id,
@@ -66,23 +66,20 @@ export function TodayWorkspace() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight text-[#0F172A] sm:text-[30px]">
+          <h1 className="text-[26px] font-bold tracking-tight text-[#0F172A] sm:text-[30px]">
             Hôm nay uống gì?
           </h1>
-          <p className="mt-1 text-base text-slate-700 sm:text-lg">
-            Chọn tên thành viên và bấm nút xanh khi đã uống thuốc xong.
+          <p className="mt-1 text-base text-[#334155]">
+            Chọn tên thành viên rồi bấm nút xanh khi uống xong.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-base font-bold text-[#0F766E]">
-          <CalendarCheck2 className="h-5 w-5" />
-          <span>
-            Đã uống hôm nay: {takenCount}/{memberDoses.length} cữ
-          </span>
-        </div>
+        <p className="text-base font-bold text-[#0F766E]">
+          Đã uống: {takenCount}/{memberDoses.length} cữ hôm nay
+        </p>
       </div>
 
       <MemberSwitcherBar
@@ -97,9 +94,9 @@ export function TodayWorkspace() {
       {confirmationNote ? (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 px-4 py-3.5 text-base font-bold text-emerald-900"
+          className="flex items-center gap-3 rounded-xl border border-emerald-600/40 border-l-4 border-l-emerald-700 bg-emerald-50 px-4 py-3.5 text-base font-semibold text-emerald-900"
         >
-          <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-700" />
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" />
           <span>{confirmationNote}</span>
         </div>
       ) : null}

@@ -31,7 +31,7 @@ function FormField({
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-base font-bold text-[#0F172A]">
+      <label className="mb-1.5 block text-base font-semibold text-[#0F172A]">
         {label}
       </label>
       {children}
@@ -47,7 +47,7 @@ interface MedicineFormModalProps {
   onSave: (values: MedicineFormValues) => void;
 }
 
-/** Hộp thoại thêm hoặc sửa thuốc với ngôn ngữ đơn giản, chữ lớn dễ nhập. */
+/** Hộp thoại thêm hoặc sửa thuốc với chữ 16px rõ ràng. */
 export function MedicineFormModal({
   open,
   onClose,
@@ -150,12 +150,17 @@ export function MedicineFormModal({
         </FormField>
 
         <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="outline" onClick={onClose} className="h-12 px-5 text-base">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            className="min-h-[44px] px-4 text-base"
+          >
             Hủy
           </Button>
           <Button
             type="submit"
-            className="h-12 bg-[#0F766E] px-6 text-base font-bold text-white hover:bg-[#115E59]"
+            className="min-h-[44px] bg-[#0F766E] px-5 text-base font-bold text-white hover:bg-[#115E59]"
           >
             {mode === "edit" ? "Lưu thay đổi" : "Lưu vào tủ thuốc"}
           </Button>

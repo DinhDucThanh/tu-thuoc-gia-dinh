@@ -53,8 +53,8 @@ export function ScanMedicineModal({
       description="Chọn ảnh vỏ hộp hoặc đơn thuốc, hệ thống sẽ tự đọc tên thuốc và hạn dùng giúp bạn."
     >
       <div className="space-y-4">
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-[#0F766E]/50 bg-[#F8FAFC] p-6 text-center transition-colors hover:border-[#0F766E] hover:bg-teal-50/40">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0F766E] text-white">
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#0F766E] bg-[#FAF9F6] p-6 text-center transition-colors hover:bg-slate-50">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F766E] text-white">
             <Camera className="h-6 w-6" />
           </div>
           <p className="text-base font-bold text-[#0F172A]">
@@ -66,20 +66,20 @@ export function ScanMedicineModal({
             onChange={handleFileChange}
             className="hidden"
           />
-          <span className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-base font-semibold text-[#0F766E]">
+          <span className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-base font-semibold text-[#0F766E]">
             <Upload className="h-4 w-4" />
             {selectedFileName ? `Đã chọn: ${selectedFileName}` : "Chọn ảnh từ máy"}
           </span>
         </label>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3.5">
-          <span className="text-base text-slate-700">
-            Hoặc xem thử cách hệ thống đọc vỏ hộp mẫu:
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBD5E1] bg-[#FAF9F6] p-3.5">
+          <span className="text-base text-[#334155]">
+            Hoặc xem thử cách đọc hộp mẫu:
           </span>
           <Button
             type="button"
             variant="outline"
-            className="h-11 border-2 border-[#CBD5E1] px-4 text-base font-bold text-[#0F766E]"
+            className="min-h-[44px] border border-[#CBD5E1] px-4 text-base font-semibold text-[#0F766E]"
             onClick={() => {
               setSelectedFileName("hop-thuoc-efferalgan.jpg");
               setExtracted(SAMPLE_EXTRACTED);
@@ -91,8 +91,8 @@ export function ScanMedicineModal({
         </div>
 
         {extracted ? (
-          <div className="space-y-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 p-4 text-base">
-            <div className="flex items-center gap-2 font-extrabold text-emerald-900">
+          <div className="space-y-3 rounded-xl border border-emerald-600/40 border-l-4 border-l-emerald-700 bg-emerald-50 p-4 text-base">
+            <div className="flex items-center gap-2 font-bold text-emerald-900">
               <CheckCircle2 className="h-5 w-5 text-emerald-700" />
               <span>Đã đọc được thông tin từ ảnh</span>
             </div>

@@ -16,7 +16,7 @@ const QUICK_PROMPTS = [
   "Thuốc này có uống chung được với thuốc đang dùng không?",
 ];
 
-/** Thanh hỏi nhanh Trợ lý Dược sĩ chuyển thẳng sang màn hình tư vấn. */
+/** Thanh hỏi nhanh Trợ lý Dược sĩ đặt gọn phía dưới trang chủ. */
 export function QuickAskBar({ member }: QuickAskBarProps) {
   const router = useRouter();
   const [question, setQuestion] = React.useState("");
@@ -29,9 +29,9 @@ export function QuickAskBar({ member }: QuickAskBarProps) {
   };
 
   return (
-    <section className="rounded-2xl border-2 border-[#CBD5E1] bg-white p-5 shadow-xs">
+    <section className="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-sm">
       <div className="mb-3 flex items-center gap-2 text-lg font-bold text-[#0F172A]">
-        <MessageCircleHeart className="h-6 w-6 text-[#0F766E]" />
+        <MessageCircleHeart className="h-5 w-5 text-[#0F766E]" />
         <span>Hỏi nhanh Dược sĩ cho {member.shortName}</span>
       </div>
 
@@ -40,32 +40,32 @@ export function QuickAskBar({ member }: QuickAskBarProps) {
           event.preventDefault();
           if (question.trim()) goToPharmacist(question);
         }}
-        className="flex flex-col gap-2.5 sm:flex-row"
+        className="flex flex-col gap-3 sm:flex-row"
       >
         <Input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder={`Ví dụ: ${member.shortName} đang sốt, uống thuốc gì an toàn?`}
           aria-label="Hỏi nhanh Dược sĩ"
-          className="h-12 flex-1 text-base"
+          className="flex-1"
         />
         <Button
           type="submit"
           disabled={!question.trim()}
-          className="h-12 rounded-xl bg-[#0F766E] px-6 text-base font-bold text-white hover:bg-[#115E59]"
+          className="h-12 min-h-[48px] rounded-xl bg-[#0F766E] px-5 text-base font-bold text-white hover:bg-[#115E59]"
         >
           <Send className="h-4 w-4" />
           Hỏi Dược sĩ
         </Button>
       </form>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2.5">
         {QUICK_PROMPTS.map((prompt) => (
           <button
             key={prompt}
             type="button"
             onClick={() => goToPharmacist(prompt)}
-            className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 text-left text-sm font-semibold text-[#0F766E] transition-colors hover:border-[#0F766E] hover:bg-teal-50"
+            className="min-h-[44px] rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-left text-base font-medium text-[#0F766E] transition-colors hover:border-[#0F766E] hover:bg-slate-50"
           >
             {prompt}
           </button>

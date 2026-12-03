@@ -79,16 +79,16 @@ function ConsultSession({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-extrabold tracking-tight text-[#0F172A] sm:text-[30px]">
+        <h1 className="text-[26px] font-bold tracking-tight text-[#0F172A] sm:text-[30px]">
           Hỏi Dược sĩ AI &amp; Hồ sơ sức khỏe
         </h1>
-        <p className="mt-1 text-base text-slate-700 sm:text-lg">
+        <p className="mt-1 text-base text-[#334155]">
           Hỏi cách dùng thuốc an toàn theo dị ứng và bệnh nền của từng thành viên.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-8">
+        <div className="space-y-5 lg:col-span-8">
           <PharmacistControlsBar
             members={FAMILY_MEMBERS}
             selectedMember={selectedMember}
@@ -96,7 +96,7 @@ function ConsultSession({
             onPickQuestion={handleSendQuestion}
           />
 
-          <div className="space-y-4">
+          <div className="space-y-5">
             {messages.map((msg) => (
               <PharmacistMessageBubble key={msg.id} message={msg} />
             ))}
@@ -107,20 +107,20 @@ function ConsultSession({
               event.preventDefault();
               handleSendQuestion(inputValue);
             }}
-            className="sticky bottom-20 z-20 rounded-2xl border-2 border-[#0F766E] bg-white p-3 shadow-md md:bottom-4"
+            className="sticky bottom-20 z-20 rounded-2xl border border-[#CBD5E1] bg-white p-3 shadow-md md:bottom-4"
           >
-            <div className="flex flex-col gap-2.5 sm:flex-row">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <Input
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={`Nhập câu hỏi cho ${selectedMember.shortName}...`}
                 aria-label="Nhập câu hỏi gửi Dược sĩ AI"
-                className="h-12 flex-1 text-base"
+                className="flex-1"
               />
               <Button
                 type="submit"
                 disabled={!inputValue.trim()}
-                className="h-12 rounded-xl bg-[#0F766E] px-6 text-base font-bold text-white hover:bg-[#115E59]"
+                className="h-12 min-h-[48px] rounded-xl bg-[#0F766E] px-5 text-base font-bold text-white hover:bg-[#115E59]"
               >
                 <Send className="h-5 w-5" />
                 Gửi câu hỏi

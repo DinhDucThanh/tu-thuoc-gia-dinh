@@ -11,7 +11,7 @@ interface ModalProps {
   children: React.ReactNode;
 }
 
-/** Hộp thoại nổi chữ lớn, viền rõ, hỗ trợ đóng bằng Escape hoặc chạm ra ngoài. */
+/** Hộp thoại chuẩn y tế với viền 1px sắc nét và nút đóng vùng chạm ≥ 44px. */
 export function Modal({
   open,
   onClose,
@@ -32,31 +32,31 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       role="dialog"
       aria-modal="true"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border-2 border-[#CBD5E1] bg-white shadow-xl">
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white shadow-lg">
         <div className="flex items-start justify-between gap-3 border-b border-[#CBD5E1] px-5 py-4">
           <div>
             <h2 className="text-xl font-bold text-[#0F172A]">{title}</h2>
             {description ? (
-              <p className="mt-1 text-base text-slate-600">{description}</p>
+              <p className="mt-1 text-base text-[#334155]">{description}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp thoại"
-            className="rounded-xl border border-[#CBD5E1] p-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0F172A]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#CBD5E1] text-[#334155] transition-colors hover:bg-slate-100 hover:text-[#0F172A]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="overflow-y-auto px-5 py-5">{children}</div>
       </div>
     </div>
   );

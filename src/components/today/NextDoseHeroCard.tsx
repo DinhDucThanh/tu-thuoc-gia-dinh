@@ -9,7 +9,7 @@ interface NextDoseHeroCardProps {
   onMarkTaken: (scheduleId: string) => void;
 }
 
-/** Thẻ trung tâm hiển thị cữ thuốc sắp tới với chữ lớn và nút bấm cao 56px. */
+/** Thẻ trung tâm chiếm ưu thế thị giác với tên thuốc lớn và nút cao 56px. */
 export function NextDoseHeroCard({
   member,
   nextDose,
@@ -17,17 +17,15 @@ export function NextDoseHeroCard({
 }: NextDoseHeroCardProps) {
   if (!nextDose) {
     return (
-      <section className="rounded-2xl border-2 border-emerald-600 bg-white p-6 shadow-xs sm:p-7">
-        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-            <CheckCircle2 className="h-7 w-7" />
-          </div>
+      <section className="rounded-2xl border border-[#CBD5E1] border-t-4 border-t-emerald-600 bg-white p-6 shadow-sm">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-emerald-700" />
           <div>
-            <h2 className="text-2xl font-extrabold text-[#0F172A]">
+            <h2 className="text-xl font-bold text-[#0F172A] sm:text-2xl">
               {member.shortName} đã uống đủ thuốc hôm nay!
             </h2>
-            <p className="mt-1 text-base text-slate-700 sm:text-lg">
-              Tất cả cữ thuốc trong ngày đã được ghi nhận và cập nhật số lượng trong tủ.
+            <p className="mt-1.5 text-base leading-relaxed text-[#334155]">
+              Tất cả các cữ thuốc trong ngày đã được ghi nhận và trừ số lượng khỏi tủ thuốc.
             </p>
           </div>
         </div>
@@ -38,42 +36,38 @@ export function NextDoseHeroCard({
   const needsReminder = nextDose.missedDoseRiskPercent >= 50;
 
   return (
-    <section className="rounded-2xl border-2 border-[#0F766E] bg-white p-6 shadow-xs sm:p-7">
+    <section className="rounded-2xl border border-[#CBD5E1] border-t-4 border-t-[#0F766E] bg-white p-6 shadow-sm sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-        <span className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-3.5 py-1.5 text-base font-bold text-white">
+        <span className="inline-flex items-center gap-2 rounded-lg bg-[#0F766E] px-3.5 py-1.5 text-base font-bold text-white">
           <Clock className="h-5 w-5" />
-          Cữ thuốc sắp tới · {nextDose.timeLabel}
+          Cữ sắp tới · {nextDose.timeLabel}
         </span>
 
         {needsReminder ? (
-          <Badge variant="warning" className="px-3.5 py-1.5 text-sm sm:text-base">
+          <Badge variant="warning">
             <BellRing className="h-4 w-4" />
             Hay quên cữ này
           </Badge>
         ) : (
-          <Badge variant="teal" className="px-3.5 py-1.5 text-sm sm:text-base">
-            {member.habitLabel}
-          </Badge>
+          <Badge variant="teal">{member.habitLabel}</Badge>
         )}
       </div>
 
-      <div className="space-y-2 pb-5">
-        <h2 className="text-[26px] leading-tight font-extrabold text-[#0F172A] sm:text-[32px]">
+      <div className="space-y-2 pb-6">
+        <h2 className="text-2xl font-bold text-[#0F172A]">
           {nextDose.medicineName}
         </h2>
-        <p className="text-xl font-bold text-[#0F766E] sm:text-2xl">
+        <p className="text-lg font-bold text-[#0F766E]">
           Uống {nextDose.dosageText} · {nextDose.mealRelation}
         </p>
         {nextDose.plainReminder ? (
-          <p className="text-base text-slate-700 sm:text-lg">
-            Ghi chú: {nextDose.plainReminder}
-          </p>
+          <p className="text-base text-[#334155]">{nextDose.plainReminder}</p>
         ) : null}
-        <p className="inline-flex items-center gap-2 pt-1 text-base font-medium text-slate-700">
+        <p className="inline-flex items-center gap-2 pt-1 text-base text-[#334155]">
           <PackageCheck className="h-5 w-5 text-[#0F766E]" />
           <span>
             Trong tủ còn:{" "}
-            <strong>
+            <strong className="text-[#0F172A]">
               {nextDose.stockRemaining} {nextDose.unit}
             </strong>
           </span>
@@ -83,7 +77,7 @@ export function NextDoseHeroCard({
       <Button
         type="button"
         onClick={() => onMarkTaken(nextDose.id)}
-        className="h-14 w-full rounded-2xl bg-[#0F766E] text-lg font-extrabold tracking-wide text-white shadow-sm hover:bg-[#115E59]"
+        className="h-14 w-full rounded-xl bg-[#0F766E] text-lg font-bold text-white shadow-sm hover:bg-[#115E59]"
       >
         <CheckCircle2 className="h-6 w-6" />
         TÔI ĐÃ UỐNG THUỐC

@@ -45,31 +45,29 @@ export function KnowledgeWorkspace({ dbStatusSlot }: KnowledgeWorkspaceProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight text-[#0F172A] sm:text-[30px]">
+          <h1 className="text-[26px] font-bold tracking-tight text-[#0F172A] sm:text-[30px]">
             Góc Chuyên Gia &amp; Báo Cáo AI
           </h1>
-          <p className="mt-1 text-base text-slate-700 sm:text-lg">
+          <p className="mt-1 text-base text-[#334155]">
             Khu vực dành cho kiểm thử kỹ thuật: tìm kiếm Hybrid Search (`pgvector` + `tsvector` + RRF) và hiệu năng 4 mô hình ML.
           </p>
         </div>
         {dbStatusSlot ? <div className="shrink-0">{dbStatusSlot}</div> : null}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.label}
-              className="rounded-2xl border-2 border-[#CBD5E1] bg-white p-4 shadow-xs"
+              className="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-sm"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-medium text-slate-600">{item.label}</p>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-[#0F766E]">
-                  <Icon className="h-5 w-5" />
-                </div>
+                <p className="text-sm font-medium text-[#334155]">{item.label}</p>
+                <Icon className="h-5 w-5 text-[#0F766E]" />
               </div>
-              <p className="mt-2 text-lg font-extrabold text-[#0F172A]">
+              <p className="mt-2 text-lg font-bold text-[#0F172A]">
                 {item.value}
               </p>
             </div>
