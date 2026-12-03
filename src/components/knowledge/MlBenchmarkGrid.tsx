@@ -6,74 +6,80 @@ interface MlBenchmarkGridProps {
   benchmarks: MlModelBenchmark[];
 }
 
-/** Bảng thẻ tóm tắt hiệu năng 4 mô hình Machine Learning trong ml_service/. */
+/** Bảng tóm tắt hiệu năng 4 mô hình Machine Learning phục vụ đánh giá chuyên môn. */
 export function MlBenchmarkGrid({ benchmarks }: MlBenchmarkGridProps) {
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <BarChart3 className="h-4 w-4 text-teal-600" />
+        <div className="flex items-center gap-2 text-xl font-extrabold text-[#0F172A]">
+          <BarChart3 className="h-5 w-5 text-[#0F766E]" />
           <span>Bảng chỉ số hiệu năng 4 mô hình Machine Learning</span>
         </div>
-        <Badge variant="teal">Xuất báo cáo: metrics_summary.json &amp; PNG 300 DPI</Badge>
+        <Badge variant="teal">Báo cáo chuẩn: metrics_summary.json &amp; PNG 300 DPI</Badge>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         {benchmarks.map((model) => (
           <article
             key={model.id}
-            className="flex flex-col justify-between rounded-2xl border border-teal-100 bg-white p-4 shadow-xs"
+            className="flex flex-col justify-between rounded-2xl border-2 border-[#CBD5E1] bg-white p-5 shadow-xs"
           >
             <div className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="text-lg font-extrabold text-[#0F172A]">
                     {model.displayName}
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-500">{model.algorithm}</p>
+                  <p className="mt-0.5 text-sm font-medium text-slate-600">
+                    {model.algorithm}
+                  </p>
                 </div>
-                <Badge variant="secondary" className="font-mono text-[11px]">
-                  <Cpu className="h-3 w-3 text-teal-600" />
+                <Badge variant="secondary" className="font-mono text-xs">
+                  <Cpu className="h-3.5 w-3.5 text-[#0F766E]" />
                   {model.modelFile}
                 </Badge>
               </div>
 
-              <div className="space-y-1.5 rounded-xl border border-teal-100 bg-teal-50/40 p-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-700">
+              <div className="space-y-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3.5">
+                <div className="flex items-center justify-between text-base">
+                  <span className="font-semibold text-[#0F172A]">
                     {model.primaryMetricLabel}
                   </span>
-                  <span className="font-bold text-teal-800">
+                  <span className="font-extrabold text-[#0F766E]">
                     {model.primaryMetricDisplay}
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-teal-100">
+                <div className="h-2.5 overflow-hidden rounded-full bg-slate-200">
                   <div
-                    className="h-full rounded-full bg-teal-600"
+                    className="h-full rounded-full bg-[#0F766E]"
                     style={{ width: `${model.primaryMetricValue}%` }}
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 {model.secondaryMetrics.map((metric) => (
                   <div
                     key={metric.label}
-                    className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+                    className="rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5"
                   >
-                    <p className="text-[11px] text-slate-500">{metric.label}</p>
-                    <p className="mt-0.5 font-bold text-slate-900">{metric.value}</p>
+                    <p className="text-xs font-medium text-slate-600">
+                      {metric.label}
+                    </p>
+                    <p className="mt-0.5 text-base font-extrabold text-[#0F172A]">
+                      {metric.value}
+                    </p>
                   </div>
                 ))}
               </div>
 
-              <p className="text-xs leading-relaxed text-slate-600">
+              <p className="text-base leading-relaxed text-slate-700">
                 {model.summary}
               </p>
             </div>
 
-            <div className="mt-3 flex items-center gap-1.5 border-t border-slate-100 pt-2.5 font-mono text-[11px] text-slate-500">
-              <FileImage className="h-3.5 w-3.5 text-teal-600" />
+            <div className="mt-3 flex items-center gap-2 border-t border-slate-200 pt-3 font-mono text-xs text-slate-600">
+              <FileImage className="h-4 w-4 text-[#0F766E]" />
               <span className="truncate">{model.chartPath}</span>
             </div>
           </article>

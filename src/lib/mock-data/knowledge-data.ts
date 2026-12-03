@@ -5,13 +5,13 @@ import type {
 } from "@/types/medical";
 
 export const MEDICAL_DISCLAIMER =
-  "Miễn trừ trách nhiệm y tế: Nội dung được tổng hợp từ tài liệu dược lý nội bộ (drug_documents) và mô hình hỗ trợ quyết định, chỉ mang tính tham khảo và không thay thế chẩn đoán hoặc chỉ định trực tiếp của bác sĩ/dược sĩ.";
+  "Lưu ý quan trọng: Thông tin từ Dược sĩ AI chỉ giúp gia đình tham khảo an toàn, không thay thế khám bệnh hoặc đơn thuốc trực tiếp của bác sĩ.";
 
 export const SUGGESTED_QUESTIONS: string[] = [
-  "Ông Minh bị đau răng, có dùng được Augmentin 625mg hoặc Ibuprofen trong tủ không?",
-  "Bé An 6 tuổi (21 kg) sốt 38.8°C thì dùng Hapacol 250mg liều thế nào?",
-  "Uống Amlodipine 5mg cùng Ibuprofen có tương tác DDI không?",
-  "Nếu Ông Minh quên cữ Metformin 850mg buổi tối thì xử trí ra sao?",
+  "Ông Minh bị đau răng, có uống được Augmentin hay Ibuprofen trong tủ không?",
+  "Bé An nặng 21 kg bị sốt 38.8 độ thì pha Hapacol 250mg thế nào?",
+  "Thuốc huyết áp Amlodipine uống chung với thuốc giảm đau Ibuprofen có sao không?",
+  "Nếu Ông Minh lỡ quên cữ thuốc tiểu đường Metformin buổi tối thì phải làm sao?",
 ];
 
 export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
@@ -30,33 +30,28 @@ export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
     memberName: "Ông Nguyễn Văn Minh",
     safetyAlert: {
       level: "danger",
-      title: "CẢNH BÁO AN TOÀN ĐỎ: Chống chỉ định dị ứng & Tương tác thuốc (ML #4)",
+      title: "CẢNH BÁO ĐỎ: KHÔNG ĐƯỢC DÙNG 2 THUỐC NÀY CHO ÔNG MINH",
       detail:
-        "1) Ông Nguyễn Văn Minh có tiền sử dị ứng Penicillin — KHÔNG được dùng Augmentin 625mg (chứa Amoxicillin nhóm Beta-lactam). 2) Ông có bệnh nền Viêm loét dạ dày & Tăng huyết áp (đang dùng Amlodipine 5mg) — Ibuprofen 400mg gây tương tác DDI mức Trung bình (78%) và làm tăng nguy cơ xuất huyết tiêu hóa.",
+        "1) Ông Minh bị dị ứng Penicillin nên TUYỆT ĐỐI KHÔNG uống Augmentin 625mg. 2) Ông có bệnh đau dạ dày và đang uống thuốc huyết áp Amlodipine 5mg nên Ibuprofen 400mg dễ gây đau/chảy máu dạ dày và làm huyết áp khó ổn định.",
     },
-    mlInsights: [
-      "ML #4 DDI: Amlodipine × Ibuprofen — Trung bình (78%)",
-      "ML #1 Tuân thủ: Hồ sơ có tiền sử nhạy cảm cao",
-      "RAG Hybrid: 2 tài liệu khớp cao trong drug_documents",
-    ],
     content:
-      "Dựa trên tài liệu dược lý đã nạp trong `drug_documents`, KHÔNG khuyến nghị ông dùng cả Augmentin 625mg và Ibuprofen 400mg. Với triệu chứng đau/sốt nhẹ tạm thời, có thể cân nhắc Paracetamol đơn chất (liều tham khảo 500mg/lần, cách 6 giờ nếu chức năng gan bình thường) trong lúc chờ khám nha khoa và bác sĩ điều trị.",
+      "Gia đình KHÔNG nên cho Ông Minh uống Augmentin 625mg hoặc Ibuprofen 400mg. Để hạ sốt hoặc giảm đau răng tạm thời trước khi đi khám nha khoa, ông có thể cân nhắc dùng Paracetamol đơn chất (nếu gan bình thường), uống 1 viên 500mg sau ăn và các lần cách nhau ít nhất 6 tiếng.",
     citations: [
       {
         id: "cit-1",
-        title: "Chuyên luận Augmentin 625mg (Amoxicillin/Clavulanate)",
-        source: "Dược thư Quốc gia Việt Nam · drug_documents",
+        title: "Hướng dẫn sử dụng Augmentin 625mg & dị ứng Penicillin",
+        source: "Dược thư Quốc gia Việt Nam",
         hybridScore: 0.94,
         excerpt:
-          "Chống chỉ định tuyệt đối ở bệnh nhân có tiền sử quá mẫn với kháng sinh nhóm Penicillin hoặc Beta-lactam.",
+          "Không dùng cho người từng bị dị ứng với kháng sinh nhóm Penicillin.",
       },
       {
         id: "cit-2",
-        title: "Cảnh báo NSAIDs (Ibuprofen) trên bệnh nhân tim mạch & dạ dày",
-        source: "Tài liệu Tương tác DDI nội bộ · drug_documents",
+        title: "Lưu ý khi dùng Ibuprofen cho người đau dạ dày & cao huyết áp",
+        source: "Cẩm nang an toàn dùng thuốc tại nhà",
         hybridScore: 0.89,
         excerpt:
-          "Ibuprofen làm giảm hiệu lực thuốc chẹn kênh canxi (Amlodipine) và tăng nguy cơ loét, xuất huyết tiêu hóa.",
+          "Có thể gây kích ứng dạ dày và làm giảm tác dụng của thuốc ổn định huyết áp.",
       },
     ],
     disclaimer: MEDICAL_DISCLAIMER,
@@ -73,8 +68,8 @@ export const SAMPLE_DRUG_DOCUMENTS: DrugDocumentItem[] = [
     chunksCount: 8,
     updatedAt: "01/12/2026",
     summary:
-      "Liều nhi khoa khuyến nghị 10–15 mg/kg/lần mỗi 4–6 giờ; không quá 60 mg/kg/ngày. Người lớn tối đa 4g/ngày.",
-    keywords: ["paracetamol", "hapacol", "panadol", "sốt", "nhi khoa", "21 kg", "bé an"],
+      "Liều trẻ em khuyến nghị 10–15 mg/kg mỗi lần, cách nhau 4–6 tiếng; không quá 4 lần/ngày. Người lớn uống 1 viên 500mg khi đau hoặc sốt.",
+    keywords: ["paracetamol", "hapacol", "panadol", "sốt", "21 kg", "bé an", "đau răng"],
     baseVectorScore: 0.92,
   },
   {
@@ -86,7 +81,7 @@ export const SAMPLE_DRUG_DOCUMENTS: DrugDocumentItem[] = [
     chunksCount: 11,
     updatedAt: "29/11/2026",
     summary:
-      "Chống chỉ định nghiêm ngặt với người dị ứng Penicillin. Uống đầu bữa ăn để giảm rối loạn tiêu hóa.",
+      "Tuyệt đối tránh dùng cho người dị ứng Penicillin. Uống đầu bữa ăn theo đúng đơn kê của bác sĩ.",
     keywords: ["augmentin", "amoxicillin", "penicillin", "dị ứng", "kháng sinh"],
     baseVectorScore: 0.95,
   },
@@ -99,8 +94,8 @@ export const SAMPLE_DRUG_DOCUMENTS: DrugDocumentItem[] = [
     chunksCount: 9,
     updatedAt: "30/11/2026",
     summary:
-      "Cạnh tranh vị trí gắn COX-1 với Aspirin liều thấp, làm giảm hiệu lực Amlodipine và gây kích ứng loét dạ dày.",
-    keywords: ["ibuprofen", "aspirin", "amlodipine", "ddi", "tương tác", "dạ dày"],
+      "Không tự ý uống chung với Aspirin hoặc thuốc huyết áp Amlodipine vì tăng nguy cơ đau dạ dày và giảm hiệu quả hạ huyết áp.",
+    keywords: ["ibuprofen", "aspirin", "amlodipine", "ddi", "tương tác", "dạ dày", "huyết áp"],
     baseVectorScore: 0.91,
   },
   {
@@ -112,8 +107,8 @@ export const SAMPLE_DRUG_DOCUMENTS: DrugDocumentItem[] = [
     chunksCount: 7,
     updatedAt: "28/11/2026",
     summary:
-      "Nếu quên cữ uống trong vòng 2 giờ có thể uống bù ngay cùng thức ăn; nếu gần cữ kế tiếp thì bỏ qua liều quên, không gấp đôi.",
-    keywords: ["metformin", "quên cữ", "đái tháo đường", "đường huyết", "uống bù"],
+      "Nếu mới quên trong vòng 2 tiếng thì uống bù ngay cùng chút thức ăn; nếu gần tới giờ uống cữ tiếp theo thì bỏ qua liều quên, tuyệt đối không uống gấp đôi.",
+    keywords: ["metformin", "quên", "tiểu đường", "đái tháo đường", "đường huyết", "uống bù"],
     baseVectorScore: 0.88,
   },
   {
@@ -125,7 +120,7 @@ export const SAMPLE_DRUG_DOCUMENTS: DrugDocumentItem[] = [
     chunksCount: 6,
     updatedAt: "25/11/2026",
     summary:
-      "Dùng 1 lần/ngày vào giờ cố định buổi sáng. Thận trọng khi phối hợp NSAIDs do nguy cơ giữ natri và tăng huyết áp.",
+      "Uống 1 viên vào giờ cố định mỗi sáng. Tránh tự ý dùng chung thuốc giảm đau chống viêm (như Ibuprofen) để không ảnh hưởng huyết áp.",
     keywords: ["amlodipine", "huyết áp", "ibuprofen", "tim mạch"],
     baseVectorScore: 0.87,
   },
@@ -138,8 +133,8 @@ export const SAMPLE_DRUG_DOCUMENTS: DrugDocumentItem[] = [
     chunksCount: 5,
     updatedAt: "24/11/2026",
     summary:
-      "Ức chế bơm proton hiệu quả nhất khi uống trước ăn 30–60 phút; nuốt nguyên viên bao tan trong ruột.",
-    keywords: ["omeprazole", "gerd", "dạ dày", "trào ngược", "trước ăn"],
+      "Thuốc phát huy tác dụng tốt nhất khi nuốt nguyên viên trước bữa ăn 30 phút, không nhai hoặc bẻ viên thuốc.",
+    keywords: ["omeprazole", "dạ dày", "trào ngược", "trước ăn", "ợ chua"],
     baseVectorScore: 0.84,
   },
   {
@@ -151,8 +146,8 @@ export const SAMPLE_DRUG_DOCUMENTS: DrugDocumentItem[] = [
     chunksCount: 8,
     updatedAt: "27/11/2026",
     summary:
-      "Chống chỉ định người dị ứng Salicylate/Aspirin hoặc loét dạ dày tiến triển. Nguy cơ tương tác cao với Ibuprofen.",
-    keywords: ["aspirin", "tiểu cầu", "ddi", "dị ứng", "xuất huyết"],
+      "Không dùng cho người dị ứng Aspirin hoặc đang loét dạ dày. Tránh dùng cùng lúc với Ibuprofen.",
+    keywords: ["aspirin", "tim mạch", "dị ứng", "dạ dày", "ibuprofen"],
     baseVectorScore: 0.90,
   },
 ];

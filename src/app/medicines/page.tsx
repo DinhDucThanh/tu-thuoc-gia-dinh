@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { MedicinesWorkspace } from "@/components/medicines/MedicinesWorkspace";
 
 export const metadata: Metadata = {
-  title: "Tủ thuốc thông minh — Tủ Thuốc Gia Đình",
+  title: "Tủ thuốc gia đình — Tủ Thuốc Gia Đình",
   description:
-    "Quản lý danh mục thuốc, cảnh báo hạn dùng, quét ảnh bằng AI và phát hiện tương tác thuốc DDI.",
+    "Xem danh sách thuốc đang có trong tủ, kiểm tra số lượng, hạn sử dụng và cảnh báo uống chung thuốc.",
 };
 
 export default function MedicinesPage() {

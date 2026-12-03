@@ -11,7 +11,7 @@ interface KnowledgeWorkspaceProps {
   dbStatusSlot?: React.ReactNode;
 }
 
-/** Màn hình Kho tri thức RAG & Bảng chỉ số 4 mô hình AI (/knowledge). */
+/** Màn hình Góc Chuyên Gia & Báo Cáo AI (/knowledge) phục vụ kiểm thử & bảo vệ đồ án. */
 export function KnowledgeWorkspace({ dbStatusSlot }: KnowledgeWorkspaceProps) {
   const totalChunks = SAMPLE_DRUG_DOCUMENTS.reduce(
     (sum, doc) => sum + doc.chunksCount,
@@ -45,11 +45,11 @@ export function KnowledgeWorkspace({ dbStatusSlot }: KnowledgeWorkspaceProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Kho tri thức RAG &amp; Bảng chỉ số AI
+          <h1 className="text-[26px] font-extrabold tracking-tight text-[#0F172A] sm:text-[30px]">
+            Góc Chuyên Gia &amp; Báo Cáo AI
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Kiểm thử truy xuất Hybrid Search từ `drug_documents` và theo dõi Benchmark 4 mô hình Machine Learning.
+          <p className="mt-1 text-base text-slate-700 sm:text-lg">
+            Khu vực dành cho kiểm thử kỹ thuật: tìm kiếm Hybrid Search (`pgvector` + `tsvector` + RRF) và hiệu năng 4 mô hình ML.
           </p>
         </div>
         {dbStatusSlot ? <div className="shrink-0">{dbStatusSlot}</div> : null}
@@ -61,15 +61,15 @@ export function KnowledgeWorkspace({ dbStatusSlot }: KnowledgeWorkspaceProps) {
           return (
             <div
               key={item.label}
-              className="rounded-2xl border border-teal-100 bg-white p-4 shadow-xs"
+              className="rounded-2xl border-2 border-[#CBD5E1] bg-white p-4 shadow-xs"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-slate-500">{item.label}</p>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
-                  <Icon className="h-4 w-4" />
+                <p className="text-sm font-medium text-slate-600">{item.label}</p>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-[#0F766E]">
+                  <Icon className="h-5 w-5" />
                 </div>
               </div>
-              <p className="mt-2 text-base font-bold text-slate-900">
+              <p className="mt-2 text-lg font-extrabold text-[#0F172A]">
                 {item.value}
               </p>
             </div>

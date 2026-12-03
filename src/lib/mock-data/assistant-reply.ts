@@ -1,7 +1,7 @@
 import type { ChatMessage, FamilyMember } from "@/types/medical";
 import { MEDICAL_DISCLAIMER, SAMPLE_DRUG_DOCUMENTS } from "./knowledge-data";
 
-/** Tạo phản hồi mô phỏng kết hợp hồ sơ thành viên, cảnh báo ML và trích dẫn RAG. */
+/** Tạo câu trả lời dễ hiểu cho bệnh nhân dựa trên dị ứng, bệnh nền và sách thuốc. */
 export function buildSimulatedAssistantReply(
   query: string,
   member: FamilyMember,
@@ -15,9 +15,9 @@ export function buildSimulatedAssistantReply(
   const mentionsAugmentinWithPenicillin =
     qLower.includes("augmentin") &&
     member.allergies.some((a) => a.toLowerCase().includes("penicillin"));
-  const mentionsNsaid =
+  const mentionsPainkillerConflict =
     qLower.includes("ibuprofen") || qLower.includes("aspirin");
-  const hasUlcerOrBp = member.chronicConditions.some(
+  const hasStomachOrBp = member.chronicConditions.some(
     (c) => c.includes("dạ dày") || c.includes("huyết áp"),
   );
 
@@ -26,20 +26,20 @@ export function buildSimulatedAssistantReply(
     const allergen = matchedAllergy ?? "Penicillin (có trong Augmentin)";
     safetyAlert = {
       level: "danger",
-      title: `CẢNH BÁO AN TOÀN ĐỎ: Nguy cơ dị ứng ${allergen}`,
-      detail: `Hồ sơ của ${member.name} ghi nhận tiền sử dị ứng ${allergen}. Tuyệt đối không tự ý sử dụng thuốc có hoạt chất liên quan.`,
+      title: `CẢNH BÁO ĐỎ: ${member.shortName} bị dị ứng ${allergen}`,
+      detail: `Hồ sơ của ${member.name} ghi nhận tiền sử dị ứng ${allergen}. Tuyệt đối không dùng thuốc này vì có thể gây phản ứng nguy hiểm.`,
     };
-  } else if (mentionsNsaid && hasUlcerOrBp) {
+  } else if (mentionsPainkillerConflict && hasStomachOrBp) {
     safetyAlert = {
       level: "danger",
-      title: "CẢNH BÁO DDI & BỆNH NỀN (ML #4)",
-      detail: `${member.name} có bệnh nền ${member.chronicConditions.join(", ")}. Nhóm NSAIDs (Ibuprofen/Aspirin) có nguy cơ gây xuất huyết tiêu hóa và làm giảm hiệu lực thuốc hạ áp.`,
+      title: `CẢNH BÁO ĐỎ: Thuốc xung đột với bệnh nền của ${member.shortName}`,
+      detail: `${member.name} đang theo dõi ${member.chronicConditions.join(", ")}. Không nên tự ý uống Ibuprofen hoặc Aspirin vì dễ gây xót dạ dày và làm huyết áp khó ổn định.`,
     };
   } else if (member.allergies.length > 0 || member.chronicConditions.length > 0) {
     safetyAlert = {
       level: "warning",
-      title: `Lưu ý hồ sơ lâm sàng · ${member.name}`,
-      detail: `Dị ứng cần tránh: ${member.allergies.length ? member.allergies.join(", ") : "Chưa ghi nhận"}. Bệnh nền theo dõi: ${member.chronicConditions.join(", ")}.`,
+      title: `Lưu ý sức khỏe của ${member.shortName}`,
+      detail: `Dị ứng cần tránh: ${member.allergies.length ? member.allergies.join(", ") : "Không có"}. Bệnh đang theo dõi: ${member.chronicConditions.join(", ")}.`,
     };
   }
 
@@ -51,8 +51,8 @@ export function buildSimulatedAssistantReply(
 
   const content =
     matchedDocs.length > 0
-      ? `Đối chiếu với hồ sơ của ${member.name} (${member.age} tuổi${member.weightKg ? `, ${member.weightKg} kg` : ""}): ${citationsSource[0].summary} Hệ thống đã kiểm tra chéo danh sách dị ứng và tương tác thuốc trong tủ trước khi hiển thị hướng dẫn.`
-      : `Đã đối chiếu câu hỏi với hồ sơ ${member.name} (Nhóm hành vi ML #3: ${member.cluster.label}). Theo tài liệu trong drug_documents, vui lòng cung cấp tên thuốc cụ thể trong tủ hoặc liều đang dùng để AI rà soát tương tác DDI chi tiết hơn.`;
+      ? `Đối chiếu với hồ sơ của ${member.name} (${member.age} tuổi${member.weightKg ? `, nặng ${member.weightKg} kg` : ""}): ${citationsSource[0].summary}`
+      : `Đã kiểm tra câu hỏi theo hồ sơ sức khỏe của ${member.name}. Gia đình hãy nhập rõ tên loại thuốc đang cầm trên tay để Dược sĩ AI đối chiếu dị ứng và nhắc cách uống phù hợp nhất.`;
 
   return {
     id: `msg-ai-${nextId}`,
@@ -60,15 +60,13 @@ export function buildSimulatedAssistantReply(
     timestampLabel: timeLabel,
     memberName: member.name,
     safetyAlert,
-    mlInsights: [
-      `ML #3 Hành vi: ${member.cluster.label} (${member.cluster.adherenceRate}%)`,
-      `RAG Hybrid: ${citationsSource.length} tài liệu trích xuất`,
-    ],
     content,
     citations: citationsSource.map((doc, idx) => ({
       id: `cit-${nextId}-${idx}`,
-      title: doc.title,
-      source: `${doc.source} · drug_documents`,
+      title: doc.title.split("—")[0].trim(),
+      source: doc.source.includes("DDI")
+        ? "Cẩm nang An toàn dùng thuốc"
+        : doc.source,
       hybridScore: Number((doc.baseVectorScore - idx * 0.03).toFixed(2)),
       excerpt: doc.summary,
     })),

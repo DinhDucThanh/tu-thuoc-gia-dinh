@@ -11,7 +11,7 @@ interface ModalProps {
   children: React.ReactNode;
 }
 
-/** Hộp thoại nổi hỗ trợ đóng bằng phím Escape hoặc nhấp nền mờ. */
+/** Hộp thoại nổi chữ lớn, viền rõ, hỗ trợ đóng bằng Escape hoặc chạm ra ngoài. */
 export function Modal({
   open,
   onClose,
@@ -32,28 +32,28 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4"
       role="dialog"
       aria-modal="true"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-teal-100 bg-white shadow-xl">
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border-2 border-[#CBD5E1] bg-white shadow-xl">
+        <div className="flex items-start justify-between gap-3 border-b border-[#CBD5E1] px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+            <h2 className="text-xl font-bold text-[#0F172A]">{title}</h2>
             {description ? (
-              <p className="mt-0.5 text-xs text-slate-500">{description}</p>
+              <p className="mt-1 text-base text-slate-600">{description}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp thoại"
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-xl border border-[#CBD5E1] p-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0F172A]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>

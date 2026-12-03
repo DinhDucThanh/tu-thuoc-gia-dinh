@@ -12,12 +12,12 @@ interface MedicinesFilterBarProps {
 }
 
 const FILTER_TABS: { id: MedicineFilterMode; label: string }[] = [
-  { id: "all", label: "Tất cả" },
-  { id: "expiring", label: "Sắp hết hạn ≤ 30 ngày" },
-  { id: "low_stock", label: "Sắp hết hàng" },
+  { id: "all", label: "Tất cả thuốc" },
+  { id: "expiring", label: "Sắp hết hạn" },
+  { id: "low_stock", label: "Sắp hết số lượng" },
 ];
 
-/** Thanh tìm kiếm và lọc nhanh danh mục thuốc theo HSD hoặc tồn kho. */
+/** Thanh tìm kiếm và lọc nhanh danh mục thuốc chữ to dễ bấm. */
 export function MedicinesFilterBar({
   search,
   onSearchChange,
@@ -25,31 +25,33 @@ export function MedicinesFilterBar({
   onFilterChange,
 }: MedicinesFilterBarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="relative min-w-56 flex-1">
-        <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="relative flex-1">
+        <Search className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-slate-500" />
         <Input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Tìm theo tên thuốc, hoạt chất hoặc nhóm thuốc..."
-          className="pl-9"
+          placeholder="Tìm tên thuốc hoặc công dụng (ví dụ: hạ sốt, huyết áp)..."
+          className="pl-11"
         />
       </div>
-      {FILTER_TABS.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          onClick={() => onFilterChange(tab.id)}
-          className={cn(
-            "rounded-xl border px-3 py-2 text-xs font-medium transition-colors",
-            filter === tab.id
-              ? "border-teal-600 bg-teal-600 text-white"
-              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-          )}
-        >
-          {tab.label}
-        </button>
-      ))}
+      <div className="flex flex-wrap gap-2">
+        {FILTER_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => onFilterChange(tab.id)}
+            className={cn(
+              "h-12 rounded-xl border-2 px-4 text-base font-bold transition-colors",
+              filter === tab.id
+                ? "border-[#0F766E] bg-[#0F766E] text-white"
+                : "border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#0F766E]",
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

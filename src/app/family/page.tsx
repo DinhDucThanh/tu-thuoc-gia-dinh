@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
-import { FamilyWorkspace } from "@/components/family/FamilyWorkspace";
+import { Suspense } from "react";
+import { FamilyConsultWorkspace } from "@/components/family/FamilyConsultWorkspace";
 
 export const metadata: Metadata = {
-  title: "Hồ sơ gia đình & Lịch uống thuốc — Tủ Thuốc Gia Đình",
+  title: "Hỏi Dược sĩ AI & Hồ sơ sức khỏe — Tủ Thuốc Gia Đình",
   description:
-    "Quản lý hồ sơ dị ứng, bệnh nền, phân cụm hành vi ML #3 và theo dõi lịch uống thuốc kèm xác suất quên cữ ML #2.",
+    "Tra cứu cách dùng thuốc an toàn cho từng thành viên theo tiền sử dị ứng, bệnh nền và thói quen uống thuốc.",
 };
 
 export default function FamilyPage() {
-  return <FamilyWorkspace />;
+  return (
+    <Suspense
+      fallback={
+        <div className="rounded-2xl border-2 border-[#CBD5E1] bg-white p-6 text-base font-semibold text-slate-700">
+          Đang mở khung tư vấn Dược sĩ AI...
+        </div>
+      }
+    >
+      <FamilyConsultWorkspace />
+    </Suspense>
+  );
 }

@@ -14,11 +14,13 @@ export interface BehaviorCluster {
 export interface FamilyMember {
   id: string;
   name: string;
+  shortName: string;
   relationship: string;
   age: number;
   weightKg?: number;
   allergies: string[];
   chronicConditions: string[];
+  habitLabel: string;
   cluster: BehaviorCluster;
   notes: string;
 }
@@ -27,6 +29,7 @@ export interface Medicine {
   id: string;
   name: string;
   genericName: string;
+  mainPurpose: string;
   category: string;
   strength: string;
   quantity: number;
@@ -45,6 +48,7 @@ export interface DdiAlert {
   drugB: string;
   severity: DdiSeverity;
   confidencePercent: number;
+  plainWarning: string;
   mechanism: string;
   recommendation: string;
   affectedMembers: string[];
@@ -62,6 +66,7 @@ export interface MedicationSchedule {
   timeLabel: string;
   mealRelation: "Trước ăn" | "Sau ăn" | "Trong bữa ăn" | "Bất kỳ";
   missedDoseRiskPercent: number;
+  plainReminder?: string;
   riskReason: string;
   stockRemaining: number;
   status: "pending" | "taken";

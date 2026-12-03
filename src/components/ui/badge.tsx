@@ -3,17 +3,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors whitespace-nowrap",
+  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold transition-colors whitespace-nowrap",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        teal: "border-teal-200 bg-teal-50 text-teal-700",
-        secondary: "border-slate-200 bg-slate-100 text-slate-700",
-        destructive: "border-red-200 bg-red-50 text-red-700",
-        warning: "border-amber-200 bg-amber-50 text-amber-800",
-        success: "border-emerald-200 bg-emerald-50 text-emerald-700",
-        outline: "border-border bg-white text-foreground",
+        default: "border-transparent bg-[#0F766E] text-white",
+        teal: "border-[#0F766E]/30 bg-[#F0FDFA] text-[#0F766E]",
+        secondary: "border-[#CBD5E1] bg-slate-100 text-[#0F172A]",
+        destructive: "border-[#DC2626]/40 bg-[#FEF2F2] text-[#B91C1C]",
+        warning: "border-[#D97706]/40 bg-[#FFFBEB] text-[#B45309]",
+        success: "border-emerald-300 bg-emerald-50 text-emerald-800",
+        outline: "border-[#CBD5E1] bg-white text-[#0F172A]",
       },
     },
     defaultVariants: {
@@ -26,7 +26,7 @@ export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {}
 
-/** Nhãn trạng thái dùng chung trong giao diện y tế. */
+/** Nhãn trạng thái độ tương phản cao, chữ lớn dễ đọc. */
 export function Badge({ className, variant, ...props }: BadgeProps) {
   return (
     <span className={cn(badgeVariants({ variant }), className)} {...props} />
