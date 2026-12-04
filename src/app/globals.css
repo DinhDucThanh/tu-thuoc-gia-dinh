@@ -125,3 +125,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    font-size: 13px !important;
+  }
+  .surface-apothecary,
+  .surface-ticket {
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+}

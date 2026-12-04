@@ -53,6 +53,7 @@ export interface DbIntakeLog {
   schedule_id: string | null;
   family_member_id: string;
   medicine_id: string;
+  scheduled_at?: string | null;
   taken_at: string;
   dosage_taken: number | string;
   dosage_unit: string;
@@ -202,10 +203,14 @@ export function expandSchedulesForToday(
       const matchedLog = todayLogs.find(
         (log) =>
           log.schedule_id === sch.id &&
-          log.status === "taken" &&
+          (log.status === "taken" || log.status === "skipped" || log.status === "missed") &&
           (log.notes?.includes(`slot:${timeLabel}`) || times.length === 1),
       );
       const hour = Number(timeLabel.split(":")[0] ?? 12);
+      const resolvedStatus: MedicationSchedule["status"] =
+        matchedLog?.status === "taken" || matchedLog?.status === "skipped" || matchedLog?.status === "missed"
+          ? matchedLog.status
+          : "pending";
 
       items.push({
         id: `${sch.id}::${timeLabel}`,
@@ -224,7 +229,7 @@ export function expandSchedulesForToday(
         plainReminder: sch.notes ?? undefined,
         riskReason: sch.notes ?? "Theo lịch uống hằng ngày.",
         stockRemaining: medicine.quantity,
-        status: matchedLog ? "taken" : "pending",
+        status: resolvedStatus,
         takenAtLabel: matchedLog ? formatClockHHMM(matchedLog.taken_at) : undefined,
       });
     }

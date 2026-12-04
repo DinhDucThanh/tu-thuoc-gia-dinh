@@ -1,152 +1,184 @@
 "use client";
 
 import * as React from "react";
-import { MessageSquarePlus, Send } from "lucide-react";
+import { History, Plus, Send } from "lucide-react";
 import { ApothecaryInput } from "@/components/ui/apothecary-field";
 import { Button } from "@/components/ui/button";
-import { buildSimulatedAssistantReply } from "@/lib/mock-data/assistant-reply";
-import {
-  INITIAL_CHAT_MESSAGES,
-  SUGGESTED_QUESTIONS,
-} from "@/lib/mock-data/knowledge-data";
-import type { ChatMessage, FamilyMember } from "@/types/medical";
+import { cn } from "@/lib/utils";
+import type { ChatSession, FamilyMember, Medicine } from "@/types/medical";
+import { ChatHistorySidebar } from "./ChatHistorySidebar";
+import { ConsultEmptyState } from "./ConsultEmptyState";
 import { EditorialChatBubble } from "./EditorialChatBubble";
 import { FamilyHealthLedger } from "./FamilyHealthLedger";
-
-function buildInitialMessages(
-  member: FamilyMember,
-  initialQuery: string,
-): ChatMessage[] {
-  if (!initialQuery.trim()) return INITIAL_CHAT_MESSAGES;
-  const trimmed = initialQuery.trim();
-  const userMsg: ChatMessage = {
-    id: "msg-url-user",
-    role: "user",
-    content: trimmed,
-    timestampLabel: "Vừa xong",
-    memberName: member.name,
-  };
-  const aiMsg = buildSimulatedAssistantReply(trimmed, member, 99, "Vừa xong");
-  return [...INITIAL_CHAT_MESSAGES, userMsg, aiMsg];
-}
+import { useChatSessions } from "./useChatSessions";
 
 interface ConsultThreadProps {
-  member: FamilyMember;
+  userId: string | null;
+  accountName: string;
+  todayIso: string;
+  member: FamilyMember | null;
   allMembers: FamilyMember[];
+  medicines: Medicine[];
   initialQuery: string;
+  hasUrlMember: boolean;
   onSelectMember: (id: string) => void;
   onOpenAddMember: () => void;
   onOpenEditMember: (m: FamilyMember) => void;
 }
 
-/** Luồng hội thoại hỏi đáp Dược sĩ đi kèm cột hồ sơ sức khỏe gia đình. */
+/** Không gian tư vấn Dược sĩ đa phiên kèm lịch sử trò chuyện và hồ sơ gia đình. */
 export function ConsultThread({
-  member,
-  allMembers,
-  initialQuery,
-  onSelectMember,
-  onOpenAddMember,
-  onOpenEditMember,
+  userId, accountName, todayIso, member, allMembers, medicines,
+  initialQuery, hasUrlMember, onSelectMember, onOpenAddMember, onOpenEditMember,
 }: ConsultThreadProps) {
-  const [messages, setMessages] = React.useState<ChatMessage[]>(() =>
-    buildInitialMessages(member, initialQuery),
-  );
   const [inputValue, setInputValue] = React.useState("");
-  const msgCounterRef = React.useRef(200);
+  const [mobileHistoryOpen, setMobileHistoryOpen] = React.useState(false);
 
-  const handleSendQuestion = (rawText: string) => {
-    const trimmed = rawText.trim();
-    if (!trimmed) return;
-    const now = new Date();
-    const clock = `${String(now.getHours()).padStart(2, "0")}:${String(
-      now.getMinutes(),
-    ).padStart(2, "0")}`;
-    const seq = msgCounterRef.current + 1;
-    msgCounterRef.current = seq;
+  const {
+    sessions, activeSession, activeSessionId, activeMessages,
+    loadingSessions, sending, chatError,
+    startNewChat, selectSession, deleteSession, sendQuestion,
+  } = useChatSessions({
+    userId, member, allMembers, medicines, initialQuery, hasUrlMember, onSelectMember,
+  });
 
-    const userMsg: ChatMessage = {
-      id: `msg-user-${seq}`,
-      role: "user",
-      content: trimmed,
-      timestampLabel: clock,
-      memberName: member.name,
-    };
-    const aiMsg = buildSimulatedAssistantReply(trimmed, member, seq, clock);
-    setMessages((prev) => [...prev, userMsg, aiMsg]);
+  const handleSend = async (rawText: string) => {
+    if (!rawText.trim() || sending) return;
     setInputValue("");
+    await sendQuestion(rawText);
   };
+
+  const handleSelectMemberFromLedger = (memberId: string) => {
+    onSelectMember(memberId);
+    if (activeSession?.familyMemberId && activeSession.familyMemberId !== memberId) {
+      startNewChat();
+    }
+  };
+
+  const renderHistory = (closeDrawer?: () => void) => (
+    <ChatHistorySidebar
+      sessions={sessions}
+      activeSessionId={activeSessionId}
+      todayIso={todayIso}
+      loading={loadingSessions}
+      onNewChat={() => {
+        startNewChat();
+        closeDrawer?.();
+      }}
+      onSelectSession={(s: ChatSession) => {
+        selectSession(s);
+        closeDrawer?.();
+      }}
+      onDeleteSession={(id) => void deleteSession(id)}
+    />
+  );
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="font-serif text-[24px] font-semibold tracking-tight text-[#14281D] sm:text-[26px]">
-          Hỏi Dược sĩ &amp; Sức khỏe gia đình
-        </h1>
-        <p className="mt-0.5 text-[14px] text-[#425449] sm:text-[15px]">
-          Tra cứu cách uống thuốc an toàn dựa theo dị ứng và bệnh nền của{" "}
-          <strong className="text-[#14281D]">{member.name}</strong>.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-[24px] font-semibold tracking-tight text-[#14281D] sm:text-[26px]">
+            Hỏi Dược sĩ &amp; Sức khỏe gia đình
+          </h1>
+          <p className="mt-0.5 text-[14px] text-[#425449] sm:text-[15px]">
+            {member ? (
+              <>
+                Tra cứu cách uống thuốc an toàn theo hồ sơ của{" "}
+                <strong className="text-[#14281D]">{member.name}</strong>.
+              </>
+            ) : (
+              "Tra cứu cách dùng thuốc an toàn cho cả gia đình."
+            )}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 lg:hidden">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setMobileHistoryOpen((prev) => !prev)}
+            className="min-h-[40px] rounded-xl px-3 text-[13px] font-semibold text-[#14281D]"
+          >
+            <History className="h-4 w-4 text-[#C85A32]" />
+            <span>Lịch sử ({sessions.length})</span>
+          </Button>
+          <Button
+            type="button"
+            onClick={startNewChat}
+            className="min-h-[40px] rounded-xl bg-[#1B4332] px-3 text-[13px] font-bold text-[#FFFDF9] hover:bg-[#14281D]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Cuộc trò chuyện mới</span>
+          </Button>
+        </div>
       </div>
 
+      {mobileHistoryOpen ? <div className="lg:hidden">{renderHistory(() => setMobileHistoryOpen(false))}</div> : null}
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-        <div className="space-y-4 lg:col-span-8">
-          <section className="surface-apothecary rounded-[20px] p-4">
-            <div className="mb-2.5 flex items-center gap-2 font-serif text-[16px] font-semibold text-[#14281D]">
-              <MessageSquarePlus className="h-4 w-4 text-[#C85A32]" />
-              <span>Câu hỏi gia đình hay hỏi</span>
+        <div className="hidden lg:col-span-3 lg:block">{renderHistory()}</div>
+
+        <div className="space-y-4 lg:col-span-6">
+          {chatError ? (
+            <div role="alert" className="rounded-xl border-l-4 border-l-[#B91C1C] bg-[#FDF2F2] px-4 py-2.5 text-[14px] font-medium text-[#8A1515]">
+              {chatError}
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {SUGGESTED_QUESTIONS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => handleSendQuestion(q)}
-                  className="min-h-[44px] rounded-xl bg-[#F7F5F0] p-3 text-left text-[13px] font-medium leading-snug text-[#14281D] transition-colors hover:bg-[#EFECE4]"
-                >
-                  {q}
-                </button>
+          ) : null}
+
+          {activeMessages.length === 0 ? (
+            <ConsultEmptyState
+              accountName={accountName}
+              member={member}
+              medicines={medicines}
+              onSelectQuestion={(q) => void handleSend(q)}
+            />
+          ) : (
+            <div className="space-y-4">
+              {activeMessages.map((msg) => (
+                <EditorialChatBubble key={msg.id} message={msg} />
               ))}
             </div>
-          </section>
-
-          <div className="space-y-4">
-            {messages.map((msg) => (
-              <EditorialChatBubble key={msg.id} message={msg} />
-            ))}
-          </div>
+          )}
 
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              handleSendQuestion(inputValue);
+              void handleSend(inputValue);
             }}
-            className="sticky bottom-20 z-20 rounded-[18px] bg-[#FFFDF9] p-2.5 shadow-[0_12px_28px_-12px_rgba(20,40,29,0.2)] ring-1 ring-[#14281D]/[0.07] lg:bottom-4"
+            className={cn(
+              "rounded-[18px] bg-[#FFFDF9] p-2.5 shadow-[0_12px_28px_-12px_rgba(20,40,29,0.2)] ring-1 ring-[#14281D]/[0.07]",
+              activeMessages.length > 0 && "sticky bottom-20 z-20 lg:bottom-4",
+            )}
           >
             <div className="flex flex-col gap-2.5 sm:flex-row">
               <ApothecaryInput
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder={`Nhập câu hỏi cho ${member.shortName}...`}
+                placeholder={
+                  member
+                    ? `Nhập câu hỏi cho ${member.shortName}...`
+                    : "Nhập câu hỏi về thuốc cho gia đình..."
+                }
                 aria-label="Nhập câu hỏi gửi Dược sĩ"
                 className="flex-1"
               />
               <Button
                 type="submit"
-                disabled={!inputValue.trim()}
+                disabled={!inputValue.trim() || sending}
                 className="h-[42px] min-h-[42px] rounded-xl bg-[#1B4332] px-4 text-[14px] font-bold text-[#FFFDF9] hover:bg-[#14281D]"
               >
                 <Send className="h-4 w-4" />
-                Gửi câu hỏi
+                <span>{sending ? "Đang gửi..." : "Gửi câu hỏi"}</span>
               </Button>
             </div>
           </form>
         </div>
 
-        <div className="lg:col-span-4">
+        <div className="lg:col-span-3">
           <FamilyHealthLedger
             members={allMembers}
-            selectedId={member.id}
-            onSelect={onSelectMember}
+            selectedId={member?.id ?? ""}
+            onSelect={handleSelectMemberFromLedger}
             onAddMember={onOpenAddMember}
             onEditMember={onOpenEditMember}
           />

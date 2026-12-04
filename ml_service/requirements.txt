@@ -12,3 +12,6 @@ pydantic
 requests
 rapidfuzz
 beautifulsoup4
+fastembed
+rapidocr-onnxruntime
+python-multipart

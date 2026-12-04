@@ -21,13 +21,16 @@ import type {
   Medicine,
   ScheduleDraft,
 } from "@/types/medical";
+import { useCareMlEnrichment } from "@/lib/ml/use-care-ml";
 import { useCareMutations, type LastTakenRecord } from "./useCareMutations";
 
 export type MedicineDraft = Omit<Medicine, "id">;
 export type { LastTakenRecord };
 
 interface FamilyCareContextValue {
+  userId: string | null;
   userEmail: string | null;
+  userDisplayName: string;
   todayIso: string;
   loading: boolean;
   error: string | null;
@@ -42,6 +45,7 @@ interface FamilyCareContextValue {
   medicines: Medicine[];
   lastTaken: LastTakenRecord | null;
   markDoseTaken: (scheduleId: string) => Promise<void>;
+  markDoseSkipped: (scheduleId: string, status?: "skipped" | "missed") => Promise<void>;
   undoLastTaken: () => Promise<void>;
   saveMedicine: (values: MedicineDraft, editingId?: string) => Promise<void>;
   deleteMedicine: (id: string) => Promise<void>;
@@ -57,6 +61,7 @@ const FamilyCareContext = React.createContext<FamilyCareContextValue | null>(nul
 export function FamilyCareProvider({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = React.useState<string | null>(null);
   const [userEmail, setUserEmail] = React.useState<string | null>(null);
+  const [userDisplayName, setUserDisplayName] = React.useState("bạn");
   const [todayIso, setTodayIso] = React.useState(REFERENCE_DATE_ISO);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -66,6 +71,7 @@ export function FamilyCareProvider({ children }: { children: React.ReactNode }) 
   const [rawMedicines, setRawMedicines] = React.useState<DbMedicine[]>([]);
   const [rawSchedules, setRawSchedules] = React.useState<DbSchedule[]>([]);
   const [todayLogs, setTodayLogs] = React.useState<DbIntakeLog[]>([]);
+  const [recentLogs, setRecentLogs] = React.useState<DbIntakeLog[]>([]);
 
   const [selectedMemberId, setMemberIdState] = React.useState("");
   const [hasSelectedManually, setHasSelectedManually] = React.useState(false);
@@ -88,6 +94,7 @@ export function FamilyCareProvider({ children }: { children: React.ReactNode }) 
         if (!user) {
           setUserId(null);
           setUserEmail(null);
+          setUserDisplayName("bạn");
           setRawMembers([]);
           setRawMedicines([]);
           setRawSchedules([]);
@@ -100,13 +107,19 @@ export function FamilyCareProvider({ children }: { children: React.ReactNode }) 
         const snapshot = await fetchAllCareData(supabase, user.id, localToday);
         if (!active) return;
 
+        const displayName =
+          (user.user_metadata?.full_name as string | undefined)?.trim() ||
+          user.email?.split("@")[0] ||
+          "bạn";
         setTodayIso(localToday);
         setUserId(user.id);
         setUserEmail(user.email ?? null);
+        setUserDisplayName(displayName);
         setRawMembers(snapshot.members);
         setRawMedicines(snapshot.medicines);
         setRawSchedules(snapshot.schedules);
         setTodayLogs(snapshot.todayLogs);
+        setRecentLogs(snapshot.recentLogs);
         setError(null);
       } catch (err) {
         if (active) {
@@ -130,14 +143,15 @@ export function FamilyCareProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const medicines = React.useMemo(() => rawMedicines.map(mapDbMedicineToUi), [rawMedicines]);
-  const members = React.useMemo(
+  const baseMembers = React.useMemo(
     () => rawMembers.map((m) => mapDbMemberToUi(m, todayIso, rawSchedules)),
     [rawMembers, todayIso, rawSchedules],
   );
-  const schedules = React.useMemo(
-    () => expandSchedulesForToday(rawSchedules, members, medicines, todayLogs),
-    [rawSchedules, members, medicines, todayLogs],
+  const baseSchedules = React.useMemo(
+    () => expandSchedulesForToday(rawSchedules, baseMembers, medicines, todayLogs),
+    [rawSchedules, baseMembers, medicines, todayLogs],
   );
+  const { members, schedules } = useCareMlEnrichment(baseMembers, baseSchedules, medicines, recentLogs);
   const selectedMember = members.find((m) => m.id === selectedMemberId) ?? members[0] ?? null;
 
   const setSelectedMemberId = React.useCallback((id: string) => {
@@ -148,12 +162,12 @@ export function FamilyCareProvider({ children }: { children: React.ReactNode }) 
 
   const mutations = useCareMutations({
     userId, medicines, members, schedules, lastTaken,
-    setRawMedicines, setRawMembers, setRawSchedules, setTodayLogs,
+    setRawMedicines, setRawMembers, setRawSchedules, setTodayLogs, setRecentLogs,
     setMemberIdState, setLastTaken, setActionError,
   });
 
   const value: FamilyCareContextValue = {
-    userEmail, todayIso, loading, error, actionError,
+    userId, userEmail, userDisplayName, todayIso, loading, error, actionError,
     clearActionError: () => setActionError(null),
     members, selectedMemberId: selectedMember?.id ?? "", selectedMember,
     hasSelectedManually, setSelectedMemberId, schedules, medicines, lastTaken,

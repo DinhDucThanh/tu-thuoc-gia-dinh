@@ -1,11 +1,9 @@
 import type * as React from "react";
 import { Cpu, Database, FileText, Layers } from "lucide-react";
-import {
-  ML_MODEL_BENCHMARKS,
-  SAMPLE_DRUG_DOCUMENTS,
-} from "@/lib/mock-data/knowledge-data";
+import { ML_MODEL_BENCHMARKS } from "@/lib/mock-data/knowledge-data";
 import { HybridSearchLab } from "./HybridSearchLab";
 import { MlBenchmarkGrid } from "./MlBenchmarkGrid";
+import { RagBenchmarkCard } from "./RagBenchmarkCard";
 
 interface ThesisShowcaseViewProps {
   dbStatusSlot?: React.ReactNode;
@@ -13,30 +11,25 @@ interface ThesisShowcaseViewProps {
 
 /** Màn hình Góc Chuyên Gia & Báo Cáo AI (/knowledge) dành cho đánh giá kỹ thuật. */
 export function ThesisShowcaseView({ dbStatusSlot }: ThesisShowcaseViewProps) {
-  const totalChunks = SAMPLE_DRUG_DOCUMENTS.reduce(
-    (sum, doc) => sum + doc.chunksCount,
-    0,
-  );
-
   const stats = [
     {
-      label: "Tài liệu dược lý (drug_documents)",
-      value: `${SAMPLE_DRUG_DOCUMENTS.length} tài liệu`,
+      label: "Tài liệu Dược thư VN (data/drugs)",
+      value: "58 tài liệu chuẩn",
       icon: FileText,
     },
     {
       label: "Đoạn vector 768 chiều",
-      value: `${totalChunks} chunks`,
+      value: "~348 chunks có cấu trúc",
       icon: Layers,
     },
     {
       label: "Chỉ mục tìm kiếm kết hợp",
-      value: "pgvector + tsvector",
+      value: "pgvector + tsvector + RRF",
       icon: Database,
     },
     {
-      label: "Embedding & LLM",
-      value: "text-embedding-004 / 2.5 Flash",
+      label: "AI tự chủ 100% (0 API key)",
+      value: "MiniLM-768d / RapidOCR / Ollama",
       icon: Cpu,
     },
   ];
@@ -81,6 +74,7 @@ export function ThesisShowcaseView({ dbStatusSlot }: ThesisShowcaseViewProps) {
       </div>
 
       <HybridSearchLab />
+      <RagBenchmarkCard />
       <MlBenchmarkGrid benchmarks={ML_MODEL_BENCHMARKS} />
     </div>
   );

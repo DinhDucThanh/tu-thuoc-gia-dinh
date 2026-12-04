@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { AlertCircle, CheckCircle2, Database } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,6 +53,7 @@ async function checkSupabaseConnection(): Promise<ConnectionResult> {
 
 /** Hiển thị trạng thái kết nối thực tế tới Supabase và 6 bảng dữ liệu. */
 export async function SupabaseStatusBadge() {
+  await connection();
   const status = await checkSupabaseConnection();
 
   if (!status.connected) {

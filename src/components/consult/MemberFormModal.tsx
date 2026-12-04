@@ -3,56 +3,41 @@
 import * as React from "react";
 import { FamilyPortrait } from "@/components/illustrations/FamilyPortrait";
 import { ApothecaryDialog } from "@/components/ui/apothecary-dialog";
-import {
-  ApothecaryInput,
-  ApothecaryTextarea,
-} from "@/components/ui/apothecary-field";
+import { ApothecaryInput, ApothecaryTextarea } from "@/components/ui/apothecary-field";
 import { Button } from "@/components/ui/button";
+import { computeAgeFromDob, inferGenderFromRelationship } from "@/lib/consult/portrait-resolver";
 import type { FamilyMember, FamilyMemberDraft } from "@/types/medical";
 
 interface MemberFormModalProps {
   open: boolean;
   onClose: () => void;
   initialMember?: FamilyMember | null;
+  todayIso?: string;
   onSave: (draft: FamilyMemberDraft) => Promise<void>;
 }
 
-function parseList(raw: string): string[] {
-  return raw
-    .split(/[,;\n]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
+const parseList = (raw: string) => raw.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean);
 
 /** Hộp thoại thêm mới hoặc chỉnh sửa hồ sơ sức khỏe thành viên gia đình. */
-export function MemberFormModal({
-  open,
-  onClose,
-  initialMember,
-  onSave,
-}: MemberFormModalProps) {
+export function MemberFormModal({ open, onClose, initialMember, todayIso, onSave }: MemberFormModalProps) {
   const [name, setName] = React.useState(initialMember?.name ?? "");
-  const [relationship, setRelationship] = React.useState(
-    initialMember?.relationship ?? "",
-  );
-  const [dateOfBirth, setDateOfBirth] = React.useState(
-    initialMember?.dateOfBirth ?? "",
-  );
-  const [gender, setGender] = React.useState<"" | "male" | "female" | "other">(
-    initialMember?.gender ?? "",
-  );
-  const [weightText, setWeightText] = React.useState(
-    initialMember?.weightKg ? String(initialMember.weightKg) : "",
-  );
-  const [allergiesText, setAllergiesText] = React.useState(
-    initialMember?.allergies.join(", ") ?? "",
-  );
-  const [conditionsText, setConditionsText] = React.useState(
-    initialMember?.chronicConditions.join(", ") ?? "",
-  );
+  const [relationship, setRelationship] = React.useState(initialMember?.relationship ?? "");
+  const [dateOfBirth, setDateOfBirth] = React.useState(initialMember?.dateOfBirth ?? "");
+  const [gender, setGender] = React.useState<"" | "male" | "female" | "other">(initialMember?.gender ?? "");
+  const [genderTouched, setGenderTouched] = React.useState(Boolean(initialMember?.gender));
+  const [weightText, setWeightText] = React.useState(initialMember?.weightKg ? String(initialMember.weightKg) : "");
+  const [allergiesText, setAllergiesText] = React.useState(initialMember?.allergies.join(", ") ?? "");
+  const [conditionsText, setConditionsText] = React.useState(initialMember?.chronicConditions.join(", ") ?? "");
   const [notes, setNotes] = React.useState(initialMember?.notes ?? "");
   const [saving, setSaving] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+
+  const previewAge = computeAgeFromDob(dateOfBirth, todayIso) ?? initialMember?.age;
+
+  const syncInferredGender = (nextRel: string, nextName: string) => {
+    const inferred = inferGenderFromRelationship(nextRel, nextName);
+    if (inferred && (!gender || !genderTouched)) setGender(inferred);
+  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -94,28 +79,21 @@ export function MemberFormModal({
         ) : null}
 
         <div className="flex items-center gap-3 rounded-xl bg-[#F7F5F0] p-3">
-          <FamilyPortrait
-            memberId={initialMember?.id}
-            relationship={relationship}
-            gender={gender || undefined}
-            size="md"
-          />
+          <FamilyPortrait memberId={initialMember?.id} name={name} relationship={relationship} age={previewAge} gender={gender || undefined} size="md" />
           <div>
             <p className="text-[12px] font-semibold text-[#425449]">Xem trước chân dung</p>
-            <p className="font-serif text-[16px] font-semibold text-[#14281D]">
-              {name.trim() || "Thành viên mới"}
-            </p>
+            <p className="font-serif text-[16px] font-semibold text-[#14281D]">{name.trim() || "Thành viên mới"}</p>
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-[14px] font-semibold text-[#14281D]">Họ và tên *</label>
-            <ApothecaryInput required value={name} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Ông Nguyễn Văn Minh" />
+            <ApothecaryInput required value={name} onChange={(e) => { setName(e.target.value); syncInferredGender(relationship, e.target.value); }} placeholder="Ví dụ: Nguyễn Thị Mai" />
           </div>
           <div>
             <label className="mb-1 block text-[14px] font-semibold text-[#14281D]">Vai trò trong nhà</label>
-            <ApothecaryInput value={relationship} onChange={(e) => setRelationship(e.target.value)} placeholder="Ông nội, Bà, Bố, Bé..." />
+            <ApothecaryInput value={relationship} onChange={(e) => { setRelationship(e.target.value); syncInferredGender(e.target.value, name); }} placeholder="Ông, Bà, Bố, Mẹ, Bé..." />
           </div>
         </div>
 
@@ -128,7 +106,7 @@ export function MemberFormModal({
             <label className="mb-1 block text-[14px] font-semibold text-[#14281D]">Giới tính</label>
             <select
               value={gender}
-              onChange={(e) => setGender(e.target.value as "" | "male" | "female" | "other")}
+              onChange={(e) => { setGender(e.target.value as "" | "male" | "female" | "other"); setGenderTouched(true); }}
               className="flex min-h-[42px] w-full rounded-xl border border-[#E3DDD2] bg-[#EFECE4]/70 px-3 py-2 text-[14px] text-[#14281D]"
             >
               <option value="">Chưa chọn</option>

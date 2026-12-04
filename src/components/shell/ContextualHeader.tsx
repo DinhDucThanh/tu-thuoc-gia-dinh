@@ -100,6 +100,7 @@ export function ContextualHeader() {
                 >
                   <FamilyPortrait
                     memberId={member.id}
+                    name={member.name}
                     relationship={member.relationship}
                     age={member.age}
                     gender={member.gender}

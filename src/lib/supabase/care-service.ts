@@ -38,9 +38,11 @@ export async function fetchAllCareData(
   medicines: DbMedicine[];
   schedules: DbSchedule[];
   todayLogs: DbIntakeLog[];
+  recentLogs: DbIntakeLog[];
 }> {
   const [y, m, d] = todayIso.split("-").map(Number);
   const startDay = new Date(y, m - 1, d, 0, 0, 0, 0).toISOString();
+  const start30d = new Date(y, m - 1, d - 30, 0, 0, 0, 0).toISOString();
   const endDay = new Date(y, m - 1, d + 1, 0, 0, 0, 0).toISOString();
 
   const [membersRes, medsRes, schedulesRes, logsRes] = await Promise.all([
@@ -64,20 +66,27 @@ export async function fetchAllCareData(
       .from("intake_logs")
       .select("*")
       .eq("user_id", userId)
-      .gte("taken_at", startDay)
+      .gte("taken_at", start30d)
       .lt("taken_at", endDay)
-      .order("taken_at", { ascending: false }),
+      .order("taken_at", { ascending: false })
+      .limit(600),
   ]);
 
   const firstErr =
     membersRes.error || medsRes.error || schedulesRes.error || logsRes.error;
   if (firstErr) throw new Error(firstErr.message);
 
+  const recentLogs = (logsRes.data ?? []) as DbIntakeLog[];
+  const todayLogs = recentLogs.filter(
+    (log) => log.taken_at >= startDay && log.taken_at < endDay,
+  );
+
   return {
     members: (membersRes.data ?? []) as DbFamilyMember[],
     medicines: (medsRes.data ?? []) as DbMedicine[],
     schedules: (schedulesRes.data ?? []) as DbSchedule[],
-    todayLogs: (logsRes.data ?? []) as DbIntakeLog[],
+    todayLogs,
+    recentLogs,
   };
 }
 
@@ -276,12 +285,51 @@ export async function recordDoseIntakeDb(
   return { logId: logData.id as string, nextQuantity };
 }
 
+export async function recordDoseStatusDb(
+  supabase: SupabaseClient,
+  userId: string,
+  dose: MedicationSchedule,
+  status: "skipped" | "missed",
+  now: Date,
+  reason?: string,
+): Promise<{ logId: string }> {
+  const [hourStr, minStr] = dose.timeLabel.split(":");
+  const scheduledDate = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    Number(hourStr) || 8,
+    Number(minStr) || 0,
+  );
+  const { data: logData, error: logError } = await supabase
+    .from("intake_logs")
+    .insert({
+      user_id: userId,
+      schedule_id: dose.scheduleDbId ?? null,
+      family_member_id: dose.memberId,
+      medicine_id: dose.medicineId,
+      scheduled_at: scheduledDate.toISOString(),
+      taken_at: now.toISOString(),
+      dosage_taken: Math.max(0.5, Number(dose.dosageAmount) || 1),
+      dosage_unit: dose.unit,
+      status,
+      notes: reason ? `slot:${dose.timeLabel} | ${reason}` : `slot:${dose.timeLabel}`,
+    })
+    .select("id")
+    .single();
+
+  if (logError || !logData) {
+    throw new Error(logError?.message ?? "Không ghi nhận được trạng thái cữ thuốc.");
+  }
+  return { logId: logData.id as string };
+}
+
 export async function undoDoseIntakeDb(
   supabase: SupabaseClient,
   userId: string,
   logId: string,
   medicineId: string,
-  restoredQuantity: number,
+  restoredQuantity: number | null,
 ): Promise<void> {
   const { error: delError } = await supabase
     .from("intake_logs")
@@ -290,10 +338,12 @@ export async function undoDoseIntakeDb(
     .eq("user_id", userId);
   if (delError) throw new Error(delError.message);
 
-  const { error: medError } = await supabase
-    .from("medicines")
-    .update({ quantity: Math.max(0, restoredQuantity) })
-    .eq("id", medicineId)
-    .eq("user_id", userId);
-  if (medError) throw new Error(medError.message);
+  if (restoredQuantity !== null) {
+    const { error: medError } = await supabase
+      .from("medicines")
+      .update({ quantity: Math.max(0, restoredQuantity) })
+      .eq("id", medicineId)
+      .eq("user_id", userId);
+    if (medError) throw new Error(medError.message);
+  }
 }

@@ -11,6 +11,7 @@ import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     accuracy_score,
@@ -228,6 +229,40 @@ def plot_ml4_chart(
     plt.close(fig)
 
 
+def _predict_with_major_threshold(prob: np.ndarray, major_threshold: float) -> np.ndarray:
+    return np.where(prob[:, 3] >= major_threshold, 3, np.argmax(prob[:, :3], axis=1))
+
+
+def find_optimal_major_threshold(
+    y_val: np.ndarray,
+    y_val_prob: np.ndarray,
+    target_recall: float = 0.93,
+) -> float:
+    best_thr: float | None = None
+    best_macro_f1 = -1.0
+    fallback_thr = 0.5
+    fallback_recall = -1.0
+    fallback_f1 = -1.0
+
+    for thr_raw in np.linspace(0.12, 0.50, 39):
+        thr = float(round(float(thr_raw), 4))
+        pred = _predict_with_major_threshold(y_val_prob, thr)
+        major_true = y_val == 3
+        major_recall = float(np.sum((pred == 3) & major_true) / max(np.sum(major_true), 1))
+        macro_f1 = float(f1_score(y_val, pred, average="macro"))
+
+        if major_recall >= target_recall:
+            if macro_f1 > best_macro_f1 + 1e-6 or (abs(macro_f1 - best_macro_f1) <= 1e-6 and thr > (best_thr or 0.0)):
+                best_macro_f1 = macro_f1
+                best_thr = thr
+        if major_recall > fallback_recall + 1e-6 or (abs(major_recall - fallback_recall) <= 1e-6 and macro_f1 > fallback_f1):
+            fallback_recall = major_recall
+            fallback_f1 = macro_f1
+            fallback_thr = thr
+
+    return best_thr if best_thr is not None else fallback_thr
+
+
 def main() -> None:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     CHARTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -258,7 +293,15 @@ def main() -> None:
 
     X_train = featurizer.transform_pairs(list(zip(train_df["drug_a"], train_df["drug_b"])))
     X_test = featurizer.transform_pairs(list(zip(test_df["drug_a"], test_df["drug_b"])))
-    sample_weights = compute_sample_weight("balanced", y_train)
+
+    # Tách riêng tr_sub / val_sub trong Train để tối ưu ngưỡng lâm sàng không rò rỉ sang Test
+    X_tr, X_val, y_tr, y_val = train_test_split(
+        X_train, y_train, test_size=0.15, stratify=y_train, random_state=42
+    )
+    sw_tr = compute_sample_weight("balanced", y_tr)
+    sw_tr[y_tr == 3] *= 2.2
+    sw_full = compute_sample_weight("balanced", y_train)
+    sw_full[y_train == 3] *= 2.2
 
     candidates: dict[str, tuple[Any, dict[str, Any], bool]] = {
         "Random Forest": (
@@ -266,18 +309,17 @@ def main() -> None:
                 n_estimators=220,
                 max_depth=16,
                 min_samples_leaf=3,
-                class_weight="balanced",
                 n_jobs=-1,
                 random_state=42,
             ),
-            {"n_estimators": 220, "max_depth": 16, "min_samples_leaf": 3, "class_weight": "balanced"},
-            False,
+            {"n_estimators": 220, "max_depth": 16, "min_samples_leaf": 3, "major_weight_mult": 2.2},
+            True,
         ),
         "XGBoost": (
             XGBClassifier(
-                n_estimators=350,
-                max_depth=7,
-                learning_rate=0.08,
+                n_estimators=420,
+                max_depth=8,
+                learning_rate=0.07,
                 subsample=0.85,
                 colsample_bytree=0.85,
                 objective="multi:softprob",
@@ -286,7 +328,7 @@ def main() -> None:
                 n_jobs=-1,
                 random_state=42,
             ),
-            {"n_estimators": 350, "max_depth": 7, "learning_rate": 0.08, "subsample": 0.85, "colsample_bytree": 0.85},
+            {"n_estimators": 420, "max_depth": 8, "learning_rate": 0.07, "subsample": 0.85, "colsample_bytree": 0.85, "major_weight_mult": 2.2},
             True,
         ),
         "MLP": (
@@ -304,16 +346,25 @@ def main() -> None:
     cms: dict[str, np.ndarray] = {}
     reports: dict[str, dict[str, Any]] = {}
 
-    print("3) Huấn luyện và đối chứng 3 thuật toán phân loại 4 mức độ DDI...")
-    for name, (est, params, use_sw) in candidates.items():
+    print("3) Tối ưu ngưỡng lâm sàng trên Val (15% Train) và đánh giá trên Test (20%)...")
+    for name, (base_est, params, use_sw) in candidates.items():
+        val_est = clone(base_est)
         if use_sw:
-            est.fit(X_train, y_train, sample_weight=sample_weights)
+            val_est.fit(X_tr, y_tr, sample_weight=sw_tr)
+        else:
+            val_est.fit(X_tr, y_tr)
+        y_val_prob = val_est.predict_proba(X_val)
+        major_thr = find_optimal_major_threshold(y_val, y_val_prob, target_recall=0.93)
+
+        est = clone(base_est)
+        if use_sw:
+            est.fit(X_train, y_train, sample_weight=sw_full)
         else:
             est.fit(X_train, y_train)
         fitted_models[name] = est
 
         y_prob = est.predict_proba(X_test)
-        y_pred = np.argmax(y_prob, axis=1)
+        y_pred = _predict_with_major_threshold(y_prob, major_thr)
 
         macro_f1 = float(f1_score(y_test, y_pred, average="macro"))
         weighted_f1 = float(f1_score(y_test, y_pred, average="weighted"))
@@ -328,7 +379,8 @@ def main() -> None:
 
         row = {
             "algorithm": name,
-            "hyperparameters": params,
+            "hyperparameters": {**params, "major_threshold": major_thr},
+            "major_threshold": major_thr,
             "macro_f1": round(macro_f1, 4),
             "weighted_f1": round(weighted_f1, 4),
             "accuracy": round(acc, 4),
@@ -339,16 +391,22 @@ def main() -> None:
         }
         comparison_rows.append(row)
         print(
-            f"   -> {name:15s} | Macro-F1={macro_f1:.4f} | Weighted-F1={weighted_f1:.4f} "
+            f"   -> {name:15s} | thr={major_thr:.2f} | Macro-F1={macro_f1:.4f} | Weighted-F1={weighted_f1:.4f} "
             f"| Major Recall={row['major_recall']:.4f} | Macro AUC={macro_auc:.4f}"
         )
 
-    best_row = max(comparison_rows, key=lambda r: r["macro_f1"])
+    eligible_rows = [r for r in comparison_rows if r["major_recall"] >= 0.92]
+    best_row = (
+        max(eligible_rows, key=lambda r: r["macro_f1"])
+        if eligible_rows
+        else max(comparison_rows, key=lambda r: (r["major_recall"], r["macro_f1"]))
+    )
     best_name = best_row["algorithm"]
     best_model = fitted_models[best_name]
     best_cm = cms[best_name]
 
     assert 0.65 <= best_row["macro_f1"] < 0.99, f"Nghi ngờ rò rỉ dữ liệu ML #4: Macro-F1={best_row['macro_f1']}"
+    assert best_row["major_recall"] >= 0.92, f"Major Recall chưa đạt mục tiêu >=0.92: {best_row['major_recall']}"
 
     # Clear cache trước khi lưu để giữ kích thước file gọn dưới 50MB
     featurizer._single_cache.clear()
@@ -360,13 +418,14 @@ def main() -> None:
             "featurizer": featurizer,
             "label_to_id": LABEL_TO_ID,
             "id_to_label": ID_TO_LABEL,
+            "major_threshold": float(best_row["major_threshold"]),
             "label_names_vi": {"None": "Không", "Minor": "Nhẹ", "Moderate": "Trung bình", "Major": "Nghiêm trọng"},
             "symmetry_max_diff": sym_diff,
         },
         model_path,
         compress=3,
     )
-    print(f"4) Đã lưu mô hình tốt nhất ({best_name}) -> {model_path} ({model_path.stat().st_size / (1024*1024):.2f} MB)")
+    print(f"4) Đã lưu mô hình tốt nhất ({best_name}, thr={best_row['major_threshold']}) -> {model_path} ({model_path.stat().st_size / (1024*1024):.2f} MB)")
 
     chart_path = CHARTS_DIR / "ml4_ddi.png"
     plot_ml4_chart(best_cm, comparison_rows, best_name, chart_path)
@@ -374,6 +433,7 @@ def main() -> None:
 
     section_data = {
         "best_algorithm": best_name,
+        "major_threshold": float(best_row["major_threshold"]),
         "dataset": "datasets/ddi_clean.csv + datasets/vn_herbal_ddi.csv + Negative sampling",
         "samples_total": int(len(df_all)),
         "samples_train": int(len(train_df)),

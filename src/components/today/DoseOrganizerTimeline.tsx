@@ -1,4 +1,4 @@
-import { CheckCircle2, Trash2 } from "lucide-react";
+import { CheckCircle2, ClockAlert, Trash2 } from "lucide-react";
 import {
   DosageFormSvg,
   inferDosageForm,
@@ -11,6 +11,7 @@ interface DoseOrganizerTimelineProps {
   nextDoseId?: string;
   busyDoseId?: string | null;
   onMarkTaken: (scheduleId: string) => void;
+  onMarkSkipped?: (scheduleId: string, status: "skipped" | "missed") => void;
   onDeleteSchedule?: (scheduleDbId: string) => void;
 }
 
@@ -20,6 +21,7 @@ export function DoseOrganizerTimeline({
   nextDoseId,
   busyDoseId,
   onMarkTaken,
+  onMarkSkipped,
   onDeleteSchedule,
 }: DoseOrganizerTimelineProps) {
   const otherDoses = doses.filter((dose) => dose.id !== nextDoseId);
@@ -43,6 +45,7 @@ export function DoseOrganizerTimeline({
         <div className="space-y-2.5">
           {otherDoses.map((dose) => {
             const isTaken = dose.status === "taken";
+            const isSkipped = dose.status === "skipped" || dose.status === "missed";
             const isBusy = busyDoseId === dose.id;
             const form = inferDosageForm(dose.medicineName, dose.unit);
             return (
@@ -70,23 +73,41 @@ export function DoseOrganizerTimeline({
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                   {isTaken ? (
                     <span className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#E6EFE9] px-3 py-1 text-[13px] font-semibold text-[#1B4332]">
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                       Đã uống {dose.takenAtLabel ?? "hôm nay"}
                     </span>
+                  ) : isSkipped ? (
+                    <span className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#FFFBEB] px-3 py-1 text-[13px] font-semibold text-[#B45309]">
+                      <ClockAlert className="h-3.5 w-3.5 shrink-0" />
+                      {dose.status === "missed" ? "Đã lỡ cữ" : "Đã bỏ qua"}
+                    </span>
                   ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={isBusy}
-                      onClick={() => onMarkTaken(dose.id)}
-                      className="min-h-[38px] flex-1 rounded-xl border-[#1B4332]/30 bg-[#FFFDF9] px-3.5 text-[13px] font-bold text-[#1B4332] hover:bg-[#E6EFE9] sm:flex-none"
-                    >
-                      <CheckCircle2 className="h-4 w-4" />
-                      {isBusy ? "Đang lưu..." : "Đã uống"}
-                    </Button>
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={isBusy}
+                        onClick={() => onMarkTaken(dose.id)}
+                        className="min-h-[38px] rounded-xl border-[#1B4332]/30 bg-[#FFFDF9] px-3 text-[13px] font-bold text-[#1B4332] hover:bg-[#E6EFE9]"
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                        {isBusy ? "Đang lưu..." : "Đã uống"}
+                      </Button>
+                      {onMarkSkipped ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={isBusy}
+                          onClick={() => onMarkSkipped(dose.id, "skipped")}
+                          className="min-h-[38px] rounded-xl border-[#E3DDD2] bg-[#F7F5F0] px-2.5 text-[12px] font-semibold text-[#425449] hover:bg-[#EFECE4]"
+                        >
+                          Bỏ qua
+                        </Button>
+                      ) : null}
+                    </>
                   )}
 
                   {onDeleteSchedule && dose.scheduleDbId ? (

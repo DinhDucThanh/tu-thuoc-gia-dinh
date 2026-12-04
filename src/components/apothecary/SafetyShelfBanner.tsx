@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { AlertOctagon, CalendarClock, ChevronDown, ChevronUp } from "lucide-react";
+import Link from "next/link";
+import { AlertOctagon, CalendarClock, ChevronDown, ChevronUp, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDateVN } from "@/lib/mock-data/medicines-data";
 import type { DdiAlert, Medicine } from "@/types/medical";
@@ -40,13 +41,22 @@ export function SafetyShelfBanner({
                 <h2 className="font-serif text-[16px] font-semibold text-[#8A1515]">
                   Lưu ý uống chung thuốc ({alerts.length} cặp cần tránh)
                 </h2>
-                <ul className="space-y-1 text-[14px] leading-relaxed">
+                <ul className="space-y-2 text-[14px] leading-relaxed">
                   {visibleAlerts.map((alert) => (
-                    <li key={alert.id}>
-                      <strong className="font-bold">
-                        {alert.drugA} và {alert.drugB}:
-                      </strong>{" "}
-                      {alert.plainWarning}
+                    <li key={alert.id} className="space-y-1">
+                      <div>
+                        <strong className="font-bold">
+                          {alert.drugA} và {alert.drugB}:
+                        </strong>{" "}
+                        {alert.plainWarning}
+                      </div>
+                      <Link
+                        href={`/family?q=${encodeURIComponent(`Giải thích tương tác giữa ${alert.drugA} và ${alert.drugB} và hướng xử trí an toàn`)}`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#FFFDF9] px-2.5 py-1 text-[12px] font-bold text-[#1B4332] shadow-xs transition-colors hover:bg-[#EAF4EE]"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-[#C85A32]" />
+                        Nhờ AI giải thích tương tác này
+                      </Link>
                     </li>
                   ))}
                 </ul>

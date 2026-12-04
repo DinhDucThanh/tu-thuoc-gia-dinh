@@ -1,25 +1,67 @@
 "use client";
 
 import * as React from "react";
-import { BookText, Search, Sparkles } from "lucide-react";
+import { BookText, Loader2, Search, Sparkles } from "lucide-react";
 import { ApothecaryInput } from "@/components/ui/apothecary-field";
 import { Button } from "@/components/ui/button";
-import { SAMPLE_DRUG_DOCUMENTS } from "@/lib/mock-data/knowledge-data";
 import { cn } from "@/lib/utils";
-import {
-  scoreDocument,
-  TEST_QUERIES,
-  type SearchMode,
-} from "./hybrid-scoring";
+import { TEST_QUERIES, type SearchMode } from "./hybrid-scoring";
 
-/** Phòng kiểm thử tìm kiếm Hybrid Search (pgvector + tsvector + RRF) cho hội đồng. */
+interface SearchHit {
+  id: string;
+  title: string;
+  content: string;
+  source: string;
+  vector_score: number;
+  keyword_score: number;
+  rrf_score: number;
+}
+
+/** Phòng kiểm thử Hybrid Search thật (pgvector 768d + tsvector + RRF). */
 export function HybridSearchLab() {
   const [query, setQuery] = React.useState("dị ứng penicillin augmentin");
   const [mode, setMode] = React.useState<SearchMode>("hybrid");
+  const [loading, setLoading] = React.useState(false);
+  const [sourceMode, setSourceMode] = React.useState("local_ml_hybrid");
+  const [hits, setHits] = React.useState<SearchHit[]>([]);
 
-  const rankedDocs = SAMPLE_DRUG_DOCUMENTS.map((doc) =>
-    scoreDocument(doc, query, mode),
-  ).sort((a, b) => b.combinedScore - a.combinedScore);
+  React.useEffect(() => {
+    const q = query.trim();
+    let active = true;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      if (!q) {
+        if (active) setHits([]);
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await fetch("/api/rag/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: q, mode, topK: 5 }),
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { sourceMode?: string; results?: SearchHit[] };
+        if (!active) return;
+        setSourceMode(data.sourceMode ?? "local_ml_hybrid");
+        setHits(data.results ?? []);
+      } catch {
+        // Bỏ qua khi abort hoặc offline
+      } finally {
+        if (active) setLoading(false);
+      }
+    }, 300);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, mode]);
+
+  const maxScore = Math.max(...hits.map((h) => h.rrf_score), 0.001);
 
   return (
     <section className="surface-apothecary space-y-4 rounded-[22px] p-5">
@@ -27,13 +69,18 @@ export function HybridSearchLab() {
         <div>
           <div className="flex items-center gap-2 font-serif text-[19px] font-semibold text-[#14281D]">
             <Sparkles className="h-4 w-4 text-[#C85A32]" />
-            <span>Kiểm thử Hybrid Search (pgvector + tsvector)</span>
+            <span>Kiểm thử Hybrid Search (pgvector 768d + tsvector + RRF)</span>
           </div>
           <p className="mt-0.5 text-[14px] text-[#425449]">
-            Kết hợp tìm kiếm ngữ nghĩa Vector 768 chiều (
-            <code className="font-mono text-[12px]">text-embedding-004</code>) và
-            chỉ mục từ khóa <code className="font-mono text-[12px]">tsvector</code>{" "}
-            theo điểm RRF.
+            Vector đa ngôn ngữ cục bộ (<code className="font-mono text-[12px]">MiniLM-768d</code>) kết hợp từ khóa{" "}
+            <code className="font-mono text-[12px]">tsvector</code> · Nguồn đang chạy:{" "}
+            <strong className="text-[#1B4332]">
+              {sourceMode === "supabase_hybrid"
+                ? "Supabase pgvector RPC"
+                : sourceMode === "local_ml_hybrid"
+                  ? "Local Hybrid 768d (FastAPI)"
+                  : "Từ khóa cục bộ (Disk)"}
+            </strong>
           </p>
         </div>
 
@@ -41,8 +88,8 @@ export function HybridSearchLab() {
           {(
             [
               { id: "hybrid", label: "Hybrid RRF" },
-              { id: "vector", label: "Chỉ pgvector" },
-              { id: "keyword", label: "Chỉ tsvector" },
+              { id: "vector", label: "Chỉ Vector 768d" },
+              { id: "keyword", label: "Chỉ Từ khóa" },
             ] as const
           ).map((item) => (
             <button
@@ -51,9 +98,7 @@ export function HybridSearchLab() {
               onClick={() => setMode(item.id)}
               className={cn(
                 "min-h-[38px] rounded-xl px-3.5 py-1.5 text-[13px] font-semibold transition-colors",
-                mode === item.id
-                  ? "bg-[#14281D] text-[#FFFDF9]"
-                  : "bg-[#EFECE4] text-[#14281D] hover:bg-[#E3DDD2]",
+                mode === item.id ? "bg-[#14281D] text-[#FFFDF9]" : "bg-[#EFECE4] text-[#14281D] hover:bg-[#E3DDD2]",
               )}
             >
               {item.label}
@@ -72,12 +117,7 @@ export function HybridSearchLab() {
             className="pl-10"
           />
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setQuery("")}
-          className="h-[42px] min-h-[42px] rounded-xl px-4 text-[13px] font-semibold"
-        >
+        <Button type="button" variant="outline" onClick={() => setQuery("")} className="h-[42px] min-h-[42px] rounded-xl px-4 text-[13px] font-semibold">
           Xóa từ khóa
         </Button>
       </div>
@@ -96,56 +136,45 @@ export function HybridSearchLab() {
         ))}
       </div>
 
-      <div className="space-y-3 pt-1">
-        {rankedDocs.slice(0, 5).map((doc, idx) => (
-          <article key={doc.id} className="rounded-[16px] bg-[#F7F5F0] p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2.5">
-              <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1B4332] font-mono text-[13px] font-bold text-[#FFFDF9]">
-                  {idx + 1}
-                </span>
-                <div>
-                  <h3 className="font-serif text-[16px] font-semibold text-[#14281D]">
-                    {doc.title}
-                  </h3>
-                  <p className="mt-0.5 text-[13px] text-[#425449]">
-                    <BookText className="mr-1.5 inline h-3.5 w-3.5 text-[#C85A32]" />
-                    {doc.source} ({doc.chunksCount} đoạn vector, {doc.category})
-                  </p>
+      {loading ? (
+        <div className="flex items-center gap-2 py-4 text-[14px] text-[#425449]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#1B4332]" />
+          <span>Đang truy xuất Hybrid Search 768 chiều...</span>
+        </div>
+      ) : (
+        <div className="space-y-3 pt-1">
+          {hits.map((doc, idx) => {
+            const pct = Math.min(100, Math.max(8, Math.round((doc.rrf_score / maxScore) * 100)));
+            return (
+              <article key={doc.id} className="rounded-[16px] bg-[#F7F5F0] p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2.5">
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1B4332] font-mono text-[13px] font-bold text-[#FFFDF9]">
+                      {idx + 1}
+                    </span>
+                    <div>
+                      <h3 className="font-serif text-[16px] font-semibold text-[#14281D]">{doc.title}</h3>
+                      <p className="mt-0.5 text-[13px] text-[#425449]">
+                        <BookText className="mr-1.5 inline h-3.5 w-3.5 text-[#C85A32]" />
+                        {doc.source}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 font-mono text-[12px] font-semibold">
+                    <span className="rounded-full bg-[#FFFDF9] px-2.5 py-0.5 text-[#425449]">Vector: {doc.vector_score.toFixed(3)}</span>
+                    <span className="rounded-full bg-[#FFFDF9] px-2.5 py-0.5 text-[#425449]">Keyword: {doc.keyword_score.toFixed(3)}</span>
+                    <span className="rounded-full bg-[#E6EFE9] px-2.5 py-0.5 text-[#1B4332]">Score: {doc.rrf_score.toFixed(4)}</span>
+                  </div>
                 </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 font-mono text-[12px] font-semibold">
-                <span className="rounded-full bg-[#FFFDF9] px-2.5 py-0.5 text-[#425449]">
-                  Vector: {doc.vectorScore}
-                </span>
-                <span className="rounded-full bg-[#FFFDF9] px-2.5 py-0.5 text-[#425449]">
-                  Keyword: {doc.keywordScore}
-                </span>
-                <span className="rounded-full bg-[#E6EFE9] px-2.5 py-0.5 text-[#1B4332]">
-                  RRF: {doc.combinedScore}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-2.5 flex items-center gap-2.5">
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#E3DDD2]">
-                <div
-                  className="h-full rounded-full bg-[#1B4332] transition-all"
-                  style={{ width: `${Math.round(doc.combinedScore * 100)}%` }}
-                />
-              </div>
-              <span className="font-mono text-[12px] font-bold text-[#14281D]">
-                {Math.round(doc.combinedScore * 100)}%
-              </span>
-            </div>
-
-            <p className="mt-2 text-[14px] leading-relaxed text-[#425449]">
-              {doc.summary}
-            </p>
-          </article>
-        ))}
-      </div>
+                <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#E3DDD2]">
+                  <div className="h-full rounded-full bg-[#1B4332] transition-all" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="mt-2 text-[14px] leading-relaxed text-[#425449]">{doc.content}</p>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

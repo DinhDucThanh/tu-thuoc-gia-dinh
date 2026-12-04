@@ -21,6 +21,7 @@ interface NextDoseTicketProps {
   medicineForm?: DosageForm;
   busy?: boolean;
   onMarkTaken: (scheduleId: string) => void;
+  onMarkSkipped?: (scheduleId: string, status: "skipped" | "missed") => void;
   onOpenCreateSchedule?: () => void;
 }
 
@@ -38,6 +39,7 @@ export function NextDoseTicket({
   medicineForm,
   busy = false,
   onMarkTaken,
+  onMarkSkipped,
   onOpenCreateSchedule,
 }: NextDoseTicketProps) {
   if (!nextDose) {
@@ -92,12 +94,17 @@ export function NextDoseTicket({
           </span>
         </div>
 
-        {needsReminder ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C85A32] px-2.5 py-0.5 text-[12px] font-bold text-[#FFFDF9]">
-            <BellRing className="h-3.5 w-3.5" />
-            {member.habitLabel}
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-[#FFFDF9] px-2.5 py-0.5 font-mono text-[12px] font-bold text-[#9A3D1C]">
+            Nguy cơ quên cữ: {nextDose.missedDoseRiskPercent}%
           </span>
-        ) : null}
+          {needsReminder ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C85A32] px-2.5 py-0.5 text-[12px] font-bold text-[#FFFDF9]">
+              <BellRing className="h-3.5 w-3.5" />
+              {member.habitLabel}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       <div className="px-5 py-4 sm:px-6 sm:py-5">
@@ -155,7 +162,7 @@ export function NextDoseTicket({
 
       <div className="ticket-divider" aria-hidden="true" />
 
-      <div className="bg-[#FFFDF9] px-5 py-4 sm:px-6">
+      <div className="space-y-2.5 bg-[#FFFDF9] px-5 py-4 sm:px-6">
         <Button
           type="button"
           disabled={busy}
@@ -165,6 +172,18 @@ export function NextDoseTicket({
           <CheckCircle2 className="h-5 w-5" />
           {busy ? "ĐANG GHI NHẬN..." : "TÔI ĐÃ UỐNG THUỐC"}
         </Button>
+
+        {onMarkSkipped ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => onMarkSkipped(nextDose.id, "skipped")}
+            className="min-h-[44px] w-full rounded-xl border-[#E3DDD2] bg-[#F7F5F0] text-[14px] font-semibold text-[#425449] hover:bg-[#EFECE4] hover:text-[#14281D]"
+          >
+            Bỏ qua / Quên cữ này
+          </Button>
+        ) : null}
       </div>
     </section>
   );

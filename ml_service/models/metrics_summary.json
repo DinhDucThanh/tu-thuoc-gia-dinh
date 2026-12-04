@@ -415,6 +415,7 @@
     },
     "ml4_ddi": {
       "best_algorithm": "XGBoost",
+      "major_threshold": 0.25,
       "dataset": "datasets/ddi_clean.csv + datasets/vn_herbal_ddi.csv + Negative sampling",
       "samples_total": 39894,
       "samples_train": 31915,
@@ -434,32 +435,37 @@
             "n_estimators": 220,
             "max_depth": 16,
             "min_samples_leaf": 3,
-            "class_weight": "balanced"
+            "major_weight_mult": 2.2,
+            "major_threshold": 0.32
           },
-          "macro_f1": 0.7386,
-          "weighted_f1": 0.7386,
-          "accuracy": 0.7379,
-          "macro_roc_auc": 0.9122,
-          "major_precision": 0.6675,
-          "major_recall": 0.7876,
-          "major_f1": 0.7226
+          "major_threshold": 0.32,
+          "macro_f1": 0.6428,
+          "weighted_f1": 0.6369,
+          "accuracy": 0.6377,
+          "macro_roc_auc": 0.9086,
+          "major_precision": 0.4764,
+          "major_recall": 0.9452,
+          "major_f1": 0.6335
         },
         {
           "algorithm": "XGBoost",
           "hyperparameters": {
-            "n_estimators": 350,
-            "max_depth": 7,
-            "learning_rate": 0.08,
+            "n_estimators": 420,
+            "max_depth": 8,
+            "learning_rate": 0.07,
             "subsample": 0.85,
-            "colsample_bytree": 0.85
+            "colsample_bytree": 0.85,
+            "major_weight_mult": 2.2,
+            "major_threshold": 0.25
           },
-          "macro_f1": 0.8112,
-          "weighted_f1": 0.8125,
-          "accuracy": 0.8129,
-          "macro_roc_auc": 0.9494,
-          "major_precision": 0.7703,
-          "major_recall": 0.8305,
-          "major_f1": 0.7993
+          "major_threshold": 0.25,
+          "macro_f1": 0.7792,
+          "weighted_f1": 0.7792,
+          "accuracy": 0.7779,
+          "macro_roc_auc": 0.9531,
+          "major_precision": 0.6319,
+          "major_recall": 0.941,
+          "major_f1": 0.7561
         },
         {
           "algorithm": "MLP",
@@ -470,79 +476,81 @@
             ],
             "alpha": 0.001,
             "max_iter": 60,
-            "early_stopping": true
+            "early_stopping": true,
+            "major_threshold": 0.12
           },
-          "macro_f1": 0.7774,
-          "weighted_f1": 0.7792,
-          "accuracy": 0.7799,
+          "major_threshold": 0.12,
+          "macro_f1": 0.7515,
+          "weighted_f1": 0.7525,
+          "accuracy": 0.7526,
           "macro_roc_auc": 0.9304,
-          "major_precision": 0.7434,
-          "major_recall": 0.8057,
-          "major_f1": 0.7733
+          "major_precision": 0.6299,
+          "major_recall": 0.9062,
+          "major_f1": 0.7432
         }
       ],
       "confusion_matrix_4x4": [
         [
-          1579,
-          110,
-          147,
-          264
+          1366,
+          86,
+          128,
+          520
         ],
         [
-          110,
-          1087,
-          92,
-          90
+          84,
+          1012,
+          81,
+          202
         ],
         [
-          93,
-          65,
-          2076,
-          166
+          70,
+          48,
+          1853,
+          429
         ],
         [
-          166,
-          31,
-          159,
-          1744
+          50,
+          16,
+          58,
+          1976
         ]
       ],
       "per_class_report_best": {
         "None": {
-          "precision": 0.8105749486652978,
-          "recall": 0.7519047619047619,
-          "f1-score": 0.7801383399209486,
+          "precision": 0.870063694267516,
+          "recall": 0.6504761904761904,
+          "f1-score": 0.7444141689373297,
           "support": 2100.0
         },
         "Minor": {
-          "precision": 0.8406805877803558,
-          "recall": 0.7882523567802756,
-          "f1-score": 0.813622754491018,
+          "precision": 0.8709122203098106,
+          "recall": 0.7338651196519217,
+          "f1-score": 0.7965367965367965,
           "support": 1379.0
         },
         "Moderate": {
-          "precision": 0.8391269199676638,
-          "recall": 0.865,
-          "f1-score": 0.8518670496512105,
+          "precision": 0.8740566037735849,
+          "recall": 0.7720833333333333,
+          "f1-score": 0.8199115044247788,
           "support": 2400.0
         },
         "Major": {
-          "precision": 0.7703180212014135,
-          "recall": 0.8304761904761905,
-          "f1-score": 0.7992667277726856,
+          "precision": 0.6319155740326191,
+          "recall": 0.940952380952381,
+          "f1-score": 0.756074229959824,
           "support": 2100.0
         },
-        "accuracy": 0.8128838200275724,
+        "accuracy": 0.7779170322095501,
         "macro avg": {
-          "precision": 0.8151751194036827,
-          "recall": 0.808908327290307,
-          "f1-score": 0.8112237179589656,
+          "precision": 0.8117370230958826,
+          "recall": 0.7743442561034566,
+          "f1-score": 0.7792341749646823,
           "support": 7979.0
         },
         "weighted avg": {
-          "precision": 0.8137709456312316,
-          "recall": 0.8128838200275724,
-          "f1-score": 0.8125350720344217,
+          "precision": 0.8087329570490182,
+          "recall": 0.7779170322095501,
+          "f1-score": 0.7792000865682084,
           "support": 7979.0
         }
       },
@@ -620,21 +628,21 @@
       "displayName": "ML #4 · Phân loại tương tác cặp thuốc DDI",
       "algorithm": "XGBoost Multi-Class (Đặc trưng đối xứng 4 mức)",
       "primaryMetricLabel": "Macro-F1",
-      "primaryMetricValue": 81.1,
-      "primaryMetricDisplay": "0.811",
+      "primaryMetricValue": 77.9,
+      "primaryMetricDisplay": "0.779",
       "secondaryMetrics": [
         {
           "label": "Macro ROC-AUC",
-          "value": "0.949"
+          "value": "0.953"
         },
         {
           "label": "Major Recall",
-          "value": "83.0%"
+          "value": "94.1%"
         }
       ],
       "chartPath": "ml_service/charts/ml4_ddi.png",
       "summary": "Sàng lọc tương tác cặp thuốc tây & dược liệu VN theo 4 mức độ lâm sàng."
     }
   ],
-  "updated_at_utc": "2026-12-03T18:02:04.301626+00:00"
+  "updated_at_utc": "2026-12-04T08:12:31.737511+00:00"
 }

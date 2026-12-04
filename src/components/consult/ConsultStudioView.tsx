@@ -7,31 +7,17 @@ import type { FamilyMember } from "@/types/medical";
 import { ConsultThread } from "./ConsultThread";
 import { MemberFormModal } from "./MemberFormModal";
 
-const FALLBACK_MEMBER: FamilyMember = {
-  id: "fallback-family",
-  name: "Gia đình",
-  shortName: "Gia đình",
-  relationship: "Chung",
-  age: 35,
-  allergies: [],
-  chronicConditions: [],
-  habitLabel: "Hồ sơ chung",
-  cluster: {
-    code: "stable",
-    label: "Hồ sơ chung",
-    adherenceRate: 90,
-    summary: "Chưa có thành viên riêng.",
-  },
-  notes: "",
-};
-
 /** Màn hình Hỏi Dược sĩ & Quản lý hồ sơ sức khỏe gia đình (/family). */
 export function ConsultStudioView() {
   const searchParams = useSearchParams();
   const paramMember = searchParams.get("member");
   const paramQuery = searchParams.get("q") ?? "";
   const {
+    userId,
+    userDisplayName,
+    todayIso,
     members,
+    medicines,
     selectedMember,
     hasSelectedManually,
     setSelectedMemberId,
@@ -44,16 +30,19 @@ export function ConsultStudioView() {
 
   const urlMember = members.find((m) => m.id === paramMember);
   const effectiveMember =
-    (!hasSelectedManually && urlMember ? urlMember : selectedMember) ??
-    FALLBACK_MEMBER;
+    !hasSelectedManually && urlMember ? urlMember : selectedMember;
 
   return (
     <>
       <ConsultThread
-        key={paramQuery}
+        userId={userId}
+        accountName={userDisplayName}
+        todayIso={todayIso}
         member={effectiveMember}
         allMembers={members}
+        medicines={medicines}
         initialQuery={paramQuery}
+        hasUrlMember={Boolean(urlMember)}
         onSelectMember={setSelectedMemberId}
         onOpenAddMember={() => {
           setEditingMember(null);
@@ -73,6 +62,7 @@ export function ConsultStudioView() {
           setEditingMember(null);
         }}
         initialMember={editingMember}
+        todayIso={todayIso}
         onSave={async (draft) => {
           await saveFamilyMember(draft, editingMember?.id);
           setEditingMember(null);

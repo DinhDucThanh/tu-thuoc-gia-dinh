@@ -4,7 +4,8 @@ import * as React from "react";
 import { Camera, Plus } from "lucide-react";
 import { useFamilyCare, type MedicineDraft } from "@/components/shell/FamilyCareContext";
 import { Button } from "@/components/ui/button";
-import { getDaysUntilExpiry, INITIAL_DDI_ALERTS } from "@/lib/mock-data/medicines-data";
+import { useCabinetDdiAlerts } from "@/lib/ml/use-cabinet-ddi";
+import { getDaysUntilExpiry } from "@/lib/mock-data/medicines-data";
 import type { Medicine } from "@/types/medical";
 import { MedicineBottleCard } from "./MedicineBottleCard";
 import { MedicineFormModal } from "./MedicineFormModal";
@@ -12,7 +13,7 @@ import { PhotoScanModal } from "./PhotoScanModal";
 import { SafetyShelfBanner } from "./SafetyShelfBanner";
 import { ShelfFilterBar, type ShelfFilter } from "./ShelfFilterBar";
 
-/** Kệ thuốc gia đình kết nối bảng medicines thật trên Supabase. */
+/** Kệ thuốc gia đình kết nối bảng medicines thật trên Supabase + kiểm tra tương tác thuốc. */
 export function ApothecaryCabinetView() {
   const {
     medicines, loading, error, actionError, todayIso,
@@ -30,12 +31,7 @@ export function ApothecaryCabinetView() {
     Boolean(m.expiryDate) && getDaysUntilExpiry(m.expiryDate, todayIso) <= 30;
   const expiringMedicines = medicines.filter(isExpiring);
   const lowStockMedicines = medicines.filter((m) => m.quantity <= m.minStockAlert);
-  const namesLower = medicines.map((m) => m.name.toLowerCase());
-  const activeConflicts = INITIAL_DDI_ALERTS.filter(
-    (a) =>
-      namesLower.some((n) => n.includes(a.drugA.split(" ")[0].toLowerCase())) &&
-      namesLower.some((n) => n.includes(a.drugB.split(" ")[0].toLowerCase())),
-  );
+  const activeConflicts = useCabinetDdiAlerts(medicines, selectedMember);
 
   const filteredMedicines = medicines.filter((med) => {
     const q = search.trim().toLowerCase();
@@ -69,7 +65,7 @@ export function ApothecaryCabinetView() {
             className="h-11 min-h-[44px] rounded-xl bg-[#C85A32] px-4 text-[14px] font-bold text-[#FFFDF9] shadow-[0_8px_18px_-8px_rgba(200,90,50,0.45)] hover:bg-[#AE4924]"
           >
             <Camera className="h-4 w-4" />
-            Chụp ảnh hộp thuốc
+            Quét ảnh thuốc (OCR)
           </Button>
           <Button
             type="button"
@@ -121,7 +117,7 @@ export function ApothecaryCabinetView() {
         <div className="surface-apothecary space-y-2 rounded-[22px] p-8 text-center">
           <p className="font-serif text-[20px] font-semibold text-[#14281D]">Tủ thuốc gia đình đang trống</p>
           <p className="text-[14px] text-[#425449]">
-            Hãy bấm &ldquo;Thêm thuốc&rdquo; hoặc &ldquo;Chụp ảnh hộp thuốc&rdquo; để bắt đầu lưu thuốc vào tủ.
+            Hãy bấm &ldquo;Thêm thuốc&rdquo; hoặc &ldquo;Quét ảnh thuốc (OCR)&rdquo; để bắt đầu lưu thuốc vào tủ.
           </p>
         </div>
       ) : filteredMedicines.length === 0 ? (
@@ -159,6 +155,7 @@ export function ApothecaryCabinetView() {
         }}
         mode={editingMedicine ? "edit" : "add"}
         initialData={editingMedicine ?? prefillData}
+        existingMedicineNames={medicines.map((m) => m.name)}
         onSave={async (values) => {
           await saveMedicine(values, editingMedicine?.id);
           setEditingMedicine(null);

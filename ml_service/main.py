@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -11,19 +12,27 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 APP_DIR = Path(__file__).resolve().parent
 SCRIPTS_DIR = APP_DIR / "scripts"
 DATASETS_DIR = APP_DIR / "datasets"
 MODELS_DIR = APP_DIR / "models"
+CHARTS_DIR = APP_DIR / "charts"
 
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from drug_normalizer import check_duplicate_ingredients, resolve_vn_drug  # noqa: E402
+from local_rag_ocr import (  # noqa: E402
+    EMBED_MODEL_NAME,
+    embed_texts,
+    scan_medicine_image_bytes,
+    search_local_hybrid_rag,
+)
 from ml_utils import SymmetricDDIFeaturizer, canonicalize_ddi_drug  # noqa: E402
 
 SEVERITY_VI_MAP = {
@@ -120,9 +129,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_default_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
+_extra_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=list(dict.fromkeys(_default_origins + _extra_origins)),
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -538,12 +551,13 @@ def predict_ddi(req: PredictDdiRequest) -> dict[str, Any]:
     if pair_candidates:
         X_pairs = featurizer.transform_pairs([(p[2], p[3]) for p in pair_candidates])
         probs = ddi_model.predict_proba(X_pairs)
+        major_threshold = float(ddi_art.get("major_threshold", 0.5))
 
         for idx, (drug_i, drug_j, ing_a, ing_b) in enumerate(pair_candidates):
             al, bl = ing_a.lower(), ing_b.lower()
             key = (al, bl) if al <= bl else (bl, al)
             prob_vec = probs[idx]
-            ml_pred_id = int(np.argmax(prob_vec))
+            ml_pred_id = 3 if float(prob_vec[3]) >= major_threshold else int(np.argmax(prob_vec[:3]))
             ml_level = id_to_label[ml_pred_id]
             ml_conf = round(float(prob_vec[ml_pred_id]) * 100.0, 1)
 
@@ -562,7 +576,9 @@ def predict_ddi(req: PredictDdiRequest) -> dict[str, Any]:
                 rec_vi = "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
                 conf_pct = round(max(float(prob_vec[0]) * 100.0, 85.0), 1)
             else:
-                final_level = ml_level if (ml_level != "None" and float(prob_vec[ml_pred_id]) >= 0.55) else "None"
+                is_major_hit = ml_level == "Major" and float(prob_vec[3]) >= major_threshold
+                is_other_hit = ml_level != "None" and float(prob_vec[ml_pred_id]) >= 0.55
+                final_level = ml_level if (is_major_hit or is_other_hit) else "None"
                 source = f"ML #4 ({ddi_art['model_name']})"
                 mech_vi, rec_vi = _default_ddi_explanation(ing_a, ing_b, final_level) if final_level != "None" else (
                     f"Mô hình ML #4 dự đoán {ing_a} và {ing_b} ít có nguy cơ tương tác.",
@@ -629,3 +645,68 @@ def predict_ddi(req: PredictDdiRequest) -> dict[str, Any]:
         "overall_safety_vi": overall_vi,
         "top_factors_vi": top_factors[:3],
     }
+
+
+class EmbedRequest(BaseModel):
+    texts: list[str]
+    is_query: bool = False
+
+
+class LocalRagSearchRequest(BaseModel):
+    query: str
+    top_k: int = 5
+    mode: str = "hybrid"
+    rrf_k: int = 60
+
+
+@app.post("/api/rag/embed")
+def rag_embed(req: EmbedRequest) -> dict[str, Any]:
+    if not req.texts:
+        raise HTTPException(status_code=422, detail="Danh sách texts không được rỗng.")
+    vectors = embed_texts(req.texts, is_query=req.is_query)
+    return {
+        "model": EMBED_MODEL_NAME,
+        "dimensions": len(vectors[0]) if vectors else 768,
+        "embeddings": vectors,
+    }
+
+
+@app.post("/api/rag/search-local")
+def rag_search_local(req: LocalRagSearchRequest) -> dict[str, Any]:
+    if not req.query.strip():
+        raise HTTPException(status_code=422, detail="Truy vấn tìm kiếm không được rỗng.")
+    hits = search_local_hybrid_rag(
+        query=req.query,
+        top_k=max(1, min(20, req.top_k)),
+        mode=req.mode,
+        rrf_k=req.rrf_k,
+    )
+    return {
+        "query": req.query,
+        "mode": req.mode,
+        "embedding_model": EMBED_MODEL_NAME,
+        "results": hits,
+    }
+
+
+@app.post("/api/ml/scan-medicine")
+async def scan_medicine(file: UploadFile = File(...)) -> dict[str, Any]:
+    image_bytes = await file.read()
+    if not image_bytes:
+        raise HTTPException(status_code=422, detail="Tệp ảnh tải lên đang rỗng.")
+    if len(image_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Ảnh vượt quá giới hạn 10 MB.")
+    try:
+        return scan_medicine_image_bytes(image_bytes)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Không thể đọc ảnh thuốc: {exc}") from exc
+
+
+@app.get("/api/ml/charts/{chart_name}")
+def get_chart_image(chart_name: str):
+    if not chart_name.endswith(".png") or "/" in chart_name or "\\" in chart_name or ".." in chart_name:
+        raise HTTPException(status_code=400, detail="Tên biểu đồ không hợp lệ.")
+    chart_path = CHARTS_DIR / chart_name
+    if not chart_path.exists():
+        raise HTTPException(status_code=404, detail="Không tìm thấy biểu đồ.")
+    return FileResponse(chart_path, media_type="image/png")

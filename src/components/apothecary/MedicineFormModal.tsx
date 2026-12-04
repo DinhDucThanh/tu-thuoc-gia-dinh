@@ -36,15 +36,17 @@ interface MedicineFormModalProps {
   open: boolean;
   onClose: () => void;
   initialData?: Partial<MedicineDraft> | null;
+  existingMedicineNames?: string[];
   mode: "add" | "edit";
   onSave: (values: MedicineDraft) => Promise<void>;
 }
 
-/** Hộp thoại thêm hoặc chỉnh sửa thuốc lưu trực tiếp lên Supabase. */
+/** Hộp thoại thêm hoặc chỉnh sửa thuốc lưu trực tiếp lên Supabase kèm cảnh báo uống chung thuốc. */
 export function MedicineFormModal({
   open,
   onClose,
   initialData,
+  existingMedicineNames = [],
   mode,
   onSave,
 }: MedicineFormModalProps) {
@@ -55,6 +57,41 @@ export function MedicineFormModal({
   const [formPicked, setFormPicked] = React.useState(Boolean(initialData?.dosageForm));
   const [saving, setSaving] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [ddiWarning, setDdiWarning] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const candidate = form.name.trim();
+    const timer = setTimeout(async () => {
+      if (!open || mode === "edit" || candidate.length < 3 || existingMedicineNames.length === 0) {
+        setDdiWarning(null);
+        return;
+      }
+      try {
+        const res = await fetch("/api/ml/predict-ddi", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ drugs: [candidate, ...existingMedicineNames.slice(0, 12)] }),
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          has_duplicate?: boolean;
+          duplicate_alerts?: { warning_vi: string }[];
+          ddi_alerts?: { drug_a: string; drug_b: string; severity_vi: string; mechanism_vi: string }[];
+        };
+        if (data.duplicate_alerts?.length) {
+          setDdiWarning(data.duplicate_alerts[0].warning_vi);
+        } else if (data.ddi_alerts?.length) {
+          const a = data.ddi_alerts[0];
+          setDdiWarning(`Cảnh báo uống chung thuốc (${a.severity_vi}): ${a.drug_a} + ${a.drug_b} — ${a.mechanism_vi}`);
+        } else {
+          setDdiWarning(null);
+        }
+      } catch {
+        // Bỏ qua nếu FastAPI chưa bật
+      }
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [form.name, mode, open, existingMedicineNames]);
 
   const activeForm = formPicked
     ? (form.dosageForm ?? "tablet")
@@ -96,6 +133,12 @@ export function MedicineFormModal({
         {errorMsg ? (
           <div role="alert" className="rounded-xl border-l-4 border-l-[#B91C1C] bg-[#FDF2F2] px-3.5 py-2 text-[14px] font-medium text-[#8A1515]">
             {errorMsg}
+          </div>
+        ) : null}
+
+        {ddiWarning ? (
+          <div role="alert" className="rounded-xl border-l-4 border-l-[#C85A32] bg-[#FBF0EA] px-3.5 py-2.5 text-[13px] font-semibold text-[#9A3D1C]">
+            {ddiWarning}
           </div>
         ) : null}
 

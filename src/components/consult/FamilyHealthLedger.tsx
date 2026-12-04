@@ -1,4 +1,5 @@
-import { AlertTriangle, Clock, HeartPulse, Pencil, UserPlus } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, Clock, HeartPulse, Pencil, Printer, UserPlus } from "lucide-react";
 import { FamilyPortrait } from "@/components/illustrations/FamilyPortrait";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -80,6 +81,7 @@ export function FamilyHealthLedger({
                   >
                     <FamilyPortrait
                       memberId={member.id}
+                      name={member.name}
                       relationship={member.relationship}
                       age={member.age}
                       gender={member.gender}
@@ -97,15 +99,25 @@ export function FamilyHealthLedger({
                     </div>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => onEditMember(member)}
-                    aria-label={`Sửa hồ sơ ${member.name}`}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#EFECE4] px-2.5 text-[12px] font-semibold text-[#14281D] hover:bg-[#E3DDD2]"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    Sửa
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <Link
+                      href={`/print-summary?member=${encodeURIComponent(member.id)}`}
+                      aria-label={`In phiếu khám cho ${member.name}`}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#E6EFE9] px-2.5 text-[12px] font-semibold text-[#1B4332] hover:bg-[#D5E5DB]"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      Phiếu khám
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => onEditMember(member)}
+                      aria-label={`Sửa hồ sơ ${member.name}`}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#EFECE4] px-2.5 text-[12px] font-semibold text-[#14281D] hover:bg-[#E3DDD2]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      Sửa
+                    </button>
+                  </div>
                 </div>
 
                 <span

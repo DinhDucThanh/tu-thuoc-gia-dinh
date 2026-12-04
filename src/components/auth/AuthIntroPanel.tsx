@@ -25,7 +25,7 @@ export function AuthIntroPanel() {
       </p>
 
       <div className="flex items-center gap-2 pt-1">
-        {["member-minh", "member-lan", "member-thanh", "member-an"].map((id) => (
+        {["member-minh", "member-lan", "member-thanh", "member-mai", "member-an"].map((id) => (
           <FamilyPortrait key={id} memberId={id} size="md" />
         ))}
       </div>

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: tu-thuoc-gia-dinh-ml
+    runtime: docker
+    rootDir: ml_service
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    envVars:
+      - key: HF_HUB_DISABLE_XET
+        value: "1"
+      - key: CORS_ORIGINS
+        value: "http://localhost:3000"
+    healthCheckPath: /api/ml/metrics

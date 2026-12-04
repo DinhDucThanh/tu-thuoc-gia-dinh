@@ -1,5 +1,5 @@
 {
-  "tested_at_utc": "2026-12-03T18:02:29.789174+00:00",
+  "tested_at_utc": "2026-12-04T08:13:30.957021+00:00",
   "base_url": "http://127.0.0.1:8000",
   "cases": {
     "health_and_metrics": {
@@ -85,7 +85,7 @@
           "severity_vi": "Không",
           "confidence_percent": 85.0,
           "ml_predicted_level": "Moderate",
-          "ml_confidence_percent": 97.7,
+          "ml_confidence_percent": 97.3,
           "source": "DDInter Verified Safe",
           "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Paracetamol và Chlorpheniramine.",
           "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
@@ -99,7 +99,7 @@
           "severity_vi": "Không",
           "confidence_percent": 85.0,
           "ml_predicted_level": "Moderate",
-          "ml_confidence_percent": 92.7,
+          "ml_confidence_percent": 92.0,
           "source": "DDInter Verified Safe",
           "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Paracetamol và Phenylephrine.",
           "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
@@ -168,8 +168,8 @@
           "level": "Major",
           "severity_vi": "Nghiêm trọng",
           "confidence_percent": 95.0,
-          "ml_predicted_level": "Moderate",
-          "ml_confidence_percent": 60.0,
+          "ml_predicted_level": "Major",
+          "ml_confidence_percent": 81.2,
           "source": "Dược liệu VN (Stockley's / NIH NCCIH)",
           "mechanism_vi": "Hiệp đồng ức chế kết tập tiểu cầu giữa Aspirin và Ginkgolide B làm tăng rõ rệt nguy cơ xuất huyết tiền phòng mắt và dạ dày.",
           "recommendation_vi": "Thận trọng cao; tránh dùng kéo dài cùng Aspirin 81mg nếu không có đánh giá nguy cơ chảy máu."
@@ -183,7 +183,7 @@
           "severity_vi": "Nhẹ",
           "confidence_percent": 95.0,
           "ml_predicted_level": "Minor",
-          "ml_confidence_percent": 78.4,
+          "ml_confidence_percent": 91.0,
           "source": "Dược liệu VN (Clinical Herbalism)",
           "mechanism_vi": "Hoạt tính hoạt huyết nhẹ có thể cộng hưởng nhẹ nguy cơ chảy máu với Aspirin.",
           "recommendation_vi": "Theo dõi dấu hiệu bầm da bất thường."
@@ -198,8 +198,8 @@
           "level": "Major",
           "severity_vi": "Nghiêm trọng",
           "confidence_percent": 95.0,
-          "ml_predicted_level": "Moderate",
-          "ml_confidence_percent": 60.0,
+          "ml_predicted_level": "Major",
+          "ml_confidence_percent": 81.2,
           "source": "Dược liệu VN (Stockley's / NIH NCCIH)",
           "mechanism_vi": "Hiệp đồng ức chế kết tập tiểu cầu giữa Aspirin và Ginkgolide B làm tăng rõ rệt nguy cơ xuất huyết tiền phòng mắt và dạ dày.",
           "recommendation_vi": "Thận trọng cao; tránh dùng kéo dài cùng Aspirin 81mg nếu không có đánh giá nguy cơ chảy máu."
@@ -213,7 +213,7 @@
           "severity_vi": "Nhẹ",
           "confidence_percent": 95.0,
           "ml_predicted_level": "Minor",
-          "ml_confidence_percent": 78.4,
+          "ml_confidence_percent": 91.0,
           "source": "Dược liệu VN (Clinical Herbalism)",
           "mechanism_vi": "Hoạt tính hoạt huyết nhẹ có thể cộng hưởng nhẹ nguy cơ chảy máu với Aspirin.",
           "recommendation_vi": "Theo dõi dấu hiệu bầm da bất thường."
@@ -300,7 +300,7 @@
             "severity_vi": "Không",
             "confidence_percent": 85.0,
             "ml_predicted_level": "Moderate",
-            "ml_confidence_percent": 80.2,
+            "ml_confidence_percent": 73.0,
             "source": "DDInter Verified Safe",
             "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Amlodipine và Omeprazole.",
             "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
@@ -314,7 +314,7 @@
             "severity_vi": "Không",
             "confidence_percent": 85.0,
             "ml_predicted_level": "Moderate",
-            "ml_confidence_percent": 89.6,
+            "ml_confidence_percent": 94.5,
             "source": "DDInter Verified Safe",
             "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Amlodipine và Paracetamol.",
             "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."
@@ -328,7 +328,7 @@
             "severity_vi": "Không",
             "confidence_percent": 85.0,
             "ml_predicted_level": "Moderate",
-            "ml_confidence_percent": 58.2,
+            "ml_confidence_percent": 63.1,
             "source": "DDInter Verified Safe",
             "mechanism_vi": "Chưa ghi nhận tương tác bất lợi đáng kể giữa Omeprazole và Paracetamol.",
             "recommendation_vi": "Có thể sử dụng theo đúng liều và thời điểm bác sĩ/dược sĩ hướng dẫn."

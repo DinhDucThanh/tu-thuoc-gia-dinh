@@ -1,9 +1,6 @@
-import { AlertTriangle, MapPin, Pencil, Trash2 } from "lucide-react";
-import {
-  DosageFormSvg,
-  getDosageFormLabel,
-  inferDosageForm,
-} from "@/components/illustrations/DosageFormSvg";
+import Link from "next/link";
+import { AlertTriangle, MapPin, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { DosageFormSvg, getDosageFormLabel, inferDosageForm } from "@/components/illustrations/DosageFormSvg";
 import { formatDateVN, getDaysUntilExpiry } from "@/lib/mock-data/medicines-data";
 import { cn } from "@/lib/utils";
 import type { FamilyMember, Medicine } from "@/types/medical";
@@ -163,12 +160,19 @@ export function MedicineBottleCard({
         </div>
       </div>
 
-      <div className="flex gap-2.5 px-4 pb-4 pt-1">
+      <div className="flex flex-wrap gap-2 px-4 pb-4 pt-1">
+        <Link
+          href={`/family?q=${encodeURIComponent(`Thuốc ${medicine.name} (${medicine.genericName}) dùng như thế nào và cần lưu ý gì?`)}${activeMember ? `&member=${activeMember.id}` : ""}`}
+          className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#EAF4EE] px-3 text-[13px] font-bold text-[#1B4332] transition-colors hover:bg-[#D8EDE1]"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          Hỏi AI
+        </Link>
         <button
           type="button"
           onClick={() => onEdit(medicine)}
           aria-label={`Sửa ${medicine.name}`}
-          className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#EFECE4] px-3 text-[13px] font-semibold text-[#14281D] transition-colors hover:bg-[#E3DDD2]"
+          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-[#EFECE4] px-3 text-[13px] font-semibold text-[#14281D] transition-colors hover:bg-[#E3DDD2]"
         >
           <Pencil className="h-3.5 w-3.5" />
           Sửa

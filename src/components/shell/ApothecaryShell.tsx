@@ -9,12 +9,20 @@ interface ApothecaryShellProps {
   children: React.ReactNode;
 }
 
-/** Khung kiến trúc không gian Apothecary ấm áp; ẩn khung điều hướng trên /login. */
+/** Khung kiến trúc không gian Apothecary ấm áp; ẩn khung điều hướng trên /login và /print-summary. */
 export function ApothecaryShell({ children }: ApothecaryShellProps) {
   const pathname = usePathname();
 
   if (pathname.startsWith("/login")) {
     return <>{children}</>;
+  }
+
+  if (pathname.startsWith("/print-summary")) {
+    return (
+      <FamilyCareProvider>
+        <div className="min-h-screen bg-[#F7F5F0] print:bg-white">{children}</div>
+      </FamilyCareProvider>
+    );
   }
 
   return (

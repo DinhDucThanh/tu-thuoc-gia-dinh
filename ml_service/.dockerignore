@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+datasets/ddinter/
+datasets/*.zip
+datasets/longitudinal_90d.csv
+models/fastembed_cache/
+.pytest_cache/

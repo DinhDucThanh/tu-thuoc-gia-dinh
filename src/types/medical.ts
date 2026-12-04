@@ -97,7 +97,7 @@ export interface MedicationSchedule {
   plainReminder?: string;
   riskReason: string;
   stockRemaining: number;
-  status: "pending" | "taken";
+  status: "pending" | "taken" | "skipped" | "missed";
   takenAtLabel?: string;
 }
 
@@ -120,11 +120,22 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   timestampLabel: string;
+  createdAt?: string;
   memberName?: string;
   safetyAlert?: ChatSafetyAlert;
   mlInsights?: string[];
   citations?: ChatCitation[];
   disclaimer?: string;
+}
+
+export interface ChatSession {
+  id: string;
+  familyMemberId: string | null;
+  memberNameSnapshot: string | null;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: ChatMessage[];
 }
 
 export interface DrugDocumentItem {
