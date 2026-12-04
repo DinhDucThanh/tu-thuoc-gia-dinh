@@ -83,6 +83,92 @@ INGREDIENT_SYNONYMS: dict[str, str] = {
     "sodium alginate": "Sodium alginate",
     "sodium bicarbonate": "Sodium bicarbonate",
     "calcium carbonate": "Calcium carbonate",
+    "telmisartan": "Telmisartan",
+    "valsartan": "Valsartan",
+    "enalapril": "Enalapril",
+    "nifedipine": "Nifedipine",
+    "indapamide": "Indapamide",
+    "spironolactone": "Spironolactone",
+    "hydrochlorothiazide": "Hydrochlorothiazide",
+    "hydroclorothiazid": "Hydrochlorothiazide",
+    "digoxin": "Digoxin",
+    "acenocoumarol": "Acenocoumarol",
+    "rivaroxaban": "Rivaroxaban",
+    "ticagrelor": "Ticagrelor",
+    "fenofibrate": "Fenofibrate",
+    "glimepiride": "Glimepiride",
+    "sitagliptin": "Sitagliptin",
+    "empagliflozin": "Empagliflozin",
+    "dapagliflozin": "Dapagliflozin",
+    "acarbose": "Acarbose",
+    "colchicine": "Colchicine",
+    "febuxostat": "Febuxostat",
+    "etoricoxib": "Etoricoxib",
+    "tramadol": "Tramadol",
+    "eperisone": "Eperisone",
+    "glucosamine": "Glucosamine",
+    "betahistine": "Betahistine",
+    "cinnarizine": "Cinnarizine",
+    "flunarizine": "Flunarizine",
+    "gabapentin": "Gabapentin",
+    "pregabalin": "Pregabalin",
+    "montelukast": "Montelukast",
+    "budesonide": "Budesonide",
+    "formoterol": "Formoterol",
+    "bromhexine": "Bromhexine",
+    "dextromethorphan": "Dextromethorphan",
+    "desloratadine": "Desloratadine",
+    "levocetirizine": "Levocetirizine",
+    "rabeprazole": "Rabeprazole",
+    "famotidine": "Famotidine",
+    "sucralfate": "Sucralfate",
+    "itopride": "Itopride",
+    "lactulose": "Lactulose",
+    "bisacodyl": "Bisacodyl",
+    "simethicone": "Simethicone",
+    "doxycycline": "Doxycycline",
+    "sulfamethoxazole": "Sulfamethoxazole",
+    "trimethoprim": "Trimethoprim",
+    "fluconazole": "Fluconazole",
+    "albendazole": "Albendazole",
+    "mebendazole": "Mebendazole",
+    "orlistat": "Orlistat",
+    "acyclovir": "Acyclovir",
+    "ketoconazole": "Ketoconazole",
+    "mupirocin": "Mupirocin",
+    "fusidic acid": "Fusidic acid",
+    "tobramycin": "Tobramycin",
+    "cefuroxime": "Cefuroxime",
+    "cefuroxim": "Cefuroxime",
+    "cefixime": "Cefixime",
+    "cefixim": "Cefixime",
+    "cephalexin": "Cephalexin",
+    "cefalexin": "Cephalexin",
+    "azithromycin": "Azithromycin",
+    "clarithromycin": "Clarithromycin",
+    "ciprofloxacin": "Ciprofloxacin",
+    "levofloxacin": "Levofloxacin",
+    "metronidazole": "Metronidazole",
+    "metronidazol": "Metronidazole",
+    "losartan": "Losartan",
+    "atorvastatin": "Atorvastatin",
+    "rosuvastatin": "Rosuvastatin",
+    "warfarin": "Warfarin",
+    "clopidogrel": "Clopidogrel",
+    "allopurinol": "Allopurinol",
+    "levothyroxine": "Levothyroxine",
+    "methylprednisolone": "Methylprednisolone",
+    "meloxicam": "Meloxicam",
+    "celecoxib": "Celecoxib",
+    "fexofenadine": "Fexofenadine",
+    "loratadine": "Loratadine",
+    "cetirizine": "Cetirizine",
+    "domperidone": "Domperidone",
+    "furosemide": "Furosemide",
+    "salbutamol": "Salbutamol",
+    "loperamide": "Loperamide",
+    "acetylcysteine": "Acetylcysteine",
+    "ambroxol": "Ambroxol",
 }
 
 HIGH_RISK_OVERDOSE_WARNINGS: dict[str, str] = {
@@ -138,41 +224,161 @@ def _parse_json_list(val: Any) -> list[str]:
     return [x.strip() for x in re.split(r"[;,+]", str(val)) if x.strip()]
 
 
+_DOSAGE_TAIL_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|ui|iu|%)(?:\s*/\s*\d*\s*(?:mg|ml|h|gio))?\b", re.I)
+
+GENERIC_VN_STOPWORDS = frozenset({
+    "thuoc", "uong", "dung", "benh", "ngay", "sang", "trua", "chieu", "toi", "vien", "goi",
+    "chai", "truoc", "khong", "duoc", "giam", "khang", "sinh", "viem", "nuoc", "muoi",
+    "duong", "huyet", "than", "mach", "nguoi", "lieu", "tranh", "chung", "cung", "chua",
+    "hoat", "chat", "tinh", "trang", "thoi", "tiet", "nhiet", "vang", "nhieu", "tuan",
+    "thang", "phut", "trong", "ngoai", "khac", "tinh", "tri", "chay", "bon", "gout", "axit",
+    "uric", "chong", "tien", "dinh", "canxi", "vitamin", "cao", "bach", "cam", "thao",
+    "nghe", "gung", "extra", "forte", "plus", "tabs", "tablets", "capsule", "cream",
+    "syrup", "elixir", "injection", "suspension", "oral", "solution", "powder", "drop",
+    "drops", "soft", "hard", "film", "coated", "extended", "release", "sodium", "natri",
+    "kali", "acid", "clorid", "sulfate", "phosphate", "maleate", "tartrate", "succinate",
+    "hydrochloride", "hydrate", "monohydrate", "anhydrous", "stada", "pharma", "python",
+    "quicksort", "laptop", "gaming", "eiffel", "index", "phim", "cuoi", "thanh", "minh",
+    "hung", "hoa", "hanoi", "viet", "phap", "anh", "chao", "ban", "nha", "cua", "cho",
+    "nhung", "loai", "nao", "bao", "giong", "phai", "theo", "huong", "dan", "bac", "moi",
+    "chong", "mat", "ngu", "dau", "bung", "nguc", "tim", "phoi", "da", "day", "gan",
+})
+
+
+def _strip_dosage_suffix(norm_text: str) -> str:
+    cleaned = _DOSAGE_TAIL_RE.sub(" ", norm_text)
+    cleaned = re.sub(r"\b\d+\b", " ", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _is_valid_ing(raw: str) -> bool:
+    n = normalize_vn_text(raw)
+    if len(n) < 4 or n in GENERIC_VN_STOPWORDS:
+        return False
+    return not n.startswith("moi ") and n != "moi"
+
+
+def _add_phrase_entry(
+    phrase_index: dict[str, dict[str, Any]],
+    key: str,
+    matched_name: str,
+    canonical_ings: list[str],
+    source: str,
+    priority: int,
+) -> None:
+    k = re.sub(r"\s+", " ", key).strip()
+    if len(k) < 4 or k in GENERIC_VN_STOPWORDS or k.isdigit():
+        return
+    if not canonical_ings:
+        return
+    prev = phrase_index.get(k)
+    if prev is not None and prev["priority"] >= priority:
+        return
+    phrase_index[k] = {
+        "matched_name": matched_name,
+        "canonical_ingredients": canonical_ings,
+        "source": source,
+        "priority": priority,
+    }
+
+
+_POPULAR_BRAND_PHRASES: dict[str, tuple[str, list[str]]] = {
+    "curam": ("Curam 625mg", ["Amoxicillin", "Clavulanic acid"]),
+    "clamoxyl": ("Clamoxyl 500mg", ["Amoxicillin"]),
+    "advil": ("Advil 200mg", ["Ibuprofen"]),
+    "penicillin": ("Penicillin", ["Penicillin"]),
+    "motilium": ("Motilium-M", ["Domperidone"]),
+    "tavanic": ("Tavanic 500mg", ["Levofloxacin"]),
+    "glucobay": ("Glucobay 50mg", ["Acarbose"]),
+    "januvia": ("Januvia 100mg", ["Sitagliptin"]),
+    "jardiance": ("Jardiance 10mg", ["Empagliflozin"]),
+    "forxiga": ("Forxiga 10mg", ["Dapagliflozin"]),
+    "amaryl": ("Amaryl 2mg", ["Glimepiride"]),
+    "xarelto": ("Xarelto 15mg", ["Rivaroxaban"]),
+    "brilinta": ("Brilinta 90mg", ["Ticagrelor"]),
+    "lipanthyl": ("Lipanthyl 160mg", ["Fenofibrate"]),
+    "betaserc": ("Betaserc 16mg", ["Betahistine"]),
+    "stugeron": ("Stugeron 25mg", ["Cinnarizine"]),
+    "sibelium": ("Sibelium 5mg", ["Flunarizine"]),
+    "duphalac": ("Duphalac", ["Lactulose"]),
+    "dulcolax": ("Dulcolax 5mg", ["Bisacodyl"]),
+    "otrivin": ("Otrivin", ["Oxymetazoline"]),
+    "singulair": ("Singulair 10mg", ["Montelukast"]),
+    "symbicort": ("Symbicort", ["Budesonide", "Formoterol"]),
+    "fugacar": ("Fugacar", ["Mebendazole"]),
+    "xenical": ("Xenical 120mg", ["Orlistat"]),
+    "ultracet": ("Ultracet", ["Tramadol", "Paracetamol"]),
+    "arcoxia": ("Arcoxia 60mg", ["Etoricoxib"]),
+    "uloric": ("Uloric 40mg", ["Febuxostat"]),
+    "thyrozol": ("Thyrozol 5mg", ["Thiamazole"]),
+    "myonal": ("Myonal 50mg", ["Eperisone"]),
+    "nizoral": ("Nizoral", ["Ketoconazole"]),
+    "fucidin": ("Fucidin", ["Fusidic acid"]),
+    "tobrex": ("Tobrex", ["Tobramycin"]),
+    "betadine": ("Betadine", ["Povidone-iodine"]),
+    "lyrica": ("Lyrica 75mg", ["Pregabalin"]),
+    "neurontin": ("Neurontin 300mg", ["Gabapentin"]),
+    "sintrom": ("Sintrom 4mg", ["Acenocoumarol"]),
+    "adalat": ("Adalat LA 30mg", ["Nifedipine"]),
+    "natrilix": ("Natrilix SR", ["Indapamide"]),
+    "pariet": ("Pariet 20mg", ["Rabeprazole"]),
+    "ganaton": ("Ganaton 50mg", ["Itopride"]),
+    "legalon": ("Legalon", ["Silymarin"]),
+    "micardis": ("Micardis 40mg", ["Telmisartan"]),
+    "diovan": ("Diovan 80mg", ["Valsartan"]),
+    "diflucan": ("Diflucan 150mg", ["Fluconazole"]),
+}
+
+
 @lru_cache(maxsize=1)
 def _load_lookup_tables() -> dict[str, Any]:
     seed_rows: list[dict[str, Any]] = []
-    seed_norm_keys: list[str] = []
-    seed_compact_keys: list[str] = []
     seed_exact_norm: dict[str, int] = {}
     seed_exact_compact: dict[str, int] = {}
+    phrase_index: dict[str, dict[str, Any]] = {}
+
+    for brand_k, (disp_name, brand_ings) in _POPULAR_BRAND_PHRASES.items():
+        _add_phrase_entry(phrase_index, brand_k, disp_name, brand_ings, "vn_popular_brand", 3)
 
     if SEED_PATH.exists():
         df_seed = pd.read_csv(SEED_PATH, dtype=str, keep_default_na=False)
-        for idx, row in df_seed.iterrows():
-            ings = _parse_json_list(row["active_ingredients"])
-            aliases = _parse_json_list(row.get("aliases", "[]"))
+        for row in df_seed.itertuples(index=False):
+            ings = _parse_json_list(row.active_ingredients)
+            aliases = _parse_json_list(getattr(row, "aliases", "[]"))
+            canon_ings = list(dict.fromkeys(canonicalize_ingredient(x) for x in ings if _is_valid_ing(x)))
             rec = {
-                "ten_thuoc": row["ten_thuoc"],
+                "ten_thuoc": row.ten_thuoc,
                 "active_ingredients": ings,
-                "canonical_ingredients": list(dict.fromkeys(canonicalize_ingredient(x) for x in ings)),
-                "nhom_thuoc": row.get("nhom_thuoc", ""),
-                "is_herbal": str(row.get("is_herbal", "False")).lower() == "true",
+                "canonical_ingredients": canon_ings,
+                "nhom_thuoc": getattr(row, "nhom_thuoc", ""),
+                "dang_bao_che": getattr(row, "dang_bao_che", ""),
+                "ham_luong": getattr(row, "ham_luong", ""),
+                "dong_goi": getattr(row, "dong_goi", ""),
+                "is_herbal": str(getattr(row, "is_herbal", "False")).lower() == "true",
                 "so_dang_ky": "",
                 "source": "vn_otc_herbal_seed",
             }
             seed_rows.append(rec)
-            candidates = [row["ten_thuoc"], *aliases]
+            row_idx = len(seed_rows) - 1
+            candidates = [row.ten_thuoc, *aliases]
             for cand in candidates:
                 nk = normalize_vn_text(cand)
                 ck = nk.replace(" ", "")
                 if nk:
-                    seed_norm_keys.append(nk)
-                    seed_compact_keys.append(ck)
-                    # Lưu chỉ số (nk_list và row index tương ứng)
-                    seed_exact_norm.setdefault(nk, len(seed_rows) - 1)
-                    seed_exact_compact.setdefault(ck, len(seed_rows) - 1)
+                    seed_exact_norm.setdefault(nk, row_idx)
+                    seed_exact_compact.setdefault(ck, row_idx)
+                    _add_phrase_entry(phrase_index, nk, row.ten_thuoc, canon_ings, "vn_otc_herbal_seed", 3)
+                    base_k = _strip_dosage_suffix(nk)
+                    if base_k and base_k != nk:
+                        _add_phrase_entry(phrase_index, base_k, row.ten_thuoc, canon_ings, "vn_otc_herbal_seed", 3)
+                    first_tok = (base_k or nk).split()[0]
+                    if len(first_tok) >= 5 and first_tok.isalpha():
+                        _add_phrase_entry(phrase_index, first_tok, row.ten_thuoc, canon_ings, "vn_otc_herbal_seed", 2)
 
-    # Bảng ánh xạ từ vị trí key sang row index trong seed_rows
+    for raw_k, canon in INGREDIENT_SYNONYMS.items():
+        nk = normalize_vn_text(raw_k)
+        _add_phrase_entry(phrase_index, nk, canon, [canon], "ingredient_synonym", 3)
+
     seed_key_to_row: list[int] = []
     seed_norm_keys_aligned: list[str] = []
     seed_compact_keys_aligned: list[str] = []
@@ -197,11 +403,15 @@ def _load_lookup_tables() -> dict[str, Any]:
         df_cat = pd.read_csv(CATALOG_PATH, dtype=str, keep_default_na=False)
         for row_i, row in df_cat.iterrows():
             ings = _parse_json_list(row.get("active_ingredients", "[]"))
+            canon_ings = list(dict.fromkeys(canonicalize_ingredient(x) for x in ings if _is_valid_ing(x)))
             rec = {
                 "ten_thuoc": row["ten_thuoc"],
                 "active_ingredients": ings,
-                "canonical_ingredients": list(dict.fromkeys(canonicalize_ingredient(x) for x in ings)),
+                "canonical_ingredients": canon_ings,
                 "nhom_thuoc": row.get("nhom_thuoc", ""),
+                "dang_bao_che": row.get("dang_bao_che", ""),
+                "ham_luong": row.get("ham_luong", ""),
+                "dong_goi": row.get("dong_goi", ""),
                 "is_herbal": "đông y" in row.get("nhom_thuoc", "").lower() or "dược liệu" in row.get("nhom_thuoc", "").lower(),
                 "so_dang_ky": row.get("so_dang_ky", ""),
                 "source": "vn_drugs_catalog",
@@ -213,6 +423,14 @@ def _load_lookup_tables() -> dict[str, Any]:
             cat_compact_keys.append(ck)
             cat_exact_norm.setdefault(nk, row_i)
             cat_exact_compact.setdefault(ck, row_i)
+            if canon_ings:
+                _add_phrase_entry(phrase_index, nk, row["ten_thuoc"], canon_ings, "vn_drugs_catalog", 1)
+                base_k = _strip_dosage_suffix(nk)
+                if base_k and base_k != nk and len(base_k) >= 5:
+                    _add_phrase_entry(phrase_index, base_k, row["ten_thuoc"], canon_ings, "vn_drugs_catalog", 1)
+                first_tok = (base_k or nk).split()[0]
+                if len(first_tok) >= 5 and first_tok.isalpha():
+                    _add_phrase_entry(phrase_index, first_tok, row["ten_thuoc"], canon_ings, "vn_drugs_catalog", 1)
 
     return {
         "seed_rows": seed_rows,
@@ -226,6 +444,7 @@ def _load_lookup_tables() -> dict[str, Any]:
         "cat_compact_keys": cat_compact_keys,
         "cat_exact_norm": cat_exact_norm,
         "cat_exact_compact": cat_exact_compact,
+        "phrase_index": phrase_index,
     }
 
 
@@ -296,6 +515,9 @@ def resolve_vn_drug(name: str) -> dict[str, Any]:
             "active_ingredients": [],
             "canonical_ingredients": [],
             "nhom_thuoc": "",
+            "dang_bao_che": "",
+            "ham_luong": "",
+            "dong_goi": "",
             "is_herbal": False,
             "so_dang_ky": "",
         }
@@ -310,6 +532,9 @@ def resolve_vn_drug(name: str) -> dict[str, Any]:
             "active_ingredients": seed_rec["active_ingredients"],
             "canonical_ingredients": seed_rec["canonical_ingredients"],
             "nhom_thuoc": seed_rec["nhom_thuoc"],
+            "dang_bao_che": seed_rec["dang_bao_che"],
+            "ham_luong": seed_rec["ham_luong"],
+            "dong_goi": seed_rec["dong_goi"],
             "is_herbal": seed_rec["is_herbal"],
             "so_dang_ky": seed_rec["so_dang_ky"],
         }
@@ -330,6 +555,9 @@ def resolve_vn_drug(name: str) -> dict[str, Any]:
             "active_ingredients": [],
             "canonical_ingredients": [],
             "nhom_thuoc": "",
+            "dang_bao_che": "",
+            "ham_luong": "",
+            "dong_goi": "",
             "is_herbal": False,
             "so_dang_ky": "",
         }
@@ -342,6 +570,9 @@ def resolve_vn_drug(name: str) -> dict[str, Any]:
         "active_ingredients": chosen_rec["active_ingredients"],
         "canonical_ingredients": chosen_rec["canonical_ingredients"],
         "nhom_thuoc": chosen_rec["nhom_thuoc"],
+        "dang_bao_che": chosen_rec["dang_bao_che"],
+        "ham_luong": chosen_rec["ham_luong"],
+        "dong_goi": chosen_rec["dong_goi"],
         "is_herbal": chosen_rec["is_herbal"],
         "so_dang_ky": chosen_rec["so_dang_ky"],
     }
@@ -376,6 +607,80 @@ def check_duplicate_ingredients(drug_list: list[str]) -> dict[str, Any]:
         "resolved_drugs": resolved,
         "has_duplicate": len(duplicates) > 0,
         "duplicates": duplicates,
+    }
+
+
+def extract_drugs_from_query(text: str) -> dict[str, Any]:
+    """Trích xuất tự động tên thuốc/biệt dược từ câu hỏi tiếng Việt qua kho 7.875 thuốc VN + seed OTC."""
+    tables = _load_lookup_tables()
+    phrase_index: dict[str, dict[str, Any]] = tables["phrase_index"]
+    norm = normalize_vn_text(text)
+    if not norm:
+        return {"query": text, "extracted": [], "drug_names": [], "canonical_ingredients": []}
+
+    tokens = norm.split()
+    n_tok = len(tokens)
+    used = [False] * n_tok
+    hits: list[tuple[int, dict[str, Any]]] = []
+
+    for window in range(4, 0, -1):
+        for i in range(0, max(0, n_tok - window + 1)):
+            if any(used[i : i + window]):
+                continue
+            cand = " ".join(tokens[i : i + window])
+            if len(cand) < 4 or cand in GENERIC_VN_STOPWORDS:
+                continue
+            entry = phrase_index.get(cand)
+            if entry is not None:
+                for k in range(i, i + window):
+                    used[k] = True
+                hits.append((i, {
+                    "span": cand,
+                    "matched_name": entry["matched_name"],
+                    "canonical_ingredients": entry["canonical_ingredients"],
+                    "source": entry["source"],
+                    "match_score": 100.0,
+                }))
+
+    seed_norm_keys: list[str] = tables["seed_norm_keys"]
+    for i, tok in enumerate(tokens):
+        if used[i] or len(tok) < 6 or tok in GENERIC_VN_STOPWORDS or tok.isdigit() or not tok.isalpha():
+            continue
+        m = process.extractOne(tok, seed_norm_keys, scorer=fuzz.ratio)
+        if m and float(m[1]) >= 91.0:
+            row_idx = tables["seed_key_to_row"][int(m[2])]
+            rec = tables["seed_rows"][row_idx]
+            if rec["canonical_ingredients"]:
+                used[i] = True
+                hits.append((i, {
+                    "span": tok,
+                    "matched_name": rec["ten_thuoc"],
+                    "canonical_ingredients": rec["canonical_ingredients"],
+                    "source": rec["source"],
+                    "match_score": round(float(m[1]), 1),
+                }))
+
+    hits.sort(key=lambda item: item[0])
+    extracted: list[dict[str, Any]] = []
+    seen_names: set[str] = set()
+    drug_names: list[str] = []
+    canonical_ingredients: list[str] = []
+
+    for _, item in hits:
+        name = item["matched_name"]
+        if name not in seen_names:
+            seen_names.add(name)
+            extracted.append(item)
+            drug_names.append(name)
+        for ing in item["canonical_ingredients"]:
+            if ing not in canonical_ingredients:
+                canonical_ingredients.append(ing)
+
+    return {
+        "query": text,
+        "extracted": extracted,
+        "drug_names": drug_names,
+        "canonical_ingredients": canonical_ingredients,
     }
 
 

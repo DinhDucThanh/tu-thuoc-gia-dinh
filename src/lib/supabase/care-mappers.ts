@@ -98,9 +98,15 @@ function inferForm(name: string, unit: string, raw?: string | null): DosageForm 
     return raw;
   }
   const source = `${name} ${unit}`.toLowerCase();
-  if (source.includes("gói")) return "sachet";
-  if (/(chai|lọ|ml|siro|sirô|ống)/.test(source)) return "syrup";
-  if (/(nang|omeprazole|augmentin)/.test(source)) return "capsule";
+  if (/(gói|bột pha|cốm|smecta|oresol|acemuc|bio-acimin|trà hòa tan)/.test(source)) {
+    return "sachet";
+  }
+  if (/(chai|lọ|ml|siro|sirô|ống|bổ phế|prospan|dung dịch|hỗn dịch)/.test(source)) {
+    return "syrup";
+  }
+  if (/(nang|omeprazol|esomeprazol|eugica|boganic|cumargold|omega|amlor|cebraton|augmentin)/.test(source)) {
+    return "capsule";
+  }
   return "tablet";
 }
 

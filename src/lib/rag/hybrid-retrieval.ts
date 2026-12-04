@@ -66,12 +66,144 @@ async function diskKeywordFallback(query: string, topK: number): Promise<HybridR
   }
 }
 
+const RERANK_STOPWORDS = new Set([
+  "thuoc",
+  "uong",
+  "dung",
+  "truoc",
+  "nhieu",
+  "khong",
+  "duoc",
+  "chong",
+  "dinh",
+  "ngay",
+  "benh",
+  "nguoi",
+  "loai",
+  "cach",
+  "tranh",
+  "chua",
+  "theo",
+  "huyet",
+  "duong",
+  "giam",
+  "khang",
+  "sinh",
+  "vien",
+  "nhung",
+  "trong",
+  "ngoai",
+  "cung",
+  "phoi",
+  "canh",
+  "luong",
+  "thoi",
+  "diem",
+  "phut",
+  "trieu",
+  "chung",
+  "phan",
+  "tuong",
+  "hoat",
+  "chat",
+  "lieu",
+  "muon",
+  "them",
+  "nhanh",
+  "dieu",
+  "nhom",
+  "tinh",
+  "trang",
+  "kiem",
+  "soat",
+  "nang",
+]);
+
+const RERANK_BIGRAM_STOPWORDS = new Set([
+  "bao nhieu",
+  "the nao",
+  "khong duoc",
+  "uong chung",
+  "chong chi",
+  "chi dinh",
+  "tac dung",
+  "lieu dung",
+  "cach dung",
+  "bao lau",
+  "ngay may",
+]);
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function rerankHybridCandidates(query: string, hits: HybridRagHit[], topK: number): HybridRagHit[] {
+  const rawTokens = normalizeText(query).match(/[a-z0-9]+/g) ?? [];
+  const queryTokens = Array.from(
+    new Set(rawTokens.filter((tok) => tok.length >= 4 && !RERANK_STOPWORDS.has(tok))),
+  );
+  const queryBigrams: string[] = [];
+  for (let i = 0; i < rawTokens.length - 1; i += 1) {
+    const first = rawTokens[i];
+    const second = rawTokens[i + 1];
+    if (first.length >= 3 && second.length >= 3) {
+      const bigram = `${first} ${second}`;
+      if (bigram.length >= 7 && !RERANK_BIGRAM_STOPWORDS.has(bigram)) {
+        queryBigrams.push(bigram);
+      }
+    }
+  }
+  const uniqueBigrams = Array.from(new Set(queryBigrams));
+
+  if (queryTokens.length === 0 && uniqueBigrams.length === 0) {
+    return hits.slice(0, topK);
+  }
+
+  const tokenMatchers = queryTokens.map((tok) => ({
+    tok,
+    regex: new RegExp(`(?:^|\\s)${escapeRegExp(tok)}(?=\\s|$)`),
+  }));
+
+  return hits
+    .map((hit, index) => {
+      const meta = hit.metadata as Record<string, unknown> | undefined;
+      const rawTitle =
+        typeof meta?.drug_title === "string" && meta.drug_title.trim()
+          ? meta.drug_title
+          : hit.title.split("—")[0];
+      const rawGeneric = typeof meta?.generic_name === "string" ? meta.generic_name : "";
+      const cleanHeader = normalizeText(`${rawTitle} ${rawGeneric}`)
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+      const paddedHeader = ` ${cleanHeader} `;
+
+      let titleMatches = 0;
+      for (const matcher of tokenMatchers) {
+        if (matcher.regex.test(cleanHeader)) {
+          titleMatches += 1;
+        }
+      }
+      if (uniqueBigrams.some((bigram) => paddedHeader.includes(` ${bigram} `))) {
+        titleMatches += 1;
+      }
+
+      const rerankScore =
+        hit.rrf_score + (titleMatches > 0 ? 0.012 * Math.min(titleMatches, 2) : 0) + 0.008 * hit.vector_score;
+
+      return { hit, index, rerankScore };
+    })
+    .sort((a, b) => b.rerankScore - a.rerankScore || a.index - b.index)
+    .slice(0, topK)
+    .map((item) => item.hit);
+}
+
 export async function runHybridDrugSearch(
   query: string,
   topK = 5,
   mode: RagSearchMode = "hybrid",
 ): Promise<HybridSearchOutput> {
   const mlBase = getMlApiBaseUrl();
+  const candidateK = mode === "hybrid" ? Math.max(topK * 3, 12) : topK;
 
   // 1. Tạo vector 768d cục bộ rồi thử RPC match_drug_hybrid trên Supabase
   try {
@@ -92,23 +224,24 @@ export async function runHybridDrugSearch(
         const { data, error } = await supabase.rpc("match_drug_hybrid", {
           query_text: query,
           query_embedding: qVec,
-          match_count: topK,
+          match_count: candidateK,
           rrf_k: 60,
           search_mode: mode,
         });
         if (!error && Array.isArray(data) && data.length > 0) {
+          const mapped: HybridRagHit[] = data.map((row) => ({
+            id: String(row.id),
+            title: String(row.title),
+            content: stripLeadingMarkdownHeader(String(row.content)),
+            source: String(row.source ?? "Dược thư Quốc gia Việt Nam"),
+            vector_score: Number(row.vector_score ?? 0),
+            keyword_score: Number(row.keyword_score ?? 0),
+            rrf_score: Number(row.rrf_score ?? 0),
+            metadata: (row.metadata as Record<string, unknown>) ?? {},
+          }));
           return {
             sourceMode: "supabase_hybrid",
-            results: data.map((row) => ({
-              id: String(row.id),
-              title: String(row.title),
-              content: stripLeadingMarkdownHeader(String(row.content)),
-              source: String(row.source ?? "Dược thư Quốc gia Việt Nam"),
-              vector_score: Number(row.vector_score ?? 0),
-              keyword_score: Number(row.keyword_score ?? 0),
-              rrf_score: Number(row.rrf_score ?? 0),
-              metadata: (row.metadata as Record<string, unknown>) ?? {},
-            })),
+            results: mode === "hybrid" ? rerankHybridCandidates(query, mapped, topK) : mapped,
           };
         }
       }
@@ -124,7 +257,7 @@ export async function runHybridDrugSearch(
     const localRes = await fetch(`${mlBase}/api/rag/search-local`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, top_k: topK, mode, rrf_k: 60 }),
+      body: JSON.stringify({ query, top_k: candidateK, mode, rrf_k: 60 }),
       signal: localController.signal,
     }).finally(() => clearTimeout(localTimer));
 
@@ -134,7 +267,11 @@ export async function runHybridDrugSearch(
         const filtered = localJson.results
           .filter((r) => !String(r.id).endsWith("::chunk-0"))
           .map((r) => ({ ...r, content: stripLeadingMarkdownHeader(r.content) }));
-        return { sourceMode: "local_ml_hybrid", results: filtered.length > 0 ? filtered : localJson.results };
+        const baseHits = filtered.length > 0 ? filtered : localJson.results;
+        return {
+          sourceMode: "local_ml_hybrid",
+          results: mode === "hybrid" ? rerankHybridCandidates(query, baseHits, topK) : baseHits.slice(0, topK),
+        };
       }
     }
   } catch {

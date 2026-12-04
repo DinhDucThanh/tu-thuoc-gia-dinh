@@ -146,7 +146,8 @@ async function main() {
     console.log("Đã dọn sạch tài liệu dùng chung cũ (user_id IS NULL) trước khi nạp mới.");
   }
 
-  const batchSize = 24;
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const batchSize = 16;
   let inserted = 0;
   for (let i = 0; i < allChunks.length; i += batchSize) {
     const batch = allChunks.slice(i, i + batchSize);
@@ -163,10 +164,24 @@ async function main() {
       embedding: embeddings[idx],
     }));
 
-    const { error } = await supabase.from("drug_documents").insert(rows);
-    if (error) {
+    let lastErr: string | null = null;
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      try {
+        const { error } = await supabase.from("drug_documents").insert(rows);
+        if (!error) {
+          lastErr = null;
+          break;
+        }
+        lastErr = error.message;
+      } catch (err) {
+        lastErr = err instanceof Error ? err.message : String(err);
+      }
+      if (attempt < 4) await sleep(1000 * attempt);
+    }
+
+    if (lastErr) {
       throw new Error(
-        `Lỗi ghi vào drug_documents (batch ${i}): ${error.message}. ` +
+        `Lỗi ghi vào drug_documents (batch ${i}): ${lastErr}. ` +
           `Nếu bật RLS không dùng SUPABASE_SERVICE_ROLE_KEY, hãy truyền INGEST_EMAIL + INGEST_PASSWORD hoặc chạy trực tiếp bằng service role.`,
       );
     }

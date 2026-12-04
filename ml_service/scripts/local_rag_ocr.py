@@ -180,6 +180,120 @@ def search_local_hybrid_rag(
     return results[:top_k]
 
 
+def _extract_volume_ml(text: str) -> int | None:
+    if not text:
+        return None
+    for m in re.finditer(r"\b(\d{2,3})\s*ml\b", text, flags=re.IGNORECASE):
+        prefix = text[: m.start()].rstrip()
+        if prefix.endswith("/"):
+            continue
+        val = int(m.group(1))
+        if 20 <= val <= 500:
+            return val
+    return None
+
+
+def _extract_count(text: str, pattern: str) -> int | None:
+    if not text:
+        return None
+    m = re.search(pattern, text, flags=re.IGNORECASE)
+    if not m:
+        return None
+    val = int(m.group(1))
+    return val if 1 <= val <= 500 else None
+
+
+def _extract_pill_count(text: str) -> int | None:
+    if not text:
+        return None
+    blister = re.search(r"(\d+)\s*(?:vỉ|vi)\s*[x×*]\s*(\d+)\s*(?:viên|vien)\b", text, flags=re.IGNORECASE)
+    if blister:
+        total = int(blister.group(1)) * int(blister.group(2))
+        if 1 <= total <= 500:
+            return total
+    return _extract_count(text, r"(\d+)\s*(?:viên|vien|tablets?|capsules?)\b")
+
+
+def _classify_dosage_form(form_norm: str, text_norm: str) -> str:
+    for probe in (form_norm, text_norm):
+        if not probe:
+            continue
+        if re.search(r"\b(?:siro|syrup)\b", probe):
+            return "syrup"
+        if "bot pha tiem" not in probe and re.search(
+            r"\b(?:goi|bot pha|bot uong|com pha|tra hoa tan|tra tui loc)\b", probe
+        ):
+            return "sachet"
+        if re.search(r"\b(?:vien nang|nang cung|nang mem|capsule)\b", probe) or re.search(r"\bnang\b", probe):
+            return "capsule"
+        if re.search(r"\b(?:vien nen|vien bao|vien ngam|vien sui|vien hoan|tablet)\b", probe):
+            return "tablet"
+        if "bot pha tiem" not in probe and re.search(r"\b(?:bot|com|tra)\b", probe):
+            return "sachet"
+        if re.search(r"\b(?:dung dich|hon dich|cao long|dich chiet)\b", probe):
+            if re.search(r"\bgoi\b", form_norm) or re.search(r"\bgoi\b", text_norm):
+                return "sachet"
+            return "syrup"
+        if re.search(r"\bvien\b", probe):
+            return "tablet"
+        if re.search(r"\b(?:chai|lo|ong)\b", probe):
+            return "syrup"
+    if _extract_volume_ml(text_norm) is not None:
+        return "syrup"
+    return "tablet"
+
+
+def _infer_dosage_and_stock(full_text: str, best: dict[str, Any] | None) -> dict[str, Any]:
+    """Suy dạng bào chế, đơn vị tính, số lượng tồn gợi ý và ngưỡng nhắc sắp hết từ danh mục & OCR."""
+    raw_form = best.get("dang_bao_che", "") if best else ""
+    matched_name = best.get("matched_name", "") if best else ""
+    ham_luong = best.get("ham_luong", "") if best else ""
+    dong_goi = best.get("dong_goi", "") if best else ""
+
+    form_norm = normalize_vn_text(f"{raw_form} {matched_name}")
+    text_norm = normalize_vn_text(full_text)
+    dosage_form = _classify_dosage_form(form_norm, text_norm)
+
+    if dosage_form == "syrup":
+        qty = _extract_volume_ml(full_text) or _extract_volume_ml(ham_luong) or _extract_volume_ml(dong_goi) or 125
+        min_stock = max(15, round(qty * 0.2 / 5) * 5)
+        return {
+            "dosageForm": "syrup",
+            "quantity": qty,
+            "unit": "ml",
+            "minStockAlert": min_stock,
+            "usageInstructions": "Lắc đều chai trước khi dùng, đong đúng lượng ml theo chỉ dẫn trên vỏ hoặc bác sĩ.",
+        }
+
+    if dosage_form == "sachet":
+        qty = (
+            _extract_count(full_text, r"(\d+)\s*(?:gói|goi|sachets?|packets?)\b")
+            or _extract_count(dong_goi, r"(\d+)\s*(?:gói|goi)\b")
+            or 10
+        )
+        return {
+            "dosageForm": "sachet",
+            "quantity": qty,
+            "unit": "gói",
+            "minStockAlert": 4,
+            "usageInstructions": "Hòa tan gói thuốc với nước ấm theo hướng dẫn trên vỏ hộp hoặc chỉ định bác sĩ.",
+        }
+
+    qty = _extract_pill_count(full_text) or _extract_pill_count(dong_goi) or 20
+    usage = (
+        "Nuốt nguyên viên với nước, không bẻ vỏ nang; kiểm tra lại liều dùng theo chỉ định bác sĩ."
+        if dosage_form == "capsule"
+        else "Kiểm tra lại liều dùng in trên vỏ hộp hoặc theo chỉ định bác sĩ."
+    )
+    return {
+        "dosageForm": dosage_form,
+        "quantity": qty,
+        "unit": "viên",
+        "minStockAlert": 5,
+        "usageInstructions": usage,
+    }
+
+
 def scan_medicine_image_bytes(image_bytes: bytes) -> dict[str, Any]:
     """Đọc ảnh vỏ hộp/toa thuốc bằng RapidOCR và chuẩn hóa sang danh mục thuốc VN."""
     img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
@@ -228,7 +342,6 @@ def scan_medicine_image_bytes(image_bytes: bytes) -> dict[str, Any]:
         full_text,
         flags=re.IGNORECASE,
     )
-    qty_m = re.search(r"(\d+)\s*(?:viên|gói|ống|chai|lọ|tablets?|capsules?)\b", full_text, flags=re.IGNORECASE)
 
     expiry_iso = ""
     if expiry_m:
@@ -246,6 +359,8 @@ def scan_medicine_image_bytes(image_bytes: bytes) -> dict[str, Any]:
     detected_name = best["matched_name"] if best else (raw_lines[0] if raw_lines else "")
     generic = ", ".join(best["canonical_ingredients"]) if best else ""
     category = best["nhom_thuoc"] if best and best.get("nhom_thuoc") else "Thuốc gia đình"
+    best_strength = best.get("ham_luong", "") if best and re.search(r"\d", best.get("ham_luong", "")) else ""
+    stock_info = _infer_dosage_and_stock(full_text, best)
 
     return {
         "ocr_lines": raw_lines,
@@ -256,11 +371,13 @@ def scan_medicine_image_bytes(image_bytes: bytes) -> dict[str, Any]:
             "genericName": generic,
             "category": category,
             "mainPurpose": f"Nhóm {category} ({generic})" if generic else category,
-            "strength": strength_m.group(1) if strength_m else "",
-            "quantity": int(qty_m.group(1)) if qty_m else 10,
-            "unit": "viên",
+            "dosageForm": stock_info["dosageForm"],
+            "strength": strength_m.group(1) if strength_m else best_strength,
+            "quantity": stock_info["quantity"],
+            "unit": stock_info["unit"],
+            "minStockAlert": stock_info["minStockAlert"],
             "expiryDate": expiry_iso,
-            "usageInstructions": "Kiểm tra lại liều dùng in trên vỏ hộp hoặc theo chỉ định bác sĩ.",
+            "usageInstructions": stock_info["usageInstructions"],
         },
         "confidence": float(best.get("match_score", 0.0)) if best else 0.0,
     }

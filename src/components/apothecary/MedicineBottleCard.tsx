@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, MapPin, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { DosageFormSvg, getDosageFormLabel, inferDosageForm } from "@/components/illustrations/DosageFormSvg";
+import { formatCardStockExtra, formatQuantityValue, getCardStockReferenceMax } from "@/lib/apothecary/dosage-stock";
 import { formatDateVN, getDaysUntilExpiry } from "@/lib/mock-data/medicines-data";
 import { cn } from "@/lib/utils";
 import type { FamilyMember, Medicine } from "@/types/medical";
@@ -13,44 +14,30 @@ interface MedicineBottleCardProps {
   onDelete: (id: string) => void;
 }
 
-function matchesMemberAllergy(
-  medicine: Medicine,
-  member: FamilyMember | null,
-): string | null {
+function matchesMemberAllergy(medicine: Medicine, member: FamilyMember | null): string | null {
   if (!member) return null;
   const haystack = `${medicine.name} ${medicine.genericName}`.toLowerCase();
   for (const allergen of member.allergies) {
     const token = allergen.toLowerCase();
     if (haystack.includes(token)) return allergen;
-    if (token === "penicillin" && haystack.includes("amoxicillin")) {
-      return "Penicillin";
-    }
+    if (token === "penicillin" && haystack.includes("amoxicillin")) return "Penicillin";
   }
   return null;
 }
 
 /** Thẻ thuốc trên kệ Apothecary: dạng bào chế, tồn kho thật và nhãn sắp hết hạn ≤ 30 ngày. */
-export function MedicineBottleCard({
-  medicine,
-  activeMember,
-  todayIso,
-  onEdit,
-  onDelete,
-}: MedicineBottleCardProps) {
+export function MedicineBottleCard({ medicine, activeMember, todayIso, onEdit, onDelete }: MedicineBottleCardProps) {
   const daysLeft = getDaysUntilExpiry(medicine.expiryDate, todayIso);
   const hasExpiry = Boolean(medicine.expiryDate);
   const isExpired = hasExpiry && daysLeft <= 0;
   const isExpiringSoon = hasExpiry && daysLeft > 0 && daysLeft <= 30;
   const isLowStock = medicine.quantity <= medicine.minStockAlert;
-  const dosageForm =
-    medicine.dosageForm ?? inferDosageForm(medicine.name, medicine.unit);
+  const dosageForm = medicine.dosageForm ?? inferDosageForm(medicine.name, medicine.unit);
   const matchedAllergy = matchesMemberAllergy(medicine, activeMember);
 
-  const stockMax = Math.max(medicine.quantity, medicine.minStockAlert * 4, 1);
-  const stockPercent = Math.min(
-    100,
-    Math.max(8, Math.round((medicine.quantity / stockMax) * 100)),
-  );
+  const stockMax = getCardStockReferenceMax(dosageForm, medicine.quantity, medicine.minStockAlert, medicine.strength);
+  const stockExtra = formatCardStockExtra(dosageForm, medicine.quantity, medicine.unit);
+  const stockPercent = Math.min(100, Math.max(8, Math.round((medicine.quantity / stockMax) * 100)));
 
   return (
     <article
@@ -125,7 +112,10 @@ export function MedicineBottleCard({
                   isLowStock ? "text-[#C85A32]" : "text-[#1B4332]",
                 )}
               >
-                {medicine.quantity} {medicine.unit}
+                {formatQuantityValue(medicine.quantity)} {medicine.unit}
+                {stockExtra ? (
+                  <span className="ml-1 text-[12px] font-medium text-[#425449]">({stockExtra})</span>
+                ) : null}
               </span>
             </div>
             <div

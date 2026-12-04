@@ -2,6 +2,7 @@ import {
   DosageFormSvg,
   getDosageFormLabel,
 } from "@/components/illustrations/DosageFormSvg";
+import { DOSAGE_STOCK_CONFIG } from "@/lib/apothecary/dosage-stock";
 import { cn } from "@/lib/utils";
 import type { DosageForm } from "@/types/medical";
 
@@ -30,6 +31,9 @@ export function DosageFormPicker({ value, onSelect }: DosageFormPickerProps) {
           <p className="font-serif text-[16px] font-semibold text-[#14281D]">
             {getDosageFormLabel(value)}
           </p>
+          <p className="text-[12px] font-medium text-[#425449]">
+            {DOSAGE_STOCK_CONFIG[value].pickerHint}
+          </p>
         </div>
       </div>
       <div className="grid grid-cols-4 gap-1.5">
@@ -39,7 +43,7 @@ export function DosageFormPicker({ value, onSelect }: DosageFormPickerProps) {
             type="button"
             onClick={() => onSelect(opt.id)}
             className={cn(
-              "min-h-[34px] rounded-lg px-2 text-[12px] font-semibold transition-colors",
+              "min-h-[38px] rounded-lg px-2 text-[12px] font-semibold transition-colors",
               value === opt.id
                 ? "bg-[#14281D] text-[#FFFDF9]"
                 : "bg-[#FFFDF9] text-[#425449] hover:bg-[#EFECE4]",

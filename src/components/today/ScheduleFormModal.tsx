@@ -2,15 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { inferDosageForm } from "@/components/illustrations/DosageFormSvg";
 import { ApothecaryDialog } from "@/components/ui/apothecary-dialog";
 import { ApothecaryInput } from "@/components/ui/apothecary-field";
 import { Button } from "@/components/ui/button";
-import type {
-  FamilyMember,
-  MedicationSchedule,
-  Medicine,
-  ScheduleDraft,
-} from "@/types/medical";
+import { DOSAGE_STOCK_CONFIG } from "@/lib/apothecary/dosage-stock";
+import { cn } from "@/lib/utils";
+import type { DosageForm, FamilyMember, MedicationSchedule, Medicine, ScheduleDraft } from "@/types/medical";
 import { ScheduleTimePicker } from "./ScheduleTimePicker";
 
 interface ScheduleFormModalProps {
@@ -22,36 +20,35 @@ interface ScheduleFormModalProps {
   onSave: (draft: ScheduleDraft) => Promise<void>;
 }
 
-const MEAL_OPTIONS: MedicationSchedule["mealRelation"][] = [
-  "Trước ăn",
-  "Sau ăn",
-  "Trong bữa ăn",
-  "Bất kỳ",
-];
+const MEAL_OPTIONS: MedicationSchedule["mealRelation"][] = ["Trước ăn", "Sau ăn", "Trong bữa ăn", "Bất kỳ"];
+
+function resolveForm(med?: Medicine): DosageForm {
+  if (!med) return "tablet";
+  return med.dosageForm ?? inferDosageForm(med.name, med.unit);
+}
 
 /** Hộp thoại tạo lịch uống thuốc gắn thành viên với thuốc thật trong tủ. */
-export function ScheduleFormModal({
-  open,
-  onClose,
-  members,
-  medicines,
-  defaultMemberId,
-  onSave,
-}: ScheduleFormModalProps) {
+export function ScheduleFormModal({ open, onClose, members, medicines, defaultMemberId, onSave }: ScheduleFormModalProps) {
+  const initialForm = resolveForm(medicines[0]);
   const [familyMemberId, setFamilyMemberId] = React.useState(defaultMemberId || members[0]?.id || "");
   const [medicineId, setMedicineId] = React.useState(medicines[0]?.id || "");
-  const [dosageAmount, setDosageAmount] = React.useState(1);
-  const [dosageUnit, setDosageUnit] = React.useState(medicines[0]?.unit || "viên");
+  const [dosageAmount, setDosageAmount] = React.useState(DOSAGE_STOCK_CONFIG[initialForm].defaultDoseAmount);
+  const [dosageUnit, setDosageUnit] = React.useState(medicines[0]?.unit || DOSAGE_STOCK_CONFIG[initialForm].unit);
   const [mealRelation, setMealRelation] = React.useState<MedicationSchedule["mealRelation"]>("Sau ăn");
   const [timesOfDay, setTimesOfDay] = React.useState<string[]>(["08:00"]);
   const [notes, setNotes] = React.useState("");
   const [saving, setSaving] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
+  const selectedMedicine = medicines.find((m) => m.id === medicineId) ?? medicines[0];
+  const selectedForm = resolveForm(selectedMedicine);
+
   const handleSelectMedicine = (nextId: string) => {
     setMedicineId(nextId);
     const chosen = medicines.find((m) => m.id === nextId);
-    if (chosen?.unit) setDosageUnit(chosen.unit);
+    const nextForm = resolveForm(chosen);
+    setDosageUnit(chosen?.unit || DOSAGE_STOCK_CONFIG[nextForm].unit);
+    setDosageAmount(DOSAGE_STOCK_CONFIG[nextForm].defaultDoseAmount);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -132,11 +129,11 @@ export function ScheduleFormModal({
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="mb-1 block text-[14px] font-semibold text-[#14281D]">Liều mỗi lần</label>
-              <ApothecaryInput type="number" min={0.5} step="0.5" value={dosageAmount} onChange={(e) => setDosageAmount(Number(e.target.value) || 1)} />
+              <ApothecaryInput type="number" min={0.5} step="0.5" value={dosageAmount} onChange={(e) => setDosageAmount(Math.max(0.5, Number(e.target.value) || 0.5))} />
             </div>
             <div>
               <label className="mb-1 block text-[14px] font-semibold text-[#14281D]">Đơn vị</label>
-              <ApothecaryInput value={dosageUnit} onChange={(e) => setDosageUnit(e.target.value)} />
+              <ApothecaryInput value={dosageUnit} readOnly className="cursor-default bg-[#F7F5F0] font-semibold text-[#425449]" />
             </div>
             <div>
               <label className="mb-1 block text-[14px] font-semibold text-[#14281D]">Bữa ăn</label>
@@ -144,6 +141,25 @@ export function ScheduleFormModal({
                 {MEAL_OPTIONS.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
               </select>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[12px] font-semibold text-[#425449]">Chọn nhanh liều:</span>
+            {DOSAGE_STOCK_CONFIG[selectedForm].quickDoses.map((opt) => (
+              <button
+                key={opt.label}
+                type="button"
+                onClick={() => setDosageAmount(opt.amount)}
+                className={cn(
+                  "min-h-[34px] rounded-lg px-2.5 text-[12px] font-bold transition-colors",
+                  dosageAmount === opt.amount
+                    ? "bg-[#14281D] text-[#FFFDF9]"
+                    : "bg-[#F7F5F0] text-[#425449] hover:bg-[#EFECE4]",
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
 
           <ScheduleTimePicker timesOfDay={timesOfDay} onChange={setTimesOfDay} />

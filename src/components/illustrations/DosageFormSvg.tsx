@@ -18,9 +18,15 @@ const FORM_LABEL: Record<DosageForm, string> = {
 /** Xác định dạng bào chế trực quan từ tên thuốc và đơn vị tính. */
 export function inferDosageForm(medicineName: string, unit: string): DosageForm {
   const source = `${medicineName} ${unit}`.toLowerCase();
-  if (source.includes("gói")) return "sachet";
-  if (/(chai|lọ|ml|siro|sirô|ống)/.test(source)) return "syrup";
-  if (/(nang|omeprazole|augmentin)/.test(source)) return "capsule";
+  if (/(gói|bột pha|cốm|smecta|oresol|acemuc|bio-acimin|trà hòa tan)/.test(source)) {
+    return "sachet";
+  }
+  if (/(chai|lọ|ml|siro|sirô|ống|bổ phế|prospan|dung dịch|hỗn dịch)/.test(source)) {
+    return "syrup";
+  }
+  if (/(nang|omeprazol|esomeprazol|eugica|boganic|cumargold|omega|amlor|cebraton|augmentin)/.test(source)) {
+    return "capsule";
+  }
   return "tablet";
 }
 

@@ -13,6 +13,7 @@ import {
   inferDosageForm,
 } from "@/components/illustrations/DosageFormSvg";
 import { Button } from "@/components/ui/button";
+import { formatDoseTextWithHint } from "@/lib/apothecary/dosage-stock";
 import type { DosageForm, FamilyMember, MedicationSchedule } from "@/types/medical";
 
 interface NextDoseTicketProps {
@@ -125,7 +126,7 @@ export function NextDoseTicket({
 
             <div className="flex flex-wrap gap-2 pt-0.5">
               <span className="rounded-xl bg-[#E6EFE9] px-3 py-1 text-[14px] font-bold text-[#14281D]">
-                Uống {nextDose.dosageText}
+                Uống {formatDoseTextWithHint(nextDose.dosageAmount, nextDose.unit)}
               </span>
               <span className="rounded-xl bg-[#EFECE4] px-3 py-1 text-[14px] font-semibold text-[#14281D]">
                 {nextDose.mealRelation}

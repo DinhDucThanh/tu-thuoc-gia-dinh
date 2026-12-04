@@ -1,11 +1,14 @@
-"""Tạo bộ 56 tài liệu Dược thư chuẩn Markdown (5 mục cố định) trong data/drugs/ phục vụ Hybrid RAG."""
+"""Tạo trọn bộ tài liệu Dược thư chuẩn Markdown (5 mục cố định) trong data/drugs/ phục vụ Hybrid RAG."""
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DRUGS_DIR = PROJECT_ROOT / "data" / "drugs"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vn_drug_docs_extended import EXTENDED_DRUG_DOCS  # noqa: E402
 
 # Định dạng tuple: (slug, title, active_ingredients, category, source, uses, dosage, contraindications, side_effects, interactions_storage)
 DRUG_DOCS: list[tuple[str, str, str, str, str, str, str, str, str, str]] = [
@@ -362,7 +365,10 @@ DRUG_DOCS: list[tuple[str, str, str, str, str, str, str, str, str, str]] = [
 
 def main() -> None:
     DRUGS_DIR.mkdir(parents=True, exist_ok=True)
-    for slug, title, active, cat, src, uses, dosage, contra, side, inter in DRUG_DOCS:
+    all_docs = [*DRUG_DOCS, *EXTENDED_DRUG_DOCS]
+    slugs = [d[0] for d in all_docs]
+    assert len(slugs) == len(set(slugs)), "Phát hiện slug bị trùng giữa DRUG_DOCS và EXTENDED_DRUG_DOCS!"
+    for slug, title, active, cat, src, uses, dosage, contra, side, inter in all_docs:
         md = (
             f"# {title}\n\n"
             f"- Hoạt chất: {active}\n"
@@ -375,7 +381,7 @@ def main() -> None:
             f"## 5. Tương tác thuốc & Lưu ý bảo quản\n{inter}\n"
         )
         (DRUGS_DIR / f"{slug}.md").write_text(md, encoding="utf-8")
-    print(f"Đã tạo thành công {len(DRUG_DOCS)} tài liệu thuốc chuẩn Markdown trong {DRUGS_DIR}")
+    print(f"Đã tạo thành công {len(all_docs)} tài liệu thuốc chuẩn Markdown trong {DRUGS_DIR}")
 
 
 if __name__ == "__main__":

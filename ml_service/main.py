@@ -26,7 +26,7 @@ CHARTS_DIR = APP_DIR / "charts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from drug_normalizer import check_duplicate_ingredients, resolve_vn_drug  # noqa: E402
+from drug_normalizer import check_duplicate_ingredients, extract_drugs_from_query, resolve_vn_drug  # noqa: E402
 from local_rag_ocr import (  # noqa: E402
     EMBED_MODEL_NAME,
     embed_texts,
@@ -145,6 +145,10 @@ app.add_middleware(
 class NormalizeDrugRequest(BaseModel):
     drug_name: str | None = None
     drugs: list[str] | None = None
+
+
+class ExtractDrugsRequest(BaseModel):
+    query: str
 
 
 class AdherenceRequest(BaseModel):
@@ -266,6 +270,13 @@ def normalize_drug(req: NormalizeDrugRequest) -> dict[str, Any]:
         "duplicates": dup_res["duplicates"],
         "top_factors_vi": top_factors[:3],
     }
+
+
+@app.post("/api/ml/extract-drugs")
+def extract_drugs(req: ExtractDrugsRequest) -> dict[str, Any]:
+    if not req.query.strip():
+        return {"query": req.query, "extracted": [], "drug_names": [], "canonical_ingredients": []}
+    return extract_drugs_from_query(req.query)
 
 
 @app.post("/api/ml/predict-adherence")

@@ -285,6 +285,27 @@ function respondStaticSse(payload: Record<string, unknown>, streamMode?: boolean
   });
 }
 
+async function extractDrugsViaMl(query: string): Promise<{ drugNames: string[]; ingredients: string[] }> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch(`${getMlApiBaseUrl()}/api/ml/extract-drugs`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timer));
+    if (!res.ok) return { drugNames: [], ingredients: [] };
+    const data = (await res.json()) as { drug_names?: string[]; canonical_ingredients?: string[] };
+    return {
+      drugNames: Array.isArray(data.drug_names) ? data.drug_names : [],
+      ingredients: Array.isArray(data.canonical_ingredients) ? data.canonical_ingredients : [],
+    };
+  } catch {
+    return { drugNames: [], ingredients: [] };
+  }
+}
+
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as ChatRequestPayload;
   const question = (body.question ?? "").trim();
@@ -296,7 +317,9 @@ export async function POST(req: Request) {
   const medicines = body.medicines ?? [];
   const history = Array.isArray(body.history) ? body.history : [];
   const qLower = question.toLowerCase();
-  const queryDrugs = extractMentionedDrugsFromQuery(qLower);
+  const mlExtract = await extractDrugsViaMl(question);
+  const queryDrugs = Array.from(new Set([...extractMentionedDrugsFromQuery(qLower), ...mlExtract.drugNames]));
+  const extractedIngredients = mlExtract.ingredients;
   const isCabinetQuery = isCabinetOrMemberConditionQuery(qLower, queryDrugs.length > 0, member);
 
   const cabinetAnalysis = isCabinetQuery && medicines.length > 0 ? analyzeCabinetForMember(question, member, medicines) : null;
@@ -342,16 +365,18 @@ export async function POST(req: Request) {
     }
   } else {
     const lastUserMsg = [...history].reverse().find((m) => m.role === "user" && m.content.trim())?.content.trim();
-    const ragQuery =
+    const baseRagQuery =
       history.length > 0 && queryDrugs.length === 0 && question.length < 90 && lastUserMsg
         ? `${lastUserMsg.slice(0, 140)} ${question}`
         : question;
+    const missingIngredients = extractedIngredients.filter((ing) => !qLower.includes(ing.toLowerCase()));
+    const ragQuery = missingIngredients.length > 0 ? `${baseRagQuery} ${missingIngredients.join(" ")}` : baseRagQuery;
     const ragRaw = await runHybridDrugSearch(ragQuery, 4, "hybrid");
     sourceModeLabel = ragRaw.sourceMode;
     finalHits = ragRaw.results;
   }
 
-  if (!isMedicalOrCabinetQuery(qLower, finalHits, medicines)) {
+  if (!isMedicalOrCabinetQuery(qLower, finalHits, medicines, queryDrugs.length)) {
     return respondStaticSse({
       engine: "guardrail_reject",
       content: "Tôi là Trợ lý Dược sĩ của hệ thống Tủ Thuốc Gia Đình, chỉ hỗ trợ tra cứu thông tin thuốc, liều dùng, tương tác thuốc và theo dõi lịch uống thuốc dựa trên Dược thư Quốc gia VN.",
@@ -384,7 +409,7 @@ export async function POST(req: Request) {
     }
   }
 
-  const safetyAlert = checkMemberSafety(qLower, member) ?? resolveDdiSafetyAlert(ddiRes);
+  const safetyAlert = checkMemberSafety(qLower, member, extractedIngredients) ?? resolveDdiSafetyAlert(ddiRes);
   const contextBlock = finalHits.slice(0, 3).map((h, i) => `[Tài liệu ${i + 1}: ${h.title}]\n${cleanExcerptText(h.content)}`).join("\n\n");
   const systemPrompt =
     "Bạn là Trợ lý Dược sĩ AI của Tủ Thuốc Gia Đình. LUÔN trả lời bằng 100% tiếng Việt chuẩn có dấu; TUYỆT ĐỐI KHÔNG dùng bất kỳ từ tiếng Anh, tiếng Indonesia/Malay (như bisa, tidak, atau, untuk, dengan) hay chữ Hán. Viết chính xác tuyệt đối tên thành viên và tên thuốc. KHÔNG lặp lại tiêu đề 'Câu hỏi hiện tại' hay thuật ngữ kỹ thuật trong câu trả lời. Nếu có 'Phân tích đối chiếu Tủ thuốc', bắt buộc tuân thủ đúng từng mục: KHÔNG gán công dụng thuốc bệnh khác cho bệnh đang hỏi, và KHÔNG nói thuốc đang có trong tủ là không có trong tủ.";

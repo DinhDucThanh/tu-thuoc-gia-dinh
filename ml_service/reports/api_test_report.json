@@ -1,5 +1,5 @@
 {
-  "tested_at_utc": "2026-12-04T08:13:30.957021+00:00",
+  "tested_at_utc": "2026-12-04T10:17:21.986489+00:00",
   "base_url": "http://127.0.0.1:8000",
   "cases": {
     "health_and_metrics": {
@@ -30,6 +30,9 @@
             "Paracetamol"
           ],
           "nhom_thuoc": "Giảm đau - Hạ sốt - Kháng viêm",
+          "dang_bao_che": "Viên nén",
+          "ham_luong": "500mg",
+          "dong_goi": "",
           "is_herbal": false,
           "so_dang_ky": "",
           "ddi_ingredients": [
@@ -52,6 +55,9 @@
             "Phenylephrine"
           ],
           "nhom_thuoc": "Hô hấp - Dị ứng",
+          "dang_bao_che": "Viên nén",
+          "ham_luong": "500mg/2mg/10mg",
+          "dong_goi": "",
           "is_herbal": false,
           "so_dang_ky": "",
           "ddi_ingredients": [
@@ -128,6 +134,9 @@
             "Aspirin"
           ],
           "nhom_thuoc": "Tim mạch - Huyết áp",
+          "dang_bao_che": "Viên nén bao tan trong ruột",
+          "ham_luong": "81mg",
+          "dong_goi": "",
           "is_herbal": false,
           "so_dang_ky": "",
           "ddi_ingredients": [
@@ -148,6 +157,9 @@
             "Polyscias fruticosa"
           ],
           "nhom_thuoc": "Dược liệu - Đông y",
+          "dang_bao_che": "Viên bao phim",
+          "ham_luong": "5mg/150mg",
+          "dong_goi": "",
           "is_herbal": true,
           "so_dang_ky": "",
           "ddi_ingredients": [
@@ -243,6 +255,9 @@
               "Amlodipine"
             ],
             "nhom_thuoc": "Tim mạch - Huyết áp",
+            "dang_bao_che": "Viên nang cứng",
+            "ham_luong": "5mg",
+            "dong_goi": "",
             "is_herbal": false,
             "so_dang_ky": "",
             "ddi_ingredients": [
@@ -261,6 +276,9 @@
               "Omeprazole"
             ],
             "nhom_thuoc": "Tiêu hóa - Dạ dày",
+            "dang_bao_che": "Viên nang cứng",
+            "ham_luong": "20mg",
+            "dong_goi": "",
             "is_herbal": false,
             "so_dang_ky": "",
             "ddi_ingredients": [
@@ -279,6 +297,9 @@
               "Paracetamol"
             ],
             "nhom_thuoc": "Giảm đau - Hạ sốt - Kháng viêm",
+            "dang_bao_che": "Viên nén bao phim",
+            "ham_luong": "500 mg",
+            "dong_goi": "chai 100 viên, chai 200 viên, chai 500 viên, hộp 10 vỉ x 10 viên; hộp 50 vỉ x 10 viên",
             "is_herbal": false,
             "so_dang_ky": "893100110026",
             "ddi_ingredients": [
@@ -373,6 +394,9 @@
               "Polyscias fruticosa"
             ],
             "nhom_thuoc": "Dược liệu - Đông y",
+            "dang_bao_che": "Viên bao phim",
+            "ham_luong": "5mg/150mg",
+            "dong_goi": "",
             "is_herbal": true,
             "so_dang_ky": "",
             "ddi_ingredients": [

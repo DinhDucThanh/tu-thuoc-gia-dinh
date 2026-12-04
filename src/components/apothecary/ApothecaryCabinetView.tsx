@@ -147,11 +147,12 @@ export function ApothecaryCabinetView() {
       )}
 
       <MedicineFormModal
-        key={editingMedicine?.id ?? (prefillData ? "scan-prefill" : "new-med")}
+        key={editingMedicine?.id ?? (prefillData ? `scan-${prefillData.name ?? ""}-${prefillData.dosageForm ?? ""}-${prefillData.quantity ?? ""}` : "new-med")}
         open={formOpen}
         onClose={() => {
           setFormOpen(false);
           setEditingMedicine(null);
+          setPrefillData(null);
         }}
         mode={editingMedicine ? "edit" : "add"}
         initialData={editingMedicine ?? prefillData}

@@ -60,18 +60,23 @@ export function extractMentionedDrugsFromQuery(qLower: string): string[] {
   return matched;
 }
 
-export function checkMemberSafety(qLower: string, member: FamilyMember | null | undefined): ChatSafetyAlert | undefined {
+export function checkMemberSafety(
+  qLower: string,
+  member: FamilyMember | null | undefined,
+  extraIngredients: string[] = [],
+): ChatSafetyAlert | undefined {
   if (!member) return undefined;
   const allergies = member.allergies ?? [];
   const chronic = member.chronicConditions ?? [];
   const label = member.shortName || member.name;
+  const safetyHaystack = `${qLower} ${extraIngredients.join(" ").toLowerCase()}`;
 
-  const directAllergy = allergies.find((a) => qLower.includes(a.toLowerCase()));
+  const directAllergy = allergies.find((a) => safetyHaystack.includes(a.toLowerCase()));
   const betaLactamCross =
-    /(augmentin|klamentin|amoxicillin|ampicillin|penicillin|cefixime|cefuroxime|cephalexin)/.test(qLower) &&
+    /(augmentin|klamentin|amoxicillin|ampicillin|penicillin|cefixime|cefuroxime|cephalexin)/.test(safetyHaystack) &&
     allergies.some((a) => a.toLowerCase().includes("penicillin"));
   const nsaidAllergy =
-    /(aspirin|ibuprofen|diclofenac|meloxicam|celecoxib|alaxan)/.test(qLower) &&
+    /(aspirin|ibuprofen|diclofenac|meloxicam|celecoxib|etoricoxib|alaxan)/.test(safetyHaystack) &&
     allergies.some((a) => /(aspirin|nsaid)/.test(a.toLowerCase()));
 
   if (directAllergy || betaLactamCross || nsaidAllergy) {
@@ -83,7 +88,7 @@ export function checkMemberSafety(qLower: string, member: FamilyMember | null | 
     };
   }
 
-  const heavyNsaidOrSteroid = /(ibuprofen|aspirin|diclofenac|meloxicam|celecoxib|alaxan|voltaren|medrol|methylprednisolone|cam thảo|bảo thanh)/.test(qLower);
+  const heavyNsaidOrSteroid = /(ibuprofen|aspirin|diclofenac|meloxicam|celecoxib|etoricoxib|alaxan|voltaren|medrol|methylprednisolone|cam thảo|bảo thanh)/.test(safetyHaystack);
   const vulnerableChronic = chronic.some((c) => /(dạ dày|loét|trào ngược|huyết áp|suy thận|hen)/.test(c.toLowerCase()));
   if (heavyNsaidOrSteroid && vulnerableChronic && !qLower.includes("khi nào cần hỏi")) {
     return {
@@ -123,7 +128,13 @@ export function resolveDdiSafetyAlert(ddiRes: DdiResponseShape | null): ChatSafe
   return undefined;
 }
 
-export function isMedicalOrCabinetQuery(qLower: string, hits: HybridRagHit[], medicines: Medicine[]): boolean {
+export function isMedicalOrCabinetQuery(
+  qLower: string,
+  hits: HybridRagHit[],
+  medicines: Medicine[],
+  extractedDrugsCount = 0,
+): boolean {
+  if (extractedDrugsCount > 0) return true;
   const medKeywords = /(?<![\p{L}\p{N}])(?:thuốc|liều|uống|đau|sốt|ho|viêm|bệnh|nhức|cảm|cúm|nôn|tiêu chảy|táo bón|mất ngủ|vitamin|thảo dược|bác sĩ|dược sĩ|dược thư|chống chỉ định|tác dụng phụ|dạ dày|huyết áp|tiểu đường|dị ứng|tương tác|hạn dùng|bảo quản|quên thuốc|quên liều|quên cữ|bỏ liều|cữ|tủ thuốc|hoạt chất|kháng sinh|giảm đau|hạ sốt|ginkgo|hoạt huyết|paracetamol|hapacol|panadol|tiffy|decolgen|alaxan|ibuprofen|diclofenac|meloxicam|celecoxib|aspirin|warfarin|clopidogrel|plavix|augmentin|klamentin|amoxicillin|azithromycin|cefixime|cefuroxime|cephalexin|ciprofloxacin|levofloxacin|clarithromycin|metronidazole|omeprazole|esomeprazole|pantoprazole|gaviscon|phosphalugel|yumangel|smecta|berberin|loperamide|domperidone|enterogermina|oresol|amlodipine|coversyl|perindopril|losartan|bisoprolol|concor|furosemide|atorvastatin|rosuvastatin|metformin|glucophage|gliclazide|diamicron|levothyroxine|allopurinol|medrol|methylprednisolone|acetylcysteine|ambroxol|eugica|bảo thanh|salbutamol|fexofenadine|loratadine|boganic|cumargold|curcumin|no-spa)(?![\p{L}\p{N}])/u;
   if (medKeywords.test(qLower)) return true;
   if (medicines.some((m) => qLower.includes(m.name.toLowerCase().split(" ")[0]))) return true;
