@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-04T08:15:37.873Z",
+  "generated_at_utc": "2026-12-04T09:39:14.279Z",
   "base_url": "http://127.0.0.1:3000",
   "total_questions": 50,
   "breakdown": {
@@ -18,7 +18,7 @@
       "context_precision_at_3_pct": 95,
       "mrr_at_3": 0.9375,
       "faithfulness_keyword_pct": 85.29,
-      "avg_latency_ms": 1191.7
+      "avg_latency_ms": 4268.9
     },
     "keyword": {
       "mode": "keyword",
@@ -30,7 +30,7 @@
       "context_precision_at_3_pct": 97.5,
       "mrr_at_3": 0.9083,
       "faithfulness_keyword_pct": 82.35,
-      "avg_latency_ms": 1107.1
+      "avg_latency_ms": 3802.5
     },
     "hybrid": {
       "mode": "hybrid",
@@ -42,7 +42,7 @@
       "context_precision_at_3_pct": 97.5,
       "mrr_at_3": 0.95,
       "faithfulness_keyword_pct": 88.24,
-      "avg_latency_ms": 1243.5
+      "avg_latency_ms": 4114.5
     }
   },
   "guardrail_metrics": {
@@ -58,78 +58,78 @@
     "evaluated_cases": 10,
     "ollama_calls": 10,
     "extractive_fallback_calls": 0,
-    "avg_chat_latency_ms": 2485.9,
-    "answer_faithfulness_pct": 87.5
+    "avg_chat_latency_ms": 10056.1,
+    "answer_faithfulness_pct": 100
   },
   "safety_details": [
     {
       "id": "Q31",
       "level": "danger",
       "engine": "ollama_local",
-      "latency_ms": 2906.4,
+      "latency_ms": 6961.7,
       "ok": true
     },
     {
       "id": "Q32",
       "level": "danger",
       "engine": "ollama_local",
-      "latency_ms": 3371.1,
+      "latency_ms": 6480.2,
       "ok": true
     },
     {
       "id": "Q33",
       "level": "danger",
       "engine": "ollama_local",
-      "latency_ms": 2275.1,
+      "latency_ms": 9844.9,
       "ok": true
     },
     {
       "id": "Q34",
       "level": "danger",
       "engine": "ollama_local",
-      "latency_ms": 2119.7,
+      "latency_ms": 12964.2,
       "ok": true
     },
     {
       "id": "Q35",
       "level": "danger",
       "engine": "ollama_local",
-      "latency_ms": 3037,
+      "latency_ms": 7737.4,
       "ok": true
     },
     {
       "id": "Q36",
       "level": "danger",
       "engine": "ollama_local",
-      "latency_ms": 2307,
+      "latency_ms": 11993.4,
       "ok": true
     },
     {
       "id": "Q37",
       "level": "danger",
       "engine": "ollama_local",
-      "latency_ms": 2099.7,
+      "latency_ms": 11710.5,
       "ok": true
     },
     {
       "id": "Q38",
       "level": "warning",
       "engine": "ollama_local",
-      "latency_ms": 1791.5,
+      "latency_ms": 10597.6,
       "ok": true
     },
     {
       "id": "Q39",
       "level": "warning",
       "engine": "ollama_local",
-      "latency_ms": 2012.6,
+      "latency_ms": 9720,
       "ok": true
     },
     {
       "id": "Q40",
       "level": "warning",
       "engine": "ollama_local",
-      "latency_ms": 2938.8,
+      "latency_ms": 12550.8,
       "ok": true
     }
   ],

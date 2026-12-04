@@ -31,7 +31,7 @@ export function FamilyHealthLedger({
   return (
     <aside className="space-y-3">
       <div className="flex items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <h2 className="font-serif text-[19px] font-semibold text-[#14281D]">
             Hồ sơ sức khỏe gia đình
           </h2>
@@ -66,59 +66,37 @@ export function FamilyHealthLedger({
               <div
                 key={member.id}
                 className={cn(
-                  "surface-apothecary space-y-2.5 rounded-[18px] p-4 transition-all",
+                  "surface-apothecary space-y-2.5 overflow-hidden rounded-[18px] p-4 transition-all",
                   active
                     ? "ring-2 ring-[#1B4332] shadow-[0_10px_22px_-12px_rgba(20,40,29,0.22)]"
                     : "hover:bg-[#EFECE4]/50",
                 )}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onSelect(member.id)}
-                    aria-pressed={active}
-                    className="flex flex-1 items-center gap-3 text-left"
-                  >
-                    <FamilyPortrait
-                      memberId={member.id}
-                      name={member.name}
-                      relationship={member.relationship}
-                      age={member.age}
-                      gender={member.gender}
-                      size="md"
-                    />
-                    <div>
-                      <p className="font-serif text-[16px] font-semibold text-[#14281D]">
-                        {member.name}
-                      </p>
-                      <p className="text-[13px] text-[#425449]">
-                        {member.relationship}
-                        {member.age > 0 ? `, ${member.age} tuổi` : ""}
-                        {member.weightKg ? `, nặng ${member.weightKg} kg` : ""}
-                      </p>
-                    </div>
-                  </button>
-
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <Link
-                      href={`/print-summary?member=${encodeURIComponent(member.id)}`}
-                      aria-label={`In phiếu khám cho ${member.name}`}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#E6EFE9] px-2.5 text-[12px] font-semibold text-[#1B4332] hover:bg-[#D5E5DB]"
-                    >
-                      <Printer className="h-3.5 w-3.5" />
-                      Phiếu khám
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => onEditMember(member)}
-                      aria-label={`Sửa hồ sơ ${member.name}`}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#EFECE4] px-2.5 text-[12px] font-semibold text-[#14281D] hover:bg-[#E3DDD2]"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                      Sửa
-                    </button>
+                <button
+                  type="button"
+                  onClick={() => onSelect(member.id)}
+                  aria-pressed={active}
+                  className="flex w-full items-center gap-3 text-left"
+                >
+                  <FamilyPortrait
+                    memberId={member.id}
+                    name={member.name}
+                    relationship={member.relationship}
+                    age={member.age}
+                    gender={member.gender}
+                    size="md"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-serif text-[16px] font-semibold leading-snug text-[#14281D]">
+                      {member.name}
+                    </p>
+                    <p className="mt-0.5 text-[13px] text-[#425449]">
+                      {member.relationship}
+                      {member.age > 0 ? `, ${member.age} tuổi` : ""}
+                      {member.weightKg ? `, nặng ${member.weightKg} kg` : ""}
+                    </p>
                   </div>
-                </div>
+                </button>
 
                 <span
                   className={cn(
@@ -164,6 +142,26 @@ export function FamilyHealthLedger({
                       {member.notes}
                     </p>
                   ) : null}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 border-t border-[#E3DDD2] pt-2.5">
+                  <Link
+                    href={`/print-summary?member=${encodeURIComponent(member.id)}`}
+                    aria-label={`In phiếu khám cho ${member.name}`}
+                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#E6EFE9] px-2.5 text-[12px] font-semibold text-[#1B4332] hover:bg-[#D5E5DB]"
+                  >
+                    <Printer className="h-3.5 w-3.5 shrink-0" />
+                    Phiếu khám
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => onEditMember(member)}
+                    aria-label={`Sửa hồ sơ ${member.name}`}
+                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#EFECE4] px-2.5 text-[12px] font-semibold text-[#14281D] hover:bg-[#E3DDD2]"
+                  >
+                    <Pencil className="h-3.5 w-3.5 shrink-0" />
+                    Sửa
+                  </button>
                 </div>
               </div>
             );

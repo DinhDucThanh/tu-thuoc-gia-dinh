@@ -7,7 +7,9 @@ export interface CabinetMedAssessment {
 }
 
 export interface CabinetAnalysisResult {
+  focusLabel: string | null;
   matched: CabinetMedAssessment[];
+  otherConditionMeds: CabinetMedAssessment[];
   asNeeded: CabinetMedAssessment[];
   avoid: CabinetMedAssessment[];
   unrelated: CabinetMedAssessment[];
@@ -15,21 +17,22 @@ export interface CabinetAnalysisResult {
 }
 
 interface ConditionRule {
+  labelVi: string;
   conditionPattern: RegExp;
   drugPattern: RegExp;
   note: string;
 }
 
 const CONDITION_RULES: ConditionRule[] = [
-  { conditionPattern: /(huyết áp|tim mạch)/u, drugPattern: /(amlodipine|amlor|perindopril|coversyl|losartan|bisoprolol|concor|kiểm soát huyết áp|tăng huyết áp)/u, note: "Phù hợp kiểm soát huyết áp." },
-  { conditionPattern: /(dạ dày|loét|trào ngược|tiêu hóa)/u, drugPattern: /(omeprazole|esomeprazole|nexium|pantoprazole|gaviscon|phosphalugel|yumangel|bảo vệ niêm mạc dạ dày|giảm trào ngược|đau dạ dày)/u, note: "Phù hợp bảo vệ niêm mạc và giảm triệu chứng dạ dày." },
-  { conditionPattern: /(tiểu đường|đái tháo đường|đường huyết)/u, drugPattern: /(metformin|glucophage|gliclazide|diamicron|tiểu đường|đường huyết)/u, note: "Phù hợp kiểm soát đường huyết." },
-  { conditionPattern: /(mỡ máu|cholesterol|lipid)/u, drugPattern: /(atorvastatin|rosuvastatin|lipitor|crestor|mỡ máu)/u, note: "Phù hợp kiểm soát mỡ máu." },
-  { conditionPattern: /(béo phì|thừa cân|giảm cân)/u, drugPattern: /(béo phì|giảm cân)/u, note: "Phù hợp theo mục tiêu kiểm soát cân nặng nếu đã được bác sĩ kê đơn." },
-  { conditionPattern: /(tiêu chảy|đi ngoài)/u, drugPattern: /(oresol|smecta|berberin|enterogermina|loperamide|tiêu chảy|men vi sinh)/u, note: "Phù hợp hỗ trợ cầm tiêu chảy và bù điện giải." },
-  { conditionPattern: /(ho|đờm|viêm họng|đau họng)/u, drugPattern: /(acetylcysteine|acemuc|ambroxol|mucosolvan|eugica|bảo thanh|trị ho|long đờm)/u, note: "Phù hợp hỗ trợ giảm ho, tiêu đờm." },
-  { conditionPattern: /(dị ứng|sổ mũi|mề đay)/u, drugPattern: /(loratadine|cetirizine|fexofenadine|telfast|kháng histamin|sổ mũi)/u, note: "Phù hợp giảm triệu chứng dị ứng." },
-  { conditionPattern: /(sốt|đau đầu|nhức đầu|hạ sốt)/u, drugPattern: /(paracetamol|hapacol|panadol|hạ sốt)/u, note: "Phù hợp hạ sốt, giảm đau nhẹ (ít kích ứng dạ dày hơn NSAID)." },
+  { labelVi: "tăng huyết áp / tim mạch", conditionPattern: /(huyết áp|tim mạch)/u, drugPattern: /(amlodipine|amlor|perindopril|coversyl|losartan|bisoprolol|concor|kiểm soát huyết áp|tăng huyết áp)/u, note: "Phù hợp kiểm soát huyết áp." },
+  { labelVi: "đau dạ dày / trào ngược", conditionPattern: /(dạ dày|loét|trào ngược|tiêu hóa)/u, drugPattern: /(omeprazole|esomeprazole|nexium|pantoprazole|gaviscon|phosphalugel|yumangel|bảo vệ niêm mạc dạ dày|giảm trào ngược|đau dạ dày)/u, note: "Phù hợp bảo vệ niêm mạc và giảm triệu chứng dạ dày." },
+  { labelVi: "tiểu đường", conditionPattern: /(tiểu đường|đái tháo đường|đường huyết)/u, drugPattern: /(metformin|glucophage|gliclazide|diamicron|tiểu đường|đường huyết)/u, note: "Phù hợp kiểm soát đường huyết." },
+  { labelVi: "mỡ máu", conditionPattern: /(mỡ máu|cholesterol|lipid)/u, drugPattern: /(atorvastatin|rosuvastatin|lipitor|crestor|mỡ máu)/u, note: "Phù hợp kiểm soát mỡ máu." },
+  { labelVi: "kiểm soát cân nặng / béo phì", conditionPattern: /(béo phì|thừa cân|giảm cân)/u, drugPattern: /(béo phì|giảm cân)/u, note: "Chỉ dùng theo hướng dẫn bác sĩ để kiểm soát cân nặng." },
+  { labelVi: "tiêu chảy / rối loạn tiêu hóa", conditionPattern: /(tiêu chảy|đi ngoài)/u, drugPattern: /(oresol|smecta|berberin|enterogermina|loperamide|tiêu chảy|men vi sinh)/u, note: "Phù hợp hỗ trợ cầm tiêu chảy và bù điện giải." },
+  { labelVi: "ho / viêm họng", conditionPattern: /(ho|đờm|viêm họng|đau họng)/u, drugPattern: /(acetylcysteine|acemuc|ambroxol|mucosolvan|eugica|bảo thanh|trị ho|long đờm)/u, note: "Phù hợp hỗ trợ giảm ho, tiêu đờm." },
+  { labelVi: "dị ứng / sổ mũi", conditionPattern: /(dị ứng|sổ mũi|mề đay)/u, drugPattern: /(loratadine|cetirizine|fexofenadine|telfast|kháng histamin|sổ mũi)/u, note: "Phù hợp giảm triệu chứng dị ứng." },
+  { labelVi: "sốt / đau nhẹ", conditionPattern: /(sốt|đau đầu|nhức đầu|hạ sốt)/u, drugPattern: /(paracetamol|hapacol|panadol|hạ sốt)/u, note: "Phù hợp hạ sốt, giảm đau nhẹ (ít kích ứng dạ dày hơn NSAID)." },
 ];
 
 export function isCabinetOrMemberConditionQuery(
@@ -38,7 +41,7 @@ export function isCabinetOrMemberConditionQuery(
   member: FamilyMember | null | undefined,
 ): boolean {
   if (hasExplicitDrugInQuery) return false;
-  if (/(trong tủ|tủ thuốc|đang có|hiện có|có sẵn|thuốc nào trong nhà|loại thuốc nào|uống thuốc nào|uống loại nào|bệnh của|bệnh nền|tình trạng của|hợp với)/u.test(qLower)) {
+  if (/(trong tủ|tủ thuốc|đang có|hiện có|có sẵn|thuốc nào trong nhà|loại thuốc nào|uống thuốc nào|uống thuốc gì|uống loại nào|bệnh của|bệnh nền|tình trạng của|hợp với)/u.test(qLower)) {
     return true;
   }
   if (!member) return false;
@@ -75,11 +78,16 @@ export function analyzeCabinetForMember(
   medicines: Medicine[],
 ): CabinetAnalysisResult {
   const matched: CabinetMedAssessment[] = [];
+  const otherConditionMeds: CabinetMedAssessment[] = [];
   const asNeeded: CabinetMedAssessment[] = [];
   const avoid: CabinetMedAssessment[] = [];
   const unrelated: CabinetMedAssessment[] = [];
   const todayIso = new Date().toISOString().slice(0, 10);
-  const memberConditionsText = `${(member?.chronicConditions ?? []).join(" ")} ${question}`.toLowerCase();
+  const qLower = question.toLowerCase();
+  const memberChronicLower = (member?.chronicConditions ?? []).join(" ").toLowerCase();
+  const explicitRules = CONDITION_RULES.filter((r) => r.conditionPattern.test(qLower));
+  const focusLabel =
+    explicitRules.length > 0 ? Array.from(new Set(explicitRules.map((r) => r.labelVi))).join(", ") : null;
   const label = member?.name ?? "thành viên này";
 
   for (const med of medicines) {
@@ -98,39 +106,72 @@ export function analyzeCabinetForMember(
       continue;
     }
 
-    const hitRule = CONDITION_RULES.find(
-      (rule) => rule.conditionPattern.test(memberConditionsText) && rule.drugPattern.test(haystack),
-    );
-    if (hitRule) {
-      const instr = med.usageInstructions ? ` Cách dùng đã lưu: ${med.usageInstructions}` : "";
-      matched.push({ medicine: med, reason: `${hitRule.note}${instr}` });
-      continue;
-    }
-
-    if (/(paracetamol|hapacol|panadol|oresol)/.test(haystack)) {
-      const instr = med.usageInstructions ? ` ${med.usageInstructions}` : "";
-      asNeeded.push({
+    if (explicitRules.length > 0) {
+      const focusHit = explicitRules.find((r) => r.drugPattern.test(haystack));
+      if (focusHit) {
+        const instr = med.usageInstructions ? ` Cách dùng đã lưu: ${med.usageInstructions}` : "";
+        matched.push({ medicine: med, reason: `${focusHit.note}${instr}` });
+        continue;
+      }
+      const otherHit = CONDITION_RULES.find(
+        (r) => r.conditionPattern.test(memberChronicLower) && r.drugPattern.test(haystack),
+      );
+      if (otherHit) {
+        otherConditionMeds.push({
+          medicine: med,
+          reason: `Dùng cho bệnh nền khác (${otherHit.labelVi}), KHÔNG phải thuốc điều trị ${focusLabel}.`,
+        });
+        continue;
+      }
+      if (/(paracetamol|hapacol|panadol|oresol)/.test(haystack)) {
+        asNeeded.push({
+          medicine: med,
+          reason: `Chỉ dùng dự phòng khi sốt hoặc đau nhẹ (an toàn cho dạ dày hơn nhóm giảm đau chống viêm), KHÔNG phải thuốc điều trị ${focusLabel}.`,
+        });
+        continue;
+      }
+      unrelated.push({
         medicine: med,
-        reason: `Chỉ dùng dự phòng khi có triệu chứng sốt hoặc đau nhẹ (an toàn cho dạ dày hơn nhóm NSAID).${instr}`,
+        reason: `Đang có trong tủ cho mục đích khác (${med.category || med.mainPurpose}), KHÔNG dùng cho ${focusLabel} và không tự ý uống.`,
       });
       continue;
     }
 
+    const generalHit = CONDITION_RULES.find(
+      (r) => r.conditionPattern.test(memberChronicLower) && r.drugPattern.test(haystack),
+    );
+    if (generalHit) {
+      const instr = med.usageInstructions ? ` Cách dùng đã lưu: ${med.usageInstructions}` : "";
+      matched.push({ medicine: med, reason: `${generalHit.note}${instr}` });
+      continue;
+    }
+    if (/(paracetamol|hapacol|panadol|oresol)/.test(haystack)) {
+      const instr = med.usageInstructions ? ` ${med.usageInstructions}` : "";
+      asNeeded.push({
+        medicine: med,
+        reason: `Chỉ dùng dự phòng khi có triệu chứng sốt hoặc đau nhẹ (an toàn cho dạ dày hơn nhóm giảm đau chống viêm).${instr}`,
+      });
+      continue;
+    }
     unrelated.push({
       medicine: med,
       reason: `Thuốc dùng cho mục đích khác (${med.category || med.mainPurpose}), không thuộc bệnh nền của ${label}; không tự ý dùng.`,
     });
   }
 
-  const queryMeds = [...matched, ...asNeeded].map((x) => `${x.medicine.name} ${x.medicine.genericName}`.trim());
-  const fallbackMeds = medicines.map((m) => m.name);
-  const expandedRagQuery = Array.from(
-    new Set([...(queryMeds.length > 0 ? queryMeds : fallbackMeds), ...(member?.chronicConditions ?? [])]),
-  )
-    .join(" ")
-    .trim();
+  const expandedRagQuery =
+    focusLabel && matched.length === 0
+      ? question
+      : Array.from(
+          new Set([
+            ...(matched.length > 0 ? matched : asNeeded).map((x) => `${x.medicine.name} ${x.medicine.genericName}`.trim()),
+            ...(focusLabel ? [focusLabel] : (member?.chronicConditions ?? [])),
+          ]),
+        )
+          .join(" ")
+          .trim() || question;
 
-  return { matched, asNeeded, avoid, unrelated, expandedRagQuery: expandedRagQuery || question };
+  return { focusLabel, matched, otherConditionMeds, asNeeded, avoid, unrelated, expandedRagQuery };
 }
 
 const COMBO_BRAND_EXCLUSIONS = ["alaxan", "panadol extra", "tiffy", "decolgen"];
@@ -181,27 +222,51 @@ export function formatCabinetClinicalSummary(
     lines.push(`Đối chiếu hồ sơ của **${member.name}** (${member.age > 0 ? `${member.age} tuổi` : member.relationship || "Thành viên"}${condStr}${allergyStr}):`);
   }
 
+  const targetTitle = analysis.focusLabel
+    ? `thuốc điều trị **${analysis.focusLabel}**`
+    : "bệnh nền hiện tại";
+
   if (analysis.matched.length > 0) {
-    lines.push("\n**1. Thuốc trong tủ phù hợp với bệnh nền hiện tại:**");
+    lines.push(`\n**1. Thuốc trong tủ phù hợp cho ${analysis.focusLabel ?? "bệnh nền hiện tại"}:**`);
     for (const item of analysis.matched) {
       lines.push(`• **${item.medicine.name}** (còn ${item.medicine.quantity} ${item.medicine.unit}): ${item.reason}`);
     }
   } else {
-    lines.push("\n**1. Thuốc phù hợp bệnh nền trong tủ:** Chưa thấy thuốc khớp trực tiếp trong tủ thuốc hiện tại.");
+    lines.push(
+      `\n**1. Thuốc trong tủ cho ${analysis.focusLabel ?? "tình trạng đang hỏi"}:** Hiện tủ thuốc gia đình **chưa có** ${targetTitle}. Bạn nên trao đổi trực tiếp với bác sĩ để được kê đơn phù hợp.`,
+    );
   }
 
-  if (analysis.asNeeded.length > 0) {
-    lines.push("\n**2. Thuốc dự phòng triệu chứng có sẵn (chỉ dùng khi cần):**");
-    for (const item of analysis.asNeeded) {
-      lines.push(`• **${item.medicine.name}** (còn ${item.medicine.quantity} ${item.medicine.unit}): ${item.reason}`);
+  if (analysis.focusLabel) {
+    const otherMeds = [...analysis.otherConditionMeds, ...analysis.asNeeded, ...analysis.unrelated];
+    if (otherMeds.length > 0) {
+      lines.push(`\n**2. Thuốc đang có trong tủ cho mục đích khác (KHÔNG phải thuốc điều trị ${analysis.focusLabel}):**`);
+      for (const item of otherMeds) {
+        lines.push(`• **${item.medicine.name}** (còn ${item.medicine.quantity} ${item.medicine.unit}): ${item.reason}`);
+      }
+    }
+  } else {
+    if (analysis.asNeeded.length > 0) {
+      lines.push("\n**2. Thuốc dự phòng triệu chứng có sẵn (chỉ dùng khi cần):**");
+      for (const item of analysis.asNeeded) {
+        lines.push(`• **${item.medicine.name}** (còn ${item.medicine.quantity} ${item.medicine.unit}): ${item.reason}`);
+      }
+    }
+    if (analysis.unrelated.length > 0) {
+      lines.push("\n**3. Thuốc trong tủ cho mục đích khác (không tự ý dùng):**");
+      for (const item of analysis.unrelated) {
+        lines.push(`• **${item.medicine.name}**: ${item.reason}`);
+      }
     }
   }
 
-  const avoidAll = [...analysis.avoid, ...analysis.unrelated];
-  if (avoidAll.length > 0) {
-    lines.push("\n**3. Thuốc trong tủ KHÔNG phù hợp / cần tránh tự ý dùng:**");
-    for (const item of avoidAll) {
+  if (analysis.avoid.length > 0 || (member?.allergies?.length ?? 0) > 0) {
+    lines.push("\n**Lưu ý không được dùng / cần tránh:**");
+    for (const item of analysis.avoid) {
       lines.push(`• **${item.medicine.name}**: ${item.reason}`);
+    }
+    if (member?.allergies?.length) {
+      lines.push(`• Hồ sơ ghi nhận dị ứng **${member.allergies.join(", ")}** — tuyệt đối tránh thuốc có chứa hoạt chất hoặc nhóm này.`);
     }
   }
 

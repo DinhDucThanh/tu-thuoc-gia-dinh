@@ -34,6 +34,7 @@ interface StreamingTurnState {
 interface ChatSseEvent {
   meta?: Partial<ChatMessage>;
   delta?: string;
+  replace?: string;
   done?: boolean;
   payload?: Partial<ChatMessage>;
 }
@@ -87,6 +88,11 @@ async function consumeChatSse(
         accumulated += ev.delta;
         finalMsg = { ...finalMsg, content: accumulated };
         onPatch({}, ev.delta);
+      }
+      if (typeof ev.replace === "string") {
+        accumulated = ev.replace;
+        finalMsg = { ...finalMsg, content: ev.replace };
+        onPatch({ content: ev.replace });
       }
       if (ev.done && ev.payload) {
         finalMsg = {

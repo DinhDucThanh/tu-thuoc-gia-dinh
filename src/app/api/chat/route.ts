@@ -37,6 +37,16 @@ interface OllamaChatMessage {
   content: string;
 }
 
+const OLLAMA_OPTIONS = {
+  temperature: 0.1,
+  top_p: 0.85,
+  repeat_penalty: 1.15,
+  num_predict: 420,
+};
+
+const FOREIGN_LEAK_RE =
+  /[\u3400-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]|\b(bisa|tidak|dengan|untuk|atau|adalah|harus|karena|juga|dapat|obat|pasien|silakan|sebaiknya|menggunakan|menurunkan|tersebut|dokter|penyakit|mengonsumsi|however|therefore|currently|medication|consult|please)\b/i;
+
 function cleanExcerptText(raw: string): string {
   return raw.replace(/^#+\s*/gm, "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
 }
@@ -69,12 +79,7 @@ async function queryLocalOllama(messages: OllamaChatMessage[]): Promise<string |
     const res = await fetch(`${ollamaBase}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        stream: false,
-        options: { temperature: 0.2, num_predict: 420 },
-        messages,
-      }),
+      body: JSON.stringify({ model, stream: false, options: OLLAMA_OPTIONS, messages }),
       signal: controller.signal,
     });
     if (!res.ok) return null;
@@ -101,12 +106,7 @@ async function streamLocalOllama(
     const res = await fetch(`${ollamaBase}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        stream: true,
-        options: { temperature: 0.2, num_predict: 420 },
-        messages,
-      }),
+      body: JSON.stringify({ model, stream: true, options: OLLAMA_OPTIONS, messages }),
       signal: controller.signal,
     });
     if (!res.ok || !res.body) return null;
@@ -155,6 +155,68 @@ async function streamLocalOllama(
   }
 }
 
+function formatDdiSummaryForPrompt(ddi: DdiResponseShape | null): string {
+  if (!ddi) return "Chưa phát hiện cảnh báo trùng hoạt chất hay tương tác bất lợi.";
+  const items: string[] = [];
+  for (const dup of ddi.duplicate_alerts ?? []) {
+    items.push(dup.warning_vi);
+  }
+  for (const alert of (ddi.ddi_alerts ?? []).slice(0, 2)) {
+    items.push(`${alert.drug_a} + ${alert.drug_b} (${alert.severity_vi}): ${alert.mechanism_vi} ${alert.recommendation_vi}`);
+  }
+  return items.length > 0 ? items.join(" | ") : "Không phát hiện tương tác thuốc bất lợi hay trùng hoạt chất.";
+}
+
+function validateAndCleanVietnameseReply(
+  rawText: string,
+  member: FamilyMember | null | undefined,
+  fallbackText: string,
+  cabinetAnalysis: CabinetAnalysisResult | null,
+): string {
+  let cleaned = rawText.trim();
+  if (!cleaned) return fallbackText;
+  if (FOREIGN_LEAK_RE.test(cleaned)) return fallbackText;
+  if (/(\bDDInter\b|quét \d+ cặp chéo|chuẩn hóa \d+ thuốc VN|\*\*5\.\s*Câu hỏi:)/i.test(cleaned)) {
+    return fallbackText;
+  }
+
+  if (member?.name) {
+    const lastWord = member.name.trim().split(/\s+/).pop() ?? "";
+    if (lastWord.length >= 3) {
+      const dupRe = new RegExp(`${lastWord.slice(0, 2)}${lastWord}`, "gi");
+      cleaned = cleaned.replace(dupRe, lastWord);
+    }
+  }
+
+  if (cabinetAnalysis?.focusLabel) {
+    const low = cleaned.toLowerCase();
+    for (const item of cabinetAnalysis.otherConditionMeds) {
+      const stem = item.medicine.name.toLowerCase().split(/[\s(]+/)[0];
+      if (
+        stem.length >= 5 &&
+        cabinetAnalysis.focusLabel.includes("huyết áp") &&
+        new RegExp(`${stem}[^\\n.]*(kiểm soát huyết áp|hạ huyết áp|trị tăng huyết áp|hỗ trợ huyết áp)`, "i").test(low)
+      ) {
+        return fallbackText;
+      }
+      if (new RegExp(`${stem}[^\\n.]*không có trong tủ`, "i").test(low)) {
+        return fallbackText;
+      }
+    }
+    for (const item of [...cabinetAnalysis.asNeeded, ...cabinetAnalysis.unrelated]) {
+      const medLow = item.medicine.name.toLowerCase();
+      if (low.includes(`${medLow}`) && new RegExp(`${medLow}[^\\n.]*không có trong tủ`, "i").test(low)) {
+        return fallbackText;
+      }
+    }
+    if (cabinetAnalysis.matched.length === 0 && !/(chưa có|không có)/i.test(low)) {
+      return fallbackText;
+    }
+  }
+
+  return cleaned;
+}
+
 function buildExtractiveReply(
   question: string,
   member: FamilyMember | null | undefined,
@@ -171,9 +233,9 @@ function buildExtractiveReply(
       const top = ddi.ddi_alerts[0];
       parts.push(`\n• **Tương tác đáng chú ý (${top.severity_vi}):** ${top.drug_a} + ${top.drug_b} — ${top.mechanism_vi}`);
     }
-    if (hits.length > 0) {
-      parts.push("\n**Thông tin Dược thư của các thuốc trong tủ:**");
-      for (const h of hits.slice(0, 3)) {
+    if (cabinetAnalysis.matched.length > 0 && hits.length > 0) {
+      parts.push("\n**Thông tin Dược thư của thuốc phù hợp trong tủ:**");
+      for (const h of hits.slice(0, 2)) {
         const cleanBody = cleanExcerptText(h.content.replace(/^.*?\n/, ""));
         parts.push(`• **${h.title}:** ${cleanBody}`);
       }
@@ -242,22 +304,41 @@ export async function POST(req: Request) {
   let sourceModeLabel = "supabase_hybrid";
 
   if (cabinetAnalysis) {
-    const targetMeds = [...cabinetAnalysis.matched, ...cabinetAnalysis.asNeeded].map((x) => x.medicine).slice(0, 3);
-    if (targetMeds.length > 0) {
-      const perMedSearches = await Promise.all(
-        targetMeds.map(async (med) => {
-          const out = await runHybridDrugSearch(`${med.name} ${med.mainPurpose}`, 4, "hybrid");
-          sourceModeLabel = out.sourceMode;
-          const exact = out.results.find((h) => hitMatchesMedicine(h, med));
-          return exact ?? null;
-        }),
-      );
-      finalHits = perMedSearches.filter((h): h is HybridRagHit => h !== null);
-    }
-    if (finalHits.length === 0) {
-      const ragRaw = await runHybridDrugSearch(cabinetAnalysis.expandedRagQuery, 6, "hybrid");
+    if (cabinetAnalysis.focusLabel && cabinetAnalysis.matched.length === 0) {
+      const topicQuery = `${cabinetAnalysis.focusLabel} Công dụng`;
+      const ragRaw = await runHybridDrugSearch(topicQuery, 4, "hybrid");
       sourceModeLabel = ragRaw.sourceMode;
-      finalHits = prioritizeCabinetHits(ragRaw.results, medicines);
+      const seenSlugs = new Set<string>();
+      finalHits = ragRaw.results
+        .filter((h) => !h.title.includes("Tác dụng phụ") && (h.vector_score >= 0.42 || h.keyword_score >= 0.25))
+        .filter((h) => {
+          const slug = String(h.metadata?.slug ?? h.id.split("::")[0]);
+          if (seenSlugs.has(slug)) return false;
+          seenSlugs.add(slug);
+          return true;
+        })
+        .slice(0, 2);
+    } else {
+      const targetSource = cabinetAnalysis.focusLabel
+        ? cabinetAnalysis.matched
+        : [...cabinetAnalysis.matched, ...cabinetAnalysis.asNeeded];
+      const targetMeds = targetSource.map((x) => x.medicine).slice(0, 3);
+      if (targetMeds.length > 0) {
+        const perMedSearches = await Promise.all(
+          targetMeds.map(async (med) => {
+            const out = await runHybridDrugSearch(`${med.name} ${med.mainPurpose}`, 4, "hybrid");
+            sourceModeLabel = out.sourceMode;
+            const exact = out.results.find((h) => hitMatchesMedicine(h, med));
+            return exact ?? null;
+          }),
+        );
+        finalHits = perMedSearches.filter((h): h is HybridRagHit => h !== null);
+      }
+      if (finalHits.length === 0) {
+        const ragRaw = await runHybridDrugSearch(cabinetAnalysis.expandedRagQuery, 6, "hybrid");
+        sourceModeLabel = ragRaw.sourceMode;
+        finalHits = prioritizeCabinetHits(ragRaw.results, medicines);
+      }
     }
   } else {
     const lastUserMsg = [...history].reverse().find((m) => m.role === "user" && m.content.trim())?.content.trim();
@@ -306,20 +387,21 @@ export async function POST(req: Request) {
   const safetyAlert = checkMemberSafety(qLower, member) ?? resolveDdiSafetyAlert(ddiRes);
   const contextBlock = finalHits.slice(0, 3).map((h, i) => `[Tài liệu ${i + 1}: ${h.title}]\n${cleanExcerptText(h.content)}`).join("\n\n");
   const systemPrompt =
-    "Bạn là Trợ lý Dược sĩ AI tự chủ của Tủ Thuốc Gia Đình. Chỉ tư vấn các thuốc có trong tủ thuốc hoặc câu hỏi người dùng; tuyệt đối không gợi ý thuốc ngoài tủ khi người dùng hỏi về tủ thuốc, và không dùng thuật ngữ kỹ thuật nội bộ (như ML #1..4, RRF, pgvector, DDI). Trình bày ngắn gọn, rõ ràng bằng tiếng Việt.";
+    "Bạn là Trợ lý Dược sĩ AI của Tủ Thuốc Gia Đình. LUÔN trả lời bằng 100% tiếng Việt chuẩn có dấu; TUYỆT ĐỐI KHÔNG dùng bất kỳ từ tiếng Anh, tiếng Indonesia/Malay (như bisa, tidak, atau, untuk, dengan) hay chữ Hán. Viết chính xác tuyệt đối tên thành viên và tên thuốc. KHÔNG lặp lại tiêu đề 'Câu hỏi hiện tại' hay thuật ngữ kỹ thuật trong câu trả lời. Nếu có 'Phân tích đối chiếu Tủ thuốc', bắt buộc tuân thủ đúng từng mục: KHÔNG gán công dụng thuốc bệnh khác cho bệnh đang hỏi, và KHÔNG nói thuốc đang có trong tủ là không có trong tủ.";
   const cabinetSummaryForLlm = cabinetAnalysis ? `\nPhân tích đối chiếu Tủ thuốc:\n${formatCabinetClinicalSummary(member, cabinetAnalysis)}\n` : "";
   const userPrompt =
     `Hồ sơ thành viên: ${member ? `${member.name}, ${member.age} tuổi, dị ứng: ${(member.allergies ?? []).join(", ") || "Không"}, bệnh nền: ${(member.chronicConditions ?? []).join(", ") || "Không"}` : "Chưa chọn"}\n` +
     `Tủ thuốc hiện có: ${medicines.map((m) => m.name).join(", ") || "Trống"}${cabinetSummaryForLlm}\n` +
-    `Cảnh báo an toàn dùng thuốc: ${ddiRes?.top_factors_vi?.join(" | ") || "Chưa có cảnh báo"}\n\nTài liệu Hybrid RAG:\n${contextBlock}\n\nCâu hỏi hiện tại: ${question}`;
+    `Kiểm tra tương tác & trùng hoạt chất: ${formatDdiSummaryForPrompt(ddiRes)}\n\nTài liệu tham khảo Dược thư:\n${contextBlock || "Không có tài liệu bổ sung."}\n\nCâu hỏi của người bệnh: ${question}`;
 
   const ollamaMessages = buildOllamaMessages(systemPrompt, userPrompt, history);
   const modelName = process.env.OLLAMA_MODEL || "qwen2.5:3b";
+  const fallbackText = buildExtractiveReply(question, member, finalHits, ddiRes, cabinetAnalysis);
 
   const citations: ChatCitation[] = finalHits.slice(0, 3).map((h, idx) => ({
     id: h.id || `cit-${idx}`,
     title: h.title,
-    source: `${h.source} (${sourceModeLabel === "supabase_hybrid" ? "Supabase Hybrid" : "Local Hybrid"})`,
+    source: h.source || "Dược thư Quốc gia Việt Nam",
     hybridScore: Number(Math.min(0.99, Math.max(h.vector_score, h.rrf_score * 30)).toFixed(2)),
     excerpt: cleanExcerptText(h.content).slice(0, 220),
   }));
@@ -335,14 +417,7 @@ export async function POST(req: Request) {
         const emit = (data: Record<string, unknown>) => {
           controller.enqueue(enc.encode(`data: ${JSON.stringify(data)}\n\n`));
         };
-        emit({
-          meta: {
-            safetyAlert,
-            citations,
-            mlInsights: baseInsights,
-            disclaimer: MEDICAL_DISCLAIMER,
-          },
-        });
+        emit({ meta: { safetyAlert, citations, mlInsights: baseInsights, disclaimer: MEDICAL_DISCLAIMER } });
 
         let streamed = "";
         const ollamaOut = await streamLocalOllama(ollamaMessages, (delta) => {
@@ -350,15 +425,18 @@ export async function POST(req: Request) {
           emit({ delta });
         });
 
-        const usedOllama = Boolean(ollamaOut && streamed.trim());
-        const content = usedOllama
-          ? streamed.trim()
-          : buildExtractiveReply(question, member, finalHits, ddiRes, cabinetAnalysis);
+        const rawOllama = ollamaOut && streamed.trim() ? streamed.trim() : null;
+        const validated = rawOllama
+          ? validateAndCleanVietnameseReply(rawOllama, member, fallbackText, cabinetAnalysis)
+          : fallbackText;
 
-        if (!usedOllama) {
-          for (let i = 0; i < content.length; i += 48) {
-            emit({ delta: content.slice(i, i + 48) });
+        const usedOllama = Boolean(rawOllama && validated !== fallbackText);
+        if (!rawOllama) {
+          for (let i = 0; i < validated.length; i += 48) {
+            emit({ delta: validated.slice(i, i + 48) });
           }
+        } else if (validated !== rawOllama) {
+          emit({ replace: validated });
         }
 
         const mlInsights = [
@@ -371,7 +449,7 @@ export async function POST(req: Request) {
           payload: {
             engine: usedOllama ? "ollama_local" : "extractive_hybrid_rag",
             safetyAlert,
-            content,
+            content: validated,
             mlInsights,
             citations,
             disclaimer: MEDICAL_DISCLAIMER,
@@ -381,23 +459,22 @@ export async function POST(req: Request) {
       },
     });
     return new Response(sseStream, {
-      headers: {
-        "Content-Type": "text/event-stream; charset=utf-8",
-        "Cache-Control": "no-cache, no-transform",
-        Connection: "keep-alive",
-      },
+      headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", Connection: "keep-alive" },
     });
   }
 
   const ollamaText = await queryLocalOllama(ollamaMessages);
-  const content = ollamaText ?? buildExtractiveReply(question, member, finalHits, ddiRes, cabinetAnalysis);
+  const content = ollamaText
+    ? validateAndCleanVietnameseReply(ollamaText, member, fallbackText, cabinetAnalysis)
+    : fallbackText;
+  const usedOllama = Boolean(ollamaText && content !== fallbackText);
   const mlInsights = [
     ...baseInsights,
-    `Truy xuất Hybrid RAG (${sourceModeLabel}) · Sinh câu trả lời: ${ollamaText ? `Ollama Local LLM (${modelName})` : "Extractive Hybrid RAG"}.`,
+    `Truy xuất Hybrid RAG (${sourceModeLabel}) · Sinh câu trả lời: ${usedOllama ? `Ollama Local LLM (${modelName})` : "Extractive Hybrid RAG"}.`,
   ];
 
   return NextResponse.json({
-    engine: ollamaText ? "ollama_local" : "extractive_hybrid_rag",
+    engine: usedOllama ? "ollama_local" : "extractive_hybrid_rag",
     safetyAlert,
     content,
     mlInsights,
