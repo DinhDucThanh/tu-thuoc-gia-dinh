@@ -1,10 +1,11 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $RootDir = Split-Path -Parent $PSScriptRoot
 $MlDir = Join-Path $RootDir "ml_service"
 $PythonExe = Join-Path $MlDir ".venv\Scripts\python.exe"
 $MainPy = Join-Path $MlDir "main.py"
 $PackageJson = Join-Path $RootDir "package.json"
+$EnvLocalPath = Join-Path $RootDir ".env.local"
 
 function Test-TcpPort {
   param([string]$HostName = "127.0.0.1", [int]$Port)
@@ -22,6 +23,21 @@ function Test-TcpPort {
   } catch {
     return $false
   }
+}
+
+function Get-ConfiguredOllamaModel {
+  param([string]$EnvPath, [string]$DefaultModel = "tu-thuoc-pharmacist")
+  if (-not (Test-Path $EnvPath)) { return $DefaultModel }
+  try {
+    foreach ($line in Get-Content -LiteralPath $EnvPath -Encoding UTF8) {
+      $trimmed = $line.Trim()
+      if ($trimmed -match "^OLLAMA_MODEL\s*=\s*(.+)$") {
+        $val = $Matches[1].Trim().Trim('"').Trim("'")
+        if ($val) { return $val }
+      }
+    }
+  } catch {}
+  return $DefaultModel
 }
 
 if ($args -contains "--check") {
@@ -52,16 +68,24 @@ if (-not (Test-TcpPort -Port 8000)) {
   Write-Host "[1/4] FastAPI port 8000 is already running."
 }
 
+$TargetOllamaModel = Get-ConfiguredOllamaModel -EnvPath $EnvLocalPath -DefaultModel "tu-thuoc-pharmacist"
 $OllamaExe = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
-if ((Test-Path $OllamaExe) -and -not (Test-TcpPort -Port 11434)) {
+if (-not (Test-Path $OllamaExe)) {
+  $ollamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
+  if ($ollamaCmd) { $OllamaExe = $ollamaCmd.Source }
+}
+
+$OllamaStartedOrUp = Test-TcpPort -Port 11434
+if ((Test-Path $OllamaExe) -and -not $OllamaStartedOrUp) {
   try {
     Start-Process $OllamaExe -ArgumentList "serve" -WindowStyle Hidden | Out-Null
-    Write-Host "[2/4] Triggered local Ollama service (optional)."
+    $OllamaStartedOrUp = $true
+    Write-Host "[2/4] Triggered local Ollama service ($TargetOllamaModel)."
   } catch {
     Write-Host "[2/4] Ollama skipped (using built-in Extractive Hybrid RAG)."
   }
 } else {
-  Write-Host "[2/4] Ollama optional check done."
+  Write-Host "[2/4] Ollama optional check done ($TargetOllamaModel)."
 }
 
 if (-not (Test-TcpPort -Port 3000)) {
@@ -97,6 +121,38 @@ if ($mlReady) {
   try {
     Invoke-WebRequest -Uri "http://127.0.0.1:8000/api/rag/embed" -Method Post -ContentType "application/json" -Body '{"texts":["warm up"],"is_query":true}' -TimeoutSec 15 -UseBasicParsing | Out-Null
     Write-Host "[OK] Local MiniLM 768d embedding warmed up."
+  } catch {}
+}
+
+if ($OllamaStartedOrUp) {
+  try {
+    $ollamaReady = $false
+    for ($j = 0; $j -lt 8; $j++) {
+      try {
+        $rt = Invoke-WebRequest -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 2 -UseBasicParsing
+        if ($rt.StatusCode -eq 200) {
+          $tagsJson = $rt.Content | ConvertFrom-Json
+          $names = @($tagsJson.models | ForEach-Object { [string]$_.name })
+          $warmModel = $null
+          if ($names -contains $TargetOllamaModel -or $names -contains "$TargetOllamaModel`:latest") {
+            $warmModel = $TargetOllamaModel
+          } elseif ($names -contains "qwen2.5:3b" -or $names -contains "qwen2.5:3b`:latest") {
+            $warmModel = "qwen2.5:3b"
+          }
+          if ($warmModel) {
+            $warmBody = (@{ model = $warmModel; messages = @(); keep_alive = "15m" } | ConvertTo-Json -Compress)
+            Invoke-WebRequest -Uri "http://127.0.0.1:11434/api/chat" -Method Post -ContentType "application/json" -Body $warmBody -TimeoutSec 20 -UseBasicParsing | Out-Null
+            Write-Host "[OK] Ollama model '$warmModel' warmed up into memory."
+          }
+          $ollamaReady = $true
+          break
+        }
+      } catch {}
+      Start-Sleep -Seconds 1
+    }
+    if (-not $ollamaReady) {
+      Write-Host "[INFO] Ollama chưa phản hồi trên cổng 11434; bỏ qua bước warm-up."
+    }
   } catch {}
 }
 

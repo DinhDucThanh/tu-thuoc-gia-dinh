@@ -54,8 +54,7 @@ export function isMissingChatTableError(
   return (
     err.code === "42P01" ||
     err.code === "PGRST205" ||
-    msg.includes("chat_sessions") ||
-    msg.includes("chat_messages") ||
+    msg.includes("could not find the table") ||
     msg.includes("schema cache") ||
     msg.includes("does not exist")
   );

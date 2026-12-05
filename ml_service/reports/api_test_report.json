@@ -1,5 +1,5 @@
 {
-  "tested_at_utc": "2026-12-04T10:17:21.986489+00:00",
+  "tested_at_utc": "2026-12-05T14:27:23.222439+00:00",
   "base_url": "http://127.0.0.1:8000",
   "cases": {
     "health_and_metrics": {
@@ -116,7 +116,7 @@
       "top_factors_vi": [
         "Đã chuẩn hóa 2 thuốc VN sang 4 hoạt chất gốc và quét 2 cặp chéo.",
         "Cảnh báo trùng hoạt chất ẩn 'Paracetamol' trong Hapacol 500, Tiffy Dey. Nguy cơ quá liều Paracetamol (> 4g/ngày) gây tổn thương gan cấp!",
-        "Tất cả cặp hoạt chất đều ở mức an toàn (Không tương tác) theo DDInter & dữ liệu dược liệu VN."
+        "Tất cả cặp hoạt chất đều ở mức an toàn (Không tương tác) theo dữ liệu tương tác thuốc & dược liệu VN."
       ]
     },
     "case_b_aspirin_ginkgo": {
@@ -360,7 +360,7 @@
         "top_factors_vi": [
           "Đã chuẩn hóa 3 thuốc VN sang 3 hoạt chất gốc và quét 3 cặp chéo.",
           "Không có hiện tượng trùng hoạt chất ẩn giữa các thuốc trong đơn/tủ thuốc.",
-          "Tất cả cặp hoạt chất đều ở mức an toàn (Không tương tác) theo DDInter & dữ liệu dược liệu VN."
+          "Tất cả cặp hoạt chất đều ở mức an toàn (Không tương tác) theo dữ liệu tương tác thuốc & dược liệu VN."
         ]
       },
       "next_dose_evening": {

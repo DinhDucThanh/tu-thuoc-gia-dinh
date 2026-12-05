@@ -115,6 +115,9 @@ export async function persistChatTurnDb(
         role: "user",
         content: userMessage.content,
         member_name: userMessage.memberName ?? null,
+        safety_alert: null,
+        citations: [],
+        disclaimer: null,
       },
       {
         session_id: targetSessionId,
@@ -127,8 +130,7 @@ export async function persistChatTurnDb(
         disclaimer: assistantMessage.disclaimer ?? null,
       },
     ])
-    .select("*")
-    .order("created_at", { ascending: true });
+    .select("*");
 
   if (msgError || !msgData || msgData.length < 2) {
     if (isMissingChatTableError(msgError)) {
@@ -144,9 +146,12 @@ export async function persistChatTurnDb(
     .eq("id", targetSessionId)
     .eq("user_id", userId);
 
+  const dbRows = msgData as DbChatMessage[];
+  const savedUserRow = dbRows.find((r) => r.role === "user") ?? dbRows[0];
+  const savedAiRow = dbRows.find((r) => r.role === "assistant") ?? dbRows[1];
   const savedPair: [ChatMessage, ChatMessage] = [
-    mapDbChatMessage(msgData[0] as DbChatMessage),
-    mapDbChatMessage(msgData[1] as DbChatMessage),
+    mapDbChatMessage(savedUserRow),
+    mapDbChatMessage(savedAiRow),
   ];
 
   return {

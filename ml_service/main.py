@@ -49,7 +49,7 @@ STATE: dict[str, Any] = {}
 def _default_ddi_explanation(ing_a: str, ing_b: str, level: str) -> tuple[str, str]:
     if level == "Major":
         return (
-            f"Cặp hoạt chất {ing_a} và {ing_b} có tương tác mức độ Nghiêm trọng trong dữ liệu lâm sàng DDInter, có thể làm tăng mạnh độc tính hoặc mất tác dụng điều trị.",
+            f"Cặp hoạt chất {ing_a} và {ing_b} có tương tác mức độ Nghiêm trọng trong dữ liệu tương tác thuốc lâm sàng, có thể làm tăng mạnh độc tính hoặc mất tác dụng điều trị.",
             "Không tự ý dùng đồng thời; cần liên hệ bác sĩ hoặc dược sĩ để đổi thuốc thay thế an toàn.",
         )
     if level == "Moderate":
@@ -592,7 +592,7 @@ def predict_ddi(req: PredictDdiRequest) -> dict[str, Any]:
                 final_level = ml_level if (is_major_hit or is_other_hit) else "None"
                 source = f"ML #4 ({ddi_art['model_name']})"
                 mech_vi, rec_vi = _default_ddi_explanation(ing_a, ing_b, final_level) if final_level != "None" else (
-                    f"Mô hình ML #4 dự đoán {ing_a} và {ing_b} ít có nguy cơ tương tác.",
+                    f"Hệ thống sàng lọc ghi nhận {ing_a} và {ing_b} ít có nguy cơ tương tác.",
                     "Theo dõi thêm nếu mới bắt đầu phối hợp.",
                 )
                 conf_pct = ml_conf
@@ -642,7 +642,7 @@ def predict_ddi(req: PredictDdiRequest) -> dict[str, Any]:
         if not duplicate_alerts:
             top_factors.append("Không có hiện tượng trùng hoạt chất ẩn giữa các thuốc trong đơn/tủ thuốc.")
         if not ddi_alerts and len(top_factors) < 3:
-            top_factors.append("Tất cả cặp hoạt chất đều ở mức an toàn (Không tương tác) theo DDInter & dữ liệu dược liệu VN.")
+            top_factors.append("Tất cả cặp hoạt chất đều ở mức an toàn (Không tương tác) theo dữ liệu tương tác thuốc & dược liệu VN.")
 
     return {
         "member_name": req.member_name,
