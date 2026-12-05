@@ -21,13 +21,19 @@ node_modules/
 
 # python ml service
 ml_service/.venv/
+ml_service/.venv_llm/
 ml_service/__pycache__/
 ml_service/**/__pycache__/
 *.pyc
 ml_service/datasets/ddinter/
 ml_service/datasets/*.zip
 ml_service/datasets/longitudinal_90d.csv
+ml_service/datasets/llm_finetune/
 ml_service/models/fastembed_cache/
+ml_service/models/hf_cache/
+ml_service/models/llm_pharmacist_lora/
+ml_service/models/llm_pharmacist_merged/
+ml_service/models/*.gguf
 
 # production
 /build

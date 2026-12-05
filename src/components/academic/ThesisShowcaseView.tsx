@@ -2,6 +2,7 @@ import type * as React from "react";
 import { Cpu, Database, FileText, Layers } from "lucide-react";
 import { ML_MODEL_BENCHMARKS } from "@/lib/mock-data/knowledge-data";
 import { HybridSearchLab } from "./HybridSearchLab";
+import { LlmFinetuneCard } from "./LlmFinetuneCard";
 import { MlBenchmarkGrid } from "./MlBenchmarkGrid";
 import { RagBenchmarkCard } from "./RagBenchmarkCard";
 
@@ -14,12 +15,12 @@ export function ThesisShowcaseView({ dbStatusSlot }: ThesisShowcaseViewProps) {
   const stats = [
     {
       label: "Tài liệu Dược thư VN (data/drugs)",
-      value: "58 tài liệu chuẩn",
+      value: "134 tài liệu chuẩn",
       icon: FileText,
     },
     {
       label: "Đoạn vector 768 chiều",
-      value: "~348 chunks có cấu trúc",
+      value: "804 chunks có cấu trúc",
       icon: Layers,
     },
     {
@@ -29,7 +30,7 @@ export function ThesisShowcaseView({ dbStatusSlot }: ThesisShowcaseViewProps) {
     },
     {
       label: "AI tự chủ 100% (0 API key)",
-      value: "MiniLM-768d / RapidOCR / Ollama",
+      value: "MiniLM-768d / RapidOCR / QLoRA LLM",
       icon: Cpu,
     },
   ];
@@ -75,6 +76,7 @@ export function ThesisShowcaseView({ dbStatusSlot }: ThesisShowcaseViewProps) {
 
       <HybridSearchLab />
       <RagBenchmarkCard />
+      <LlmFinetuneCard />
       <MlBenchmarkGrid benchmarks={ML_MODEL_BENCHMARKS} />
     </div>
   );

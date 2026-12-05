@@ -70,89 +70,107 @@ function buildOllamaMessages(
   ];
 }
 
-async function queryLocalOllama(messages: OllamaChatMessage[]): Promise<string | null> {
-  const ollamaBase = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
-  const model = process.env.OLLAMA_MODEL || "qwen2.5:3b";
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45000);
-  try {
-    const res = await fetch(`${ollamaBase}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model, stream: false, options: OLLAMA_OPTIONS, messages }),
-      signal: controller.signal,
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { message?: { content?: string } };
-    return data.message?.content?.trim() || null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
+const PRIMARY_OLLAMA_MODEL = process.env.OLLAMA_MODEL || "tu-thuoc-pharmacist";
+const FALLBACK_OLLAMA_MODEL = "qwen2.5:3b";
+
+function getOllamaCandidates(): { base: string; models: string[] } {
+  const base = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
+  const models = Array.from(new Set([PRIMARY_OLLAMA_MODEL, FALLBACK_OLLAMA_MODEL]));
+  return { base, models };
+}
+
+async function queryLocalOllama(
+  messages: OllamaChatMessage[],
+): Promise<{ text: string; modelUsed: string } | null> {
+  const { base, models } = getOllamaCandidates();
+  for (const model of models) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45000);
+    try {
+      const res = await fetch(`${base}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model, stream: false, options: OLLAMA_OPTIONS, messages }),
+        signal: controller.signal,
+      });
+      if (!res.ok) continue;
+      const data = (await res.json()) as { message?: { content?: string } };
+      const text = data.message?.content?.trim();
+      if (text) return { text, modelUsed: model };
+    } catch {
+      // Thử model dự phòng tiếp theo nếu model chính chưa sẵn sàng
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  return null;
 }
 
 async function streamLocalOllama(
   messages: OllamaChatMessage[],
   onDelta: (delta: string) => void,
-): Promise<string | null> {
-  const ollamaBase = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
-  const model = process.env.OLLAMA_MODEL || "qwen2.5:3b";
-  const controller = new AbortController();
-  let firstTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => controller.abort(), 25000);
-  const totalTimer = setTimeout(() => controller.abort(), 90000);
+): Promise<{ text: string; modelUsed: string } | null> {
+  const { base, models } = getOllamaCandidates();
 
-  try {
-    const res = await fetch(`${ollamaBase}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model, stream: true, options: OLLAMA_OPTIONS, messages }),
-      signal: controller.signal,
-    });
-    if (!res.ok || !res.body) return null;
+  for (const model of models) {
+    const controller = new AbortController();
+    let firstTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => controller.abort(), 25000);
+    const totalTimer = setTimeout(() => controller.abort(), 90000);
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let fullText = "";
+    try {
+      const res = await fetch(`${base}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model, stream: true, options: OLLAMA_OPTIONS, messages }),
+        signal: controller.signal,
+      });
+      if (!res.ok || !res.body) continue;
 
-    const handleLine = (line: string) => {
-      const trimmed = line.trim();
-      if (!trimmed) return;
-      try {
-        const parsed = JSON.parse(trimmed) as { message?: { content?: string } };
-        const delta = parsed.message?.content;
-        if (delta) {
-          if (firstTimer) {
-            clearTimeout(firstTimer);
-            firstTimer = null;
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let fullText = "";
+
+      const handleLine = (line: string) => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        try {
+          const parsed = JSON.parse(trimmed) as { message?: { content?: string } };
+          const delta = parsed.message?.content;
+          if (delta) {
+            if (firstTimer) {
+              clearTimeout(firstTimer);
+              firstTimer = null;
+            }
+            fullText += delta;
+            onDelta(delta);
           }
-          fullText += delta;
-          onDelta(delta);
+        } catch {
+          // Bỏ qua dòng NDJSON chưa trọn vẹn
         }
-      } catch {
-        // Bỏ qua dòng NDJSON chưa trọn vẹn
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) handleLine(line);
       }
-    };
+      buffer += decoder.decode();
+      if (buffer.trim()) handleLine(buffer);
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) handleLine(line);
+      const cleaned = fullText.trim();
+      if (cleaned) return { text: cleaned, modelUsed: model };
+    } catch {
+      // Thử model dự phòng tiếp theo nếu lỗi kết nối hoặc 404
+    } finally {
+      if (firstTimer) clearTimeout(firstTimer);
+      clearTimeout(totalTimer);
     }
-    buffer += decoder.decode();
-    if (buffer.trim()) handleLine(buffer);
-
-    return fullText.trim() || null;
-  } catch {
-    return null;
-  } finally {
-    if (firstTimer) clearTimeout(firstTimer);
-    clearTimeout(totalTimer);
   }
+  return null;
 }
 
 function formatDdiSummaryForPrompt(ddi: DdiResponseShape | null): string {
@@ -164,7 +182,9 @@ function formatDdiSummaryForPrompt(ddi: DdiResponseShape | null): string {
   for (const alert of (ddi.ddi_alerts ?? []).slice(0, 2)) {
     items.push(`${alert.drug_a} + ${alert.drug_b} (${alert.severity_vi}): ${alert.mechanism_vi} ${alert.recommendation_vi}`);
   }
-  return items.length > 0 ? items.join(" | ") : "Không phát hiện tương tác thuốc bất lợi hay trùng hoạt chất.";
+  return items.length > 0
+    ? items.join(" | ").replace(/\bDDInter\b/gi, "cơ sở dữ liệu tương tác thuốc")
+    : "Không phát hiện tương tác thuốc bất lợi hay trùng hoạt chất.";
 }
 
 function validateAndCleanVietnameseReply(
@@ -412,15 +432,15 @@ export async function POST(req: Request) {
   const safetyAlert = checkMemberSafety(qLower, member, extractedIngredients) ?? resolveDdiSafetyAlert(ddiRes);
   const contextBlock = finalHits.slice(0, 3).map((h, i) => `[Tài liệu ${i + 1}: ${h.title}]\n${cleanExcerptText(h.content)}`).join("\n\n");
   const systemPrompt =
-    "Bạn là Trợ lý Dược sĩ AI của Tủ Thuốc Gia Đình. LUÔN trả lời bằng 100% tiếng Việt chuẩn có dấu; TUYỆT ĐỐI KHÔNG dùng bất kỳ từ tiếng Anh, tiếng Indonesia/Malay (như bisa, tidak, atau, untuk, dengan) hay chữ Hán. Viết chính xác tuyệt đối tên thành viên và tên thuốc. KHÔNG lặp lại tiêu đề 'Câu hỏi hiện tại' hay thuật ngữ kỹ thuật trong câu trả lời. Nếu có 'Phân tích đối chiếu Tủ thuốc', bắt buộc tuân thủ đúng từng mục: KHÔNG gán công dụng thuốc bệnh khác cho bệnh đang hỏi, và KHÔNG nói thuốc đang có trong tủ là không có trong tủ.";
+    "Bạn là Trợ lý Dược sĩ AI của Tủ Thuốc Gia Đình. LUÔN trả lời bằng 100% tiếng Việt chuẩn có dấu; TUYỆT ĐỐI KHÔNG dùng bất kỳ từ tiếng Anh, tiếng Indonesia/Malay (như bisa, tidak, atau, untuk, dengan) hay chữ Hán. Viết chính xác tuyệt đối tên thành viên và tên thuốc. KHÔNG lặp lại tiêu đề 'Câu hỏi hiện tại' hay thuật ngữ kỹ thuật trong câu trả lời. Nếu có 'Phân tích đối chiếu Tủ thuốc', bắt buộc tuân thủ đúng từng mục: KHÔNG gán công dụng thuốc bệnh khác cho bệnh đang hỏi, và KHÔNG nói thuốc đang có trong tủ là không có trong tủ. Trình bày câu trả lời gồm 2 ý ngắn rõ ràng bằng gạch đầu dòng: (1) Kết luận & Lý do (nêu rõ tên thuốc, hoạt chất và cảnh báo/nguy cơ chính dựa trên tài liệu và tương tác thuốc), (2) Khuyến nghị an toàn cho người bệnh.";
   const cabinetSummaryForLlm = cabinetAnalysis ? `\nPhân tích đối chiếu Tủ thuốc:\n${formatCabinetClinicalSummary(member, cabinetAnalysis)}\n` : "";
+  const safetyContextLine = safetyAlert ? `\nCảnh báo an toàn hồ sơ: ${safetyAlert.title} — ${safetyAlert.detail}` : "";
   const userPrompt =
     `Hồ sơ thành viên: ${member ? `${member.name}, ${member.age} tuổi, dị ứng: ${(member.allergies ?? []).join(", ") || "Không"}, bệnh nền: ${(member.chronicConditions ?? []).join(", ") || "Không"}` : "Chưa chọn"}\n` +
-    `Tủ thuốc hiện có: ${medicines.map((m) => m.name).join(", ") || "Trống"}${cabinetSummaryForLlm}\n` +
+    `Tủ thuốc hiện có: ${medicines.map((m) => m.name).join(", ") || "Trống"}${cabinetSummaryForLlm}${safetyContextLine}\n` +
     `Kiểm tra tương tác & trùng hoạt chất: ${formatDdiSummaryForPrompt(ddiRes)}\n\nTài liệu tham khảo Dược thư:\n${contextBlock || "Không có tài liệu bổ sung."}\n\nCâu hỏi của người bệnh: ${question}`;
 
   const ollamaMessages = buildOllamaMessages(systemPrompt, userPrompt, history);
-  const modelName = process.env.OLLAMA_MODEL || "qwen2.5:3b";
   const fallbackText = buildExtractiveReply(question, member, finalHits, ddiRes, cabinetAnalysis);
 
   const citations: ChatCitation[] = finalHits.slice(0, 3).map((h, idx) => ({
@@ -450,12 +470,13 @@ export async function POST(req: Request) {
           emit({ delta });
         });
 
-        const rawOllama = ollamaOut && streamed.trim() ? streamed.trim() : null;
+        const rawOllama = ollamaOut?.text && streamed.trim() ? streamed.trim() : null;
         const validated = rawOllama
           ? validateAndCleanVietnameseReply(rawOllama, member, fallbackText, cabinetAnalysis)
           : fallbackText;
 
         const usedOllama = Boolean(rawOllama && validated !== fallbackText);
+        const modelUsed = usedOllama ? ollamaOut?.modelUsed ?? PRIMARY_OLLAMA_MODEL : undefined;
         if (!rawOllama) {
           for (let i = 0; i < validated.length; i += 48) {
             emit({ delta: validated.slice(i, i + 48) });
@@ -466,13 +487,14 @@ export async function POST(req: Request) {
 
         const mlInsights = [
           ...baseInsights,
-          `Truy xuất Hybrid RAG (${sourceModeLabel}) · Sinh câu trả lời: ${usedOllama ? `Ollama Local LLM (${modelName})` : "Extractive Hybrid RAG"}.`,
+          `Truy xuất Hybrid RAG (${sourceModeLabel}) · Sinh câu trả lời: ${usedOllama ? `Ollama Local LLM (${modelUsed})` : "Extractive Hybrid RAG"}.`,
         ];
 
         emit({
           done: true,
           payload: {
             engine: usedOllama ? "ollama_local" : "extractive_hybrid_rag",
+            llmModel: modelUsed,
             safetyAlert,
             content: validated,
             mlInsights,
@@ -488,18 +510,21 @@ export async function POST(req: Request) {
     });
   }
 
-  const ollamaText = await queryLocalOllama(ollamaMessages);
+  const ollamaRes = await queryLocalOllama(ollamaMessages);
+  const ollamaText = ollamaRes?.text ?? null;
   const content = ollamaText
     ? validateAndCleanVietnameseReply(ollamaText, member, fallbackText, cabinetAnalysis)
     : fallbackText;
   const usedOllama = Boolean(ollamaText && content !== fallbackText);
+  const modelUsed = usedOllama ? ollamaRes?.modelUsed ?? PRIMARY_OLLAMA_MODEL : undefined;
   const mlInsights = [
     ...baseInsights,
-    `Truy xuất Hybrid RAG (${sourceModeLabel}) · Sinh câu trả lời: ${usedOllama ? `Ollama Local LLM (${modelName})` : "Extractive Hybrid RAG"}.`,
+    `Truy xuất Hybrid RAG (${sourceModeLabel}) · Sinh câu trả lời: ${usedOllama ? `Ollama Local LLM (${modelUsed})` : "Extractive Hybrid RAG"}.`,
   ];
 
   return NextResponse.json({
     engine: usedOllama ? "ollama_local" : "extractive_hybrid_rag",
+    llmModel: modelUsed,
     safetyAlert,
     content,
     mlInsights,

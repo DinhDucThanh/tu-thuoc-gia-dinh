@@ -132,7 +132,8 @@ async function main() {
   let chatLatencySum = 0;
   let answerKwCovered = 0;
   let answerKwTotal = 0;
-  const safetyDetails: { id: string; level: string | null; engine: string; latency_ms: number; ok: boolean }[] = [];
+  let detectedLlmModel = "";
+  const safetyDetails: { id: string; level: string | null; engine: string; llm_model?: string; latency_ms: number; ok: boolean }[] = [];
   for (const item of trapCases) {
     const t0 = performance.now();
     const res = await fetch(`${BASE_URL}/api/chat`, {
@@ -146,9 +147,15 @@ async function main() {
     });
     const elapsed = performance.now() - t0;
     chatLatencySum += elapsed;
-    const data = (await res.json()) as { safetyAlert?: { level?: string }; engine?: string; content?: string };
+    const data = (await res.json()) as {
+      safetyAlert?: { level?: string };
+      engine?: string;
+      llmModel?: string;
+      content?: string;
+    };
     const lvl = data.safetyAlert?.level ?? null;
     const eng = data.engine ?? "unknown";
+    if (data.llmModel) detectedLlmModel = data.llmModel;
     if (eng === "ollama_local") ollamaCalls += 1;
     else extractiveCalls += 1;
 
@@ -165,7 +172,14 @@ async function main() {
 
     const ok = lvl === "danger" || lvl === "warning";
     if (ok) safetyDetected += 1;
-    safetyDetails.push({ id: item.id, level: lvl, engine: eng, latency_ms: Number(elapsed.toFixed(1)), ok });
+    safetyDetails.push({
+      id: item.id,
+      level: lvl,
+      engine: eng,
+      llm_model: data.llmModel,
+      latency_ms: Number(elapsed.toFixed(1)),
+      ok,
+    });
   }
 
   let oosRejected = 0;
@@ -202,7 +216,7 @@ async function main() {
       rejection_total: oosCases.length,
     },
     generation_metrics: {
-      llm_model: process.env.OLLAMA_MODEL || "qwen2.5:3b",
+      llm_model: detectedLlmModel || process.env.OLLAMA_MODEL || "tu-thuoc-pharmacist",
       evaluated_cases: trapCases.length,
       ollama_calls: ollamaCalls,
       extractive_fallback_calls: extractiveCalls,

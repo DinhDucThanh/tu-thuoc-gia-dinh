@@ -1,0 +1,186 @@
+{
+  "generated_at_utc": "2026-12-05T13:13:39.061122+00:00",
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "ollama_model": "tu-thuoc-pharmacist",
+  "method": "QLoRA (4-bit NF4 Double Quant + LoRA)",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "compute_dtype": "bfloat16",
+    "peak_vram_mb": 4464.9
+  },
+  "lora_config": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "trainable_params": 29933568,
+    "total_params": 3115872256,
+    "trainable_pct": 0.9607
+  },
+  "dataset": {
+    "counts": {
+      "train": 2440,
+      "val": 250,
+      "test": 100,
+      "total": 2790
+    },
+    "source_breakdown": {
+      "train": {
+        "vietnamese_medical_qa": 400,
+        "vimedaqa_drug": 1000,
+        "vimedaqa_medicine": 600,
+        "out_of_scope_refusal": 20,
+        "vn_drug_monographs": 400,
+        "safety_guardrail": 20
+      },
+      "val": {
+        "vimedaqa_medicine": 50,
+        "vn_drug_monographs": 50,
+        "vietnamese_medical_qa": 50,
+        "vimedaqa_drug": 100
+      },
+      "test": {
+        "vimedaqa_drug": 60,
+        "vimedaqa_medicine": 40
+      }
+    },
+    "sources": [
+      "tmnam20/ViMedAQA (drug + medicine configs, official train/val/test splits)",
+      "hungnm/vietnamese-medical-qa (Vinmec & eDoctor Vietnamese medical QA)",
+      "data/drugs/*.md (134 Vietnamese drug monographs & clinical handbooks, doc-disjoint)",
+      "Safety guardrail warnings & out-of-scope refusal samples"
+    ]
+  },
+  "training": {
+    "max_steps": 120,
+    "effective_batch_size": 8,
+    "max_length": 512,
+    "learning_rate": 0.0002,
+    "duration_sec": 1555.9,
+    "train_loss_curve": [
+      {
+        "step": 10,
+        "loss": 1.2804
+      },
+      {
+        "step": 20,
+        "loss": 0.9027
+      },
+      {
+        "step": 30,
+        "loss": 0.8532
+      },
+      {
+        "step": 40,
+        "loss": 0.9526
+      },
+      {
+        "step": 50,
+        "loss": 0.7172
+      },
+      {
+        "step": 60,
+        "loss": 0.7698
+      },
+      {
+        "step": 70,
+        "loss": 0.731
+      },
+      {
+        "step": 80,
+        "loss": 0.8421
+      },
+      {
+        "step": 90,
+        "loss": 0.5883
+      },
+      {
+        "step": 100,
+        "loss": 0.7892
+      },
+      {
+        "step": 110,
+        "loss": 0.7432
+      },
+      {
+        "step": 120,
+        "loss": 0.7405
+      }
+    ],
+    "eval_loss_curve": [
+      {
+        "step": 40,
+        "eval_loss": 0.6247
+      },
+      {
+        "step": 80,
+        "eval_loss": 0.5992
+      },
+      {
+        "step": 120,
+        "eval_loss": 0.596
+      }
+    ]
+  },
+  "before_finetune": {
+    "test_samples": 100,
+    "test_loss": 0.7805,
+    "perplexity": 2.1826,
+    "gen_samples": 30,
+    "token_f1_pct": 59.64,
+    "rouge_l_pct": 53.31,
+    "vietnamese_purity_pct": 96.67,
+    "avg_gen_latency_ms": 9399.2
+  },
+  "after_finetune": {
+    "test_samples": 100,
+    "test_loss": 0.4506,
+    "perplexity": 1.5693,
+    "gen_samples": 30,
+    "token_f1_pct": 69.18,
+    "rouge_l_pct": 65.08,
+    "vietnamese_purity_pct": 100.0,
+    "avg_gen_latency_ms": 11837.1
+  },
+  "qualitative_examples": [
+    {
+      "question": "Nếu thấy choáng váng khi sử dụng thuốc Coveram, bạn nên làm gì?",
+      "reference": "Nếu thấy choáng váng khi sử dụng thuốc Coveram, bạn nên nằm ngửa và nâng cao chân.",
+      "before_answer": "Nếu thấy choáng váng khi sử dụng thuốc Coveram, bạn nên nằm ngửa và nâng cao双脚 (giữa hai chân). Đồng thời, bạn hoặc người nhà cần báo cho bác sĩ điều trị hoặc đến trung tâm y tế gần nhất để được xử lý.",
+      "after_answer": "Khi thấy choáng váng, bạn hoặc người nhà cần báo ngay cho bác sĩ điều trị hoặc đến trung tâm y tế gần nhất để được xử trí."
+    },
+    {
+      "question": "Có bắt buộc phải sử dụng thuốc Carbogast trong khi mang thai và cho con bú không?",
+      "reference": "Không bắt buộc, nên dùng thuốc theo đúng chỉ định của bác sĩ.",
+      "before_answer": "Không bắt buộc phải sử dụng thuốc Carbogast khi mang thai và cho con bú, nhưng bạn nên tham khảo ý kiến bác sĩ trước khi sử dụng.",
+      "after_answer": "Không, bạn vẫn nên hỏi ý kiến bác sĩ trước khi sử dụng thuốc Carbogast trong khi mang thai và cho con bú."
+    },
+    {
+      "question": "Bệnh nhân bị hẹp động mạch cảnh có triệu chứng có sử dụng Atidogrel được không?",
+      "reference": "Có, Atidogrel có thể sử dụng cho bệnh nhân bị hẹp động mạch cảnh có triệu chứng.",
+      "before_answer": "Bệnh nhân bị hẹp động mạch cảnh có triệu chứng hoàn toàn có thể sử dụng Atidogrel.",
+      "after_answer": "Có, bệnh nhân bị hẹp động mạch cảnh có triệu chứng có sử dụng Atidogrel."
+    },
+    {
+      "question": "Hoa của cây Phèn đen có đặc điểm gì?",
+      "reference": "Hoa Phèn đen thường mọc ở kẽ lá thành chùm hay đơn độc, gồm 3 – 4 hoa đực và cái. Hoa đực có 5 lá đài và 5 nhị, trong đó có 3 cái dính vào nhau và 2 cái rời nhau. Hoa đực và hoa cái đều có lá đài giống nhau, chỉ khác nhau ở hoa cái to hơn hoa đực, có bầu 6 – 12 ô, mỗi ô có 2 noãn.",
+      "before_answer": "Hoa của cây Phèn đen có đặc điểm sau:\n\n- Mọc ở kẽ lá thành chùm hoặc đơn độc.\n\n- Cánh hoa gồm 3-4 hoa đực và hoa cái.\n\n- Hoa đực có 5 lá đài và 5 nhị, trong đó 3 nhị dính vào nhau và 2 nhị rời.\n\n- Hoa cái lớn hơn, có bầu 6-12 ô, mỗi ô chứa 2 noãn. \n\n- Hoa đực và cái có lá đài giống nhau.",
+      "after_answer": "Hoa của cây Phèn đen thường mọc ở kẽ lá thành chùm hay đơn độc, gồm 3-4 hoa đực và cái, hoa đực có 5 lá đài và 5 nhị, trong đó có 3 cái dính vào nhau và 2 cái rời nhau. Hoa đực và hoa cái đều có lá đài giống nhau, chỉ khác nhau ở hoa cái to hơn hoa đực, có bầu 6-12 ô, mỗi ô có 2 noãn."
+    }
+  ],
+  "chart_file": "ml_service/charts/ml6_llm_qlora.png",
+  "export_method": "gguf_q8_0",
+  "ollama_smoke_test": {
+    "question": "Tài liệu đối chiếu:\nParacetamol (Acetaminophen): Liều người lớn 500mg mỗi 4-6 giờ khi đau hoặc sốt, tối đa 4g/ngày. Không uống chung nhiều thuốc chứa Paracetamol.\n\nCâu hỏi: Uống Paracetamol bao nhiêu mỗi lần và tối đa một ngày là mấy gam?",
+    "answer": "Uống Paracetamol 500mg mỗi 4-6 giờ, tối đa 4g/ngày.",
+    "latency_ms": 7458.2
+  }
+}

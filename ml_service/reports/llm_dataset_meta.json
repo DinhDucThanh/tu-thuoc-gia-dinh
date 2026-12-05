@@ -1,0 +1,37 @@
+{
+  "generated_at_utc": "2026-12-05T07:58:21.675043+00:00",
+  "seed": 42,
+  "system_prompt": "Bạn là Dược sĩ gia đình tận tâm tại Việt Nam. CHỈ trả lời bằng tiếng Việt có dấu chuẩn xác, ngắn gọn, rõ ràng dựa trên tài liệu đối chiếu. Không bịa đặt liều lượng ngoài tài liệu và luôn nhắc người dùng hỏi bác sĩ hoặc dược sĩ khi có dấu hiệu bất thường.",
+  "counts": {
+    "train": 2440,
+    "val": 250,
+    "test": 100,
+    "total": 2790
+  },
+  "source_breakdown": {
+    "train": {
+      "vietnamese_medical_qa": 400,
+      "vimedaqa_drug": 1000,
+      "vimedaqa_medicine": 600,
+      "out_of_scope_refusal": 20,
+      "vn_drug_monographs": 400,
+      "safety_guardrail": 20
+    },
+    "val": {
+      "vimedaqa_medicine": 50,
+      "vn_drug_monographs": 50,
+      "vietnamese_medical_qa": 50,
+      "vimedaqa_drug": 100
+    },
+    "test": {
+      "vimedaqa_drug": 60,
+      "vimedaqa_medicine": 40
+    }
+  },
+  "sources_description": [
+    "tmnam20/ViMedAQA (drug + medicine configs, official train/val/test splits)",
+    "hungnm/vietnamese-medical-qa (Vinmec & eDoctor Vietnamese medical QA)",
+    "data/drugs/*.md (134 Vietnamese drug monographs & clinical handbooks, doc-disjoint)",
+    "Safety guardrail warnings & out-of-scope refusal samples"
+  ]
+}
